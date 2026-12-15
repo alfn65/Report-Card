@@ -95,7 +95,7 @@
             PROMOTOR CARD ERAFONE
           </h1>
           <p class="text-gray-300 text-xs sm:text-sm mt-1">
-            Cloud Sync Google Sheets · 8 Matrix (AR/SOB Acc &amp; Tecprotec), WIC Tracker &amp; Jadwal Closing (<span id="headerPromotorCount">0</span> Promotor)
+            Cloud Sync Google Sheets · Performance Sales, WIC Tracker &amp; Jadwal (<span id="headerPromotorCount">0</span> Promotor)
           </p>
         </div>
 
@@ -120,10 +120,10 @@
     <!-- NAVIGATION TABS (5 TABS) -->
     <nav class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 mt-4 mb-5 no-print">
       <button id="navTabDashboard" onclick="switchTab('dashboard')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#111827] text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
-        <span>📊 Dashboard Utama</span>
+        <span>📊 Dashboard</span>
       </button>
       <button id="navTabInput" onclick="switchTab('input')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">
-        <span>✍️ Input Report Promotor</span>
+        <span>✍️ Input Report Daily</span>
       </button>
       <button id="navTabSchedule" onclick="switchTab('schedule')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">
         <span>🗓️ Jadwal Mingguan</span>
@@ -206,7 +206,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-sm sm:text-base font-black text-gray-900 flex items-center gap-2">
             <span class="w-1.5 h-5 bg-[#ff6900] rounded-full"></span>
-            <span id="kpiSectionTitle">Performance Kontribusi Promotor</span>
+            <span id="kpiSectionTitle">Ringkasan 8 Matrix Kontribusi Promotor</span>
           </h2>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <span id="lastSyncLabel" class="text-[11px] font-semibold text-gray-500 mr-1">Terakhir sync: Belum pernah</span>
@@ -2716,6 +2716,7 @@ function doPost(e) {
       persistLocalState();
       renderEditScheduleTable();
       renderDashboardScheduleWidget();
+      renderStaffInputChecklist(statusCheckDate);
 
       const btn = document.getElementById("btnSaveSchedule");
       const origHtml = btn.innerHTML;
@@ -4389,31 +4390,59 @@ function doPost(e) {
       updateInputWicPreview();
     }
 
+    function isPromotorOffOnDate(promotorName, dateStr) {
+      const cleanDate = normalizeClientDate(dateStr);
+      if (!cleanDate) return false;
+      const mon = getMondayISO(cleanDate);
+      const sched = schedulesByWeek[mon];
+      if (!sched || !sched.shifts) return false;
+      const targetLower = String(promotorName || "").trim().toLowerCase();
+      const matchedKey = Object.keys(sched.shifts).find(
+        k => String(k).trim().toLowerCase() === targetLower
+      );
+      if (!matchedKey) return false;
+      const shiftVal = String(sched.shifts[matchedKey][cleanDate] || "").trim().toLowerCase();
+      return shiftVal === "off";
+    }
+
     function renderStaffInputChecklist(dateStr) {
       document.getElementById("inputStatusDateText").textContent = `Tanggal Cek: ${dateStr}`;
       const dayItems = reports.map(normalizeReportRecord).filter(r => r.date === dateStr);
       const donePromotors = promotorList.filter(p =>
         dayItems.some(r => String(r.staff || "").trim().toLowerCase() === p.name.trim().toLowerCase())
       );
-      const missingPromotors = promotorList.filter(p => !donePromotors.some(d => d.name === p.name));
+      const offPromotors = promotorList.filter(p =>
+        !donePromotors.some(d => d.name === p.name) && isPromotorOffOnDate(p.name, dateStr)
+      );
+      const missingPromotors = promotorList.filter(p =>
+        !donePromotors.some(d => d.name === p.name) && !offPromotors.some(o => o.name === p.name)
+      );
+      const activeDutyCount = Math.max(0, promotorList.length - offPromotors.length);
 
-      document.getElementById("inputSubmittedBadge").textContent = `${donePromotors.length} / ${promotorList.length} Promotor`;
+      document.getElementById("inputSubmittedBadge").textContent = offPromotors.length > 0
+        ? `${donePromotors.length} / ${activeDutyCount} Masuk (${offPromotors.length} Libur)`
+        : `${donePromotors.length} / ${promotorList.length} Promotor`;
 
       const summaryBox = document.getElementById("missingStaffSummaryBox");
+      const offNoteHtml = offPromotors.length > 0
+        ? `<div class="mt-1.5 pt-1.5 border-t border-black/10 text-[11px] font-semibold text-gray-700">🏠 Libur / Off (${offPromotors.length} Org): ${offPromotors.map(p => `${p.name} (${p.brand})`).join(", ")}</div>`
+        : "";
+
       if (promotorList.length === 0) {
         summaryBox.className = "text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-2.5 leading-relaxed";
         summaryBox.innerHTML = `Belum ada promotor terdaftar. Silakan tambahkan promotor di tab <strong>Kelola Promotor</strong>.`;
       } else if (missingPromotors.length === 0) {
         summaryBox.className = "text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-2.5 leading-relaxed";
-        summaryBox.innerHTML = `<strong>✅ Lengkap!</strong> Semua ${promotorList.length} promotor sudah input closingan &amp; WIC pada tanggal <strong>${dateStr}</strong>.`;
+        summaryBox.innerHTML = `<strong>✅ Lengkap!</strong> Semua ${activeDutyCount} promotor yang masuk kerja sudah input closingan &amp; WIC pada tanggal <strong>${dateStr}</strong>.${offNoteHtml}`;
       } else {
         summaryBox.className = "text-xs bg-red-50 border border-red-200 text-red-800 rounded-lg p-2.5 leading-relaxed";
-        summaryBox.innerHTML = `<div class="font-black mb-1">⚠️ Belum Isi Report (${missingPromotors.length} Promotor) tgl ${dateStr}:</div><div>${missingPromotors.map(p => `${p.name} (${p.brand})`).join(", ")}</div>`;
+        summaryBox.innerHTML = `<div class="font-black mb-1">⚠️ Belum Isi Report (${missingPromotors.length} Promotor) tgl ${dateStr}:</div><div>${missingPromotors.map(p => `${p.name} (${p.brand})`).join(", ")}</div>${offNoteHtml}`;
       }
 
       const listToRender = promotorList.filter(p => {
         const isDone = donePromotors.some(d => d.name === p.name);
-        if (statusFilterMode === "MISSING") return !isDone;
+        const isOff = offPromotors.some(o => o.name === p.name);
+        if (statusFilterMode === "MISSING") return !isDone && !isOff;
         if (statusFilterMode === "DONE") return isDone;
         return true;
       });
@@ -4427,20 +4456,43 @@ function doPost(e) {
       document.getElementById("staffChecklistContainer").innerHTML = listToRender.map(p => {
         const rec = dayItems.find(r => String(r.staff || "").trim().toLowerCase() === p.name.trim().toLowerCase());
         const isDone = Boolean(rec);
+        const isOff = !isDone && isPromotorOffOnDate(p.name, dateStr);
         const safeName = p.name.replace(/'/g, "\\'");
+
+        let cardClass = "bg-red-50/35 border-red-200/80";
+        let subTextClass = "text-red-700 font-semibold";
+        let subText = "Belum isi report tanggal ini";
+        let btnClass = "bg-[#ff6900] hover:bg-[#e05d00] text-white";
+        let btnLabel = "+ Input";
+
+        if (isDone) {
+          cardClass = "bg-emerald-50/60 border-emerald-200";
+          subTextClass = "text-emerald-700 font-semibold";
+          subText = `All Cat: Rp ${formatNumber(rec.all_category_val)} · WIC: ${formatNumber(rec.wic_total)} (Deal ${formatNumber(rec.wic_deal)})`;
+          btnClass = "bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900";
+          btnLabel = "✏️ Edit";
+        } else if (isOff) {
+          cardClass = "bg-gray-100/90 border-gray-200";
+          subTextClass = "text-gray-600 font-semibold";
+          subText = "🏠 Jadwal Off / Libur (Tidak wajib report)";
+          btnClass = "bg-white hover:bg-gray-200 border border-gray-300 text-gray-700";
+          btnLabel = "+ Input";
+        }
+
         return `
-          <div class="p-2.5 rounded-xl border ${isDone ? "bg-emerald-50/60 border-emerald-200" : "bg-red-50/35 border-red-200/80"} flex items-center justify-between gap-2">
+          <div class="p-2.5 rounded-xl border ${cardClass} flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-extrabold text-gray-900 truncate">${p.name}</span>
                 <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold border ${getBrandBadgeStyle(p.brand)} shrink-0">${p.brand}</span>
+                ${isOff ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-gray-200 text-gray-700 border border-gray-300 shrink-0">LIBUR</span>' : ''}
               </div>
-              <div class="text-[11px] ${isDone ? "text-emerald-700 font-semibold" : "text-red-700 font-semibold"}">
-                ${isDone ? `All Cat: Rp ${formatNumber(rec.all_category_val)} · WIC: ${formatNumber(rec.wic_total)} (Deal ${formatNumber(rec.wic_deal)})` : "Belum isi report tanggal ini"}
+              <div class="text-[11px] ${subTextClass}">
+                ${subText}
               </div>
             </div>
-            <button type="button" onclick="quickSelectStaffForDate('${safeName}', '${dateStr}')" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg ${isDone ? "bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900" : "bg-[#ff6900] hover:bg-[#e05d00] text-white"} cursor-pointer">
-              ${isDone ? "✏️ Edit" : "+ Input"}
+            <button type="button" onclick="quickSelectStaffForDate('${safeName}', '${dateStr}')" class="shrink-0 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg ${btnClass} cursor-pointer">
+              ${btnLabel}
             </button>
           </div>
         `;
