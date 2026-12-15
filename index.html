@@ -206,7 +206,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-sm sm:text-base font-black text-gray-900 flex items-center gap-2">
             <span class="w-1.5 h-5 bg-[#ff6900] rounded-full"></span>
-            <span id="kpiSectionTitle">Ringkasan 8 Matrix Kontribusi Promotor</span>
+            <span id="kpiSectionTitle">Performance Kontribusi Promotor</span>
           </h2>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <span id="lastSyncLabel" class="text-[11px] font-semibold text-gray-500 mr-1">Terakhir sync: Belum pernah</span>
@@ -1421,7 +1421,7 @@ function doPost(e) {
     // 7 Kategori Input + 1 Auto Total All Category = 8 Matrix
     // Matrix 2 (Accessories) & Matrix 3 (Tecprotec) sama-sama mengaktifkan AR & SOB
     const INPUT_MATRIX_LIST = [
-      { key: "device", label: "1. Kontribusi Device", tag: "DEVICE", hasArSob: false, isTotal: false },
+      { key: "device", label: "1. Performance Device", tag: "DEVICE", hasArSob: false, isTotal: false },
       { key: "accessories", label: "2. Kontribusi Accessories", tag: "ACC · AR & SOB", hasArSob: true, isTotal: false },
       { key: "tecprotec", label: "3. Kontribusi Tecprotec", tag: "TEC · AR & SOB", hasArSob: true, isTotal: false },
       { key: "indosat", label: "4. Kontribusi Indosat", tag: "INDOSAT", hasArSob: false, isTotal: false },
