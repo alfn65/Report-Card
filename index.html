@@ -52,24 +52,18 @@
     .animate-spin-fast {
       animation: spinSlow 0.8s linear infinite;
     }
-    /* Fix alignment teks & badge saat html2canvas capture */
+    /* Fix alignment teks & badge saat html2canvas capture agar tidak turun ke bawah */
     body.capturing-hd .no-print {
       display: none !important;
     }
-    body.capturing-hd span[class*="rounded"],
-    body.capturing-hd div[class*="rounded"] > span {
-      line-height: 1.25 !important;
+    body.capturing-hd th,
+    body.capturing-hd td {
       vertical-align: middle !important;
     }
-    body.capturing-hd #dashScheduleCaptureArea td span[class*="rounded"],
-    body.capturing-hd #editScheduleCaptureArea td span[class*="rounded"],
-    body.capturing-hd #dashScheduleCaptureArea tfoot span[class*="rounded"] {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding-top: 4px !important;
-      padding-bottom: 6px !important;
-      line-height: 1.2 !important;
+    body.capturing-hd .line-clamp-2 {
+      display: block !important;
+      -webkit-line-clamp: unset !important;
+      overflow: visible !important;
     }
     @media print {
       .no-print { display: none !important; }
@@ -164,11 +158,14 @@
             </div>
 
             <!-- FILTER BRAND -->
-            <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5">
-              <label for="filterBrand" class="text-xs font-bold text-gray-500">Brand:</label>
-              <select id="filterBrand" class="bg-transparent text-xs font-extrabold text-gray-900 focus:outline-none cursor-pointer" onchange="onBrandFilterChange(this.value)">
+            <div class="flex items-center gap-1.5 bg-orange-50/80 border border-orange-200 rounded-xl px-3 py-1.5">
+              <label for="filterBrand" class="text-xs font-extrabold text-gray-700">Brand:</label>
+              <select id="filterBrand" class="bg-transparent text-xs font-black text-gray-900 focus:outline-none cursor-pointer" onchange="onBrandFilterChange(this.value)">
                 <option value="ALL">Semua Brand</option>
               </select>
+              <button type="button" id="btnClearBrand" onclick="clearBrandFilter()" class="hidden text-[11px] font-black text-red-600 hover:text-red-800 px-1.5 py-0.5 rounded bg-red-50 cursor-pointer" title="Reset Filter Brand">
+                ✕
+              </button>
             </div>
 
             <!-- SEARCHABLE FILTER PROMOTOR -->
@@ -198,9 +195,6 @@
             <div id="runRateSummaryBadge" class="text-xs font-bold text-gray-600 bg-orange-50 border border-orange-200/80 px-3 py-1.5 rounded-xl">
               Periode: -
             </div>
-            <button type="button" id="btnCaptureFullReport" onclick="captureFullDashboardForWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer no-print">
-              <span>📸 Capture Laporan WA</span>
-            </button>
           </div>
         </div>
       </div>
@@ -217,12 +211,13 @@
           <div class="flex flex-wrap items-center gap-2 no-print">
             <span id="lastSyncLabel" class="text-[11px] font-semibold text-gray-500 mr-1">Terakhir sync: Belum pernah</span>
             <button type="button" id="btnCaptureKpi" onclick="captureKpiForWhatsApp()" class="bg-[#ff6900] hover:bg-[#e05d00] active:scale-[0.98] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-              <span>📸 Capture Share WA</span>
+              <span>📸 Capture Gambar</span>
             </button>
           </div>
         </div>
 
-        <div id="kpiCaptureArea" class="rounded-2xl bg-[#f3f4f6] p-1">
+        <div id="kpiCaptureArea" class="rounded-2xl bg-[#f3f4f6] p-1 space-y-3">
+          <div id="brandAutoSummaryBanner" class="hidden"></div>
           <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
         </div>
       </div>
@@ -257,7 +252,7 @@
               </button>
             </div>
             <button type="button" id="btnCaptureDashSchedule" onclick="captureScheduleSectionForWhatsApp('dash')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
-              📸 Capture Jadwal &amp; PIC Closing WA
+              📸 Capture Jadwal
             </button>
             <button type="button" onclick="openScheduleTabForWeek(dashScheduleMonday)" class="bg-[#111827] hover:bg-gray-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">
               ✏️ Edit Jadwal
@@ -281,7 +276,7 @@
       </div>
 
       <!-- DASHBOARD WIC (WALK-IN CUSTOMER) & CONVERSION RATE -->
-      <div class="card-box p-4 sm:p-6 space-y-5">
+      <div id="dashWicCaptureArea" class="card-box p-4 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
           <div>
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">WALK-IN CUSTOMER (WIC) FUNNEL &amp; CONVERSION</span>
@@ -292,7 +287,10 @@
               Rekapitulasi trafik pelanggan yang di-handle promotor: Deal vs Lose Promo, Lose Stock, Lose Tanya-Tanya &amp; Reject Financing
             </p>
           </div>
-          <div class="flex items-center gap-2 no-print">
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button type="button" id="btnCaptureDashWic" onclick="captureWicSectionForWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
+              📸 Capture WIC
+            </button>
             <select id="wicSortSelect" onchange="renderDashboard()" class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-gray-900 cursor-pointer">
               <option value="wic_total">Sort: Total WIC Terbanyak</option>
               <option value="wic_deal">Sort: Deal Terbanyak</option>
@@ -351,22 +349,27 @@
       </div>
 
       <!-- SPOTLIGHT: TOP 5 VS MOST UNDER 5 PER MATRIX -->
-      <div class="card-box p-4 sm:p-6">
+      <div id="dashSpotlightCaptureArea" class="card-box p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">TOP 5 vs MOST UNDER 5 Ranking</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">TOP 3 vs MOST UNDER 3 Ranking</span>
             <h3 class="text-base sm:text-lg font-black text-gray-900">
-              5 Promotor TOP vs 5 Promotor MOST UNDER Per Matrix (<span id="spotlightPeriodText">Periode Terpilih</span>)
+              3 Promotor TOP vs 3 Promotor MOST UNDER Per Matrix (<span id="spotlightPeriodText">Periode Terpilih</span>)
             </h3>
           </div>
-          <p class="text-xs text-gray-500">Accessories &amp; Tecprotec dinilai dari AR/SOB %; matrix lain dari % pencapaian target (atau share kontribusi)</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="text-xs text-gray-500">Accessories &amp; Tecprotec dinilai dari AR/SOB %; matrix lain dari % pencapaian target (atau share kontribusi)</p>
+            <button type="button" id="btnCaptureDashSpotlight" onclick="captureSpotlightSectionForWhatsApp()" class="no-print bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-xs transition shrink-0 cursor-pointer">
+              📸 Capture Top &amp; Under
+            </button>
+          </div>
         </div>
 
         <div id="spotlightGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
       </div>
 
       <!-- TABEL REKAPITULASI 8 MATRIX PER PROMOTOR (BISA SORT TERENDAH <-> TERTINGGI) -->
-      <div class="card-box p-4 sm:p-6">
+      <div id="dashRekapMatrixCaptureArea" class="card-box p-4 sm:p-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="text-base sm:text-lg font-black text-gray-900">
@@ -410,9 +413,10 @@
               <button type="button" onclick="quickSortMetric('tec_sob_pct')" class="px-2 py-1 rounded-lg bg-white hover:bg-orange-100 border border-orange-200 font-extrabold text-gray-800 cursor-pointer">SOB Tec</button>
               <button type="button" onclick="quickSortMetric('medpoin_val')" class="px-2 py-1 rounded-lg bg-white hover:bg-orange-100 border border-orange-200 font-extrabold text-gray-800 cursor-pointer">Medpoin</button>
             </div>
-            <button onclick="exportCSV()" class="text-xs font-bold px-3 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-700 cursor-pointer">
-              ⬇ Download CSV
+            <button type="button" id="btnCaptureDashRekap" onclick="captureRekapMatrixForWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-xs transition cursor-pointer">
+              📸 Capture Tabel Rekap
             </button>
+
           </div>
         </div>
 
@@ -583,17 +587,10 @@
 
               <!-- KOLOM BARU: ALASAN LOSE PROMOTOR -->
               <div class="bg-white/5 border border-white/15 rounded-xl p-3 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
                   <label for="in_lose_reason" class="block text-[11px] font-extrabold text-orange-300">
                     📝 Alasan Lose (Wajib / Disarankan diisi jika ada WIC Lose / Reject)
                   </label>
-                  <div class="flex flex-wrap items-center gap-1">
-                    <button type="button" onclick="appendLoseReasonTag('DP / Cicilan Tinggi')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-[#ff6900] text-[10px] font-bold text-gray-200 hover:text-white transition cursor-pointer">+ DP/Cicilan Tinggi</button>
-                    <button type="button" onclick="appendLoseReasonTag('Stok / Warna Kosong')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-[#ff6900] text-[10px] font-bold text-gray-200 hover:text-white transition cursor-pointer">+ Stok/Warna Kosong</button>
-                    <button type="button" onclick="appendLoseReasonTag('Kalah Promo Kompetitor')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-[#ff6900] text-[10px] font-bold text-gray-200 hover:text-white transition cursor-pointer">+ Kalah Promo</button>
-                    <button type="button" onclick="appendLoseReasonTag('Cek Harga / Tanya-Tanya')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-[#ff6900] text-[10px] font-bold text-gray-200 hover:text-white transition cursor-pointer">+ Cek Harga</button>
-                    <button type="button" onclick="appendLoseReasonTag('Limit / BI Checking Reject')" class="px-2 py-0.5 rounded-md bg-white/10 hover:bg-[#ff6900] text-[10px] font-bold text-gray-200 hover:text-white transition cursor-pointer">+ Reject Leasing</button>
-                  </div>
                 </div>
                 <textarea
                   id="in_lose_reason"
@@ -654,7 +651,7 @@
 
             <div class="mt-4 pt-4 border-t border-gray-100">
               <button type="button" id="btnCaptureCheckDate" onclick="captureCheckDateForWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition cursor-pointer">
-                📸 Capture Rekap Tanggal Terpilih ke WA
+                📸 Capture Rekap Tanggal Terpilih
               </button>
             </div>
           </div>
@@ -704,7 +701,7 @@
               🔄 Rotasi Ulang 2 PIC Closing
             </button>
             <button type="button" id="btnCaptureEditSchedule" onclick="captureScheduleSectionForWhatsApp('edit')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer">
-              📸 Capture Jadwal WA
+              📸 Capture Jadwal
             </button>
           </div>
         </div>
@@ -1671,18 +1668,6 @@ function doPost(e) {
       return computeAllCategoryTotals(out);
     }
 
-    function appendLoseReasonTag(tagText) {
-      const el = document.getElementById("in_lose_reason");
-      if (!el) return;
-      const cur = String(el.value || "").trim();
-      if (!cur) {
-        el.value = tagText;
-      } else if (!cur.toLowerCase().includes(tagText.toLowerCase())) {
-        el.value = `${cur}; ${tagText}`;
-      }
-      el.focus();
-    }
-
     function normalizeSingleTarget(rawObj) {
       const base = buildEmptyMatrixTotals();
       MATRIX_LIST.forEach(mx => {
@@ -1881,7 +1866,10 @@ function doPost(e) {
       const prevBrandVal = brandFilterSel ? brandFilterSel.value : "ALL";
       if (brandFilterSel) {
         brandFilterSel.innerHTML = `<option value="ALL">Semua Brand (${brands.length})</option>` +
-          brands.map(b => `<option value="${b}">${b}</option>`).join("");
+          brands.map(b => {
+            const cnt = getFilteredPromotorsByBrand(b).length;
+            return `<option value="${b}">${b} (${cnt} Org)</option>`;
+          }).join("");
         if (prevBrandVal === "ALL" || brands.includes(prevBrandVal)) {
           brandFilterSel.value = prevBrandVal;
         }
@@ -1949,9 +1937,20 @@ function doPost(e) {
     function onBrandFilterChange(brandVal) {
       document.getElementById("searchPromotorInput").value = "";
       document.getElementById("btnClearPromotor").classList.add("hidden");
+      const clearBrandBtn = document.getElementById("btnClearBrand");
+      if (clearBrandBtn) {
+        if (brandVal && brandVal !== "ALL") clearBrandBtn.classList.remove("hidden");
+        else clearBrandBtn.classList.add("hidden");
+      }
       refreshAllPromotorDropdowns();
       document.getElementById("filterStaff").value = "ALL";
       renderDashboard();
+    }
+
+    function clearBrandFilter() {
+      const sel = document.getElementById("filterBrand");
+      if (sel) sel.value = "ALL";
+      onBrandFilterChange("ALL");
     }
 
     function openPromotorSearchDropdown() {
@@ -2913,8 +2912,10 @@ function doPost(e) {
         btn.innerHTML = "<span>⏳ Merender HD...</span>";
       }
 
-      // Sementara buka scroll penuh agar tabel & daftar tidak terpotong saat di-capture
       const prevStyle = {
+        width: element.style.width,
+        minWidth: element.style.minWidth,
+        maxWidth: element.style.maxWidth,
         maxHeight: element.style.maxHeight,
         overflow: element.style.overflow,
         overflowX: element.style.overflowX,
@@ -2922,9 +2923,29 @@ function doPost(e) {
         padding: element.style.padding
       };
 
+      const ancestors = [];
+      let p = element.parentElement;
+      while (p && p !== document.body && p !== document.documentElement) {
+        ancestors.push({
+          el: p,
+          overflow: p.style.overflow,
+          overflowX: p.style.overflowX,
+          maxWidth: p.style.maxWidth,
+          width: p.style.width
+        });
+        p = p.parentElement;
+      }
+
       const scrollables = Array.from(element.querySelectorAll("*")).filter(el => {
         const cs = window.getComputedStyle(el);
-        return cs.overflowX === "auto" || cs.overflowX === "scroll" || cs.overflowY === "auto" || cs.overflowY === "scroll" || parseInt(cs.maxHeight, 10) > 0;
+        return (
+          cs.overflowX === "auto" ||
+          cs.overflowX === "scroll" ||
+          cs.overflowY === "auto" ||
+          cs.overflowY === "scroll" ||
+          parseInt(cs.maxHeight, 10) > 0 ||
+          el.tagName === "TABLE"
+        );
       });
 
       const prevChildStyles = scrollables.map(el => ({
@@ -2933,50 +2954,109 @@ function doPost(e) {
         overflow: el.style.overflow,
         overflowX: el.style.overflowX,
         overflowY: el.style.overflowY,
-        width: el.style.width
+        width: el.style.width,
+        minWidth: el.style.minWidth,
+        maxWidth: el.style.maxWidth
+      }));
+
+      const stickies = Array.from(element.querySelectorAll(".sticky")).map(el => ({
+        el,
+        position: el.style.position,
+        left: el.style.left
       }));
 
       try {
         await document.fonts.ready;
         document.body.classList.add("capturing-hd");
-        element.style.backgroundColor = "#ffffff";
-        element.style.padding = element.style.padding || "16px";
-        element.style.maxHeight = "none";
-        element.style.overflow = "visible";
+
+        ancestors.forEach(a => {
+          a.el.style.overflow = "visible";
+          a.el.style.overflowX = "visible";
+          a.el.style.maxWidth = "none";
+        });
+
+        stickies.forEach(s => {
+          s.el.style.position = "static";
+          s.el.style.left = "auto";
+        });
 
         scrollables.forEach(el => {
           el.style.maxHeight = "none";
           el.style.overflow = "visible";
           el.style.overflowX = "visible";
           el.style.overflowY = "visible";
-          if (el.scrollWidth > el.clientWidth) {
-            el.style.width = `${el.scrollWidth + 16}px`;
+          if (el.tagName === "TABLE") {
+            el.style.width = "max-content";
+            el.style.maxWidth = "none";
+          }
+        });
+
+        element.style.backgroundColor = "#ffffff";
+        element.style.padding = "20px";
+        element.style.maxHeight = "none";
+        element.style.overflow = "visible";
+        element.style.overflowX = "visible";
+        element.style.maxWidth = "none";
+
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        let maxRequiredWidth = element.scrollWidth;
+        element.querySelectorAll("table").forEach(tbl => {
+          maxRequiredWidth = Math.max(maxRequiredWidth, tbl.scrollWidth + 44);
+        });
+
+        if (maxRequiredWidth > element.clientWidth) {
+          element.style.width = `${maxRequiredWidth}px`;
+          element.style.minWidth = `${maxRequiredWidth}px`;
+        }
+
+        scrollables.forEach(el => {
+          if (el.tagName !== "TABLE" && el.scrollWidth > el.clientWidth) {
+            el.style.width = `${el.scrollWidth}px`;
           }
         });
 
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-        const dprScale = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+        const captureW = Math.ceil(Math.max(element.scrollWidth, element.offsetWidth, maxRequiredWidth));
+        const captureH = Math.ceil(Math.max(element.scrollHeight, element.offsetHeight));
+        const dprScale = captureW > 1250 ? 2 : Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+
         const canvas = await html2canvas(element, {
           backgroundColor: "#ffffff",
           scale: dprScale,
           useCORS: true,
           allowTaint: true,
           logging: false,
-          windowWidth: Math.max(document.documentElement.scrollWidth, element.scrollWidth + 48),
+          width: captureW,
+          height: captureH,
+          windowWidth: Math.max(document.documentElement.scrollWidth, captureW + 64),
+          windowHeight: Math.max(document.documentElement.scrollHeight, captureH + 64),
+          scrollX: 0,
+          scrollY: 0,
           onclone: (clonedDoc) => {
             clonedDoc.body.classList.add("capturing-hd");
             clonedDoc.querySelectorAll(".no-print").forEach(el => {
               el.style.display = "none";
             });
-            // Kompensasi baseline shift bawaan html2canvas pada badge & pill
-            clonedDoc.querySelectorAll("span[class*='rounded']").forEach(sp => {
-              sp.style.display = "inline-flex";
-              sp.style.alignItems = "center";
-              sp.style.justifyContent = "center";
+            clonedDoc.querySelectorAll(".sticky").forEach(el => {
+              el.style.position = "static";
+              el.style.left = "auto";
+            });
+            clonedDoc.querySelectorAll("span[class*='rounded'], td span[class*='bg-'], th span[class*='bg-'], tfoot span[class*='bg-']").forEach(sp => {
+              const cls = typeof sp.className === "string" ? sp.className : "";
+              if (!cls.includes("rounded") && !cls.includes("bg-")) return;
+              if (!sp.textContent || !sp.textContent.trim()) return;
+
+              const cs = clonedDoc.defaultView ? clonedDoc.defaultView.getComputedStyle(sp) : null;
+              const padTop = cs ? parseFloat(cs.paddingTop) || 0 : 0;
+              const padBottom = cs ? parseFloat(cs.paddingBottom) || 0 : 0;
+
+              sp.style.display = "inline-block";
+              sp.style.verticalAlign = "middle";
               sp.style.lineHeight = "1.2";
-              sp.style.paddingTop = "3px";
-              sp.style.paddingBottom = "7px";
+              sp.style.paddingTop = `${Math.max(1, padTop - 1)}px`;
+              sp.style.paddingBottom = `${padBottom + 2}px`;
             });
           }
         });
@@ -2984,18 +3064,6 @@ function doPost(e) {
         const fileName = `${fileNameBase}.png`;
         const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png", 1.0));
         if (!blob) throw new Error("Gagal membuat file gambar PNG");
-
-        const file = new File([blob], fileName, { type: "image/png" });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: shareTitle,
-            text: shareTitle
-          });
-          showToast("✅ Gambar HD siap dikirim ke grup WhatsApp!");
-          return;
-        }
 
         let copiedToClipboard = false;
         if (navigator.clipboard && window.ClipboardItem) {
@@ -3015,9 +3083,9 @@ function doPost(e) {
         document.body.removeChild(link);
 
         if (copiedToClipboard) {
-          showToast("📸 Gambar HD di-copy ke Clipboard & terdownload! Langsung Paste di WhatsApp.");
+          showToast("📸 Gambar tersimpan (download) & ter-copy ke Clipboard!");
         } else {
-          showToast("📸 Gambar HD terdownload! Silakan kirim langsung ke grup WhatsApp.");
+          showToast("📸 Gambar berhasil disimpan ke galeri / folder download!");
         }
       } catch (err) {
         if (err && err.name === "AbortError") {
@@ -3028,11 +3096,26 @@ function doPost(e) {
         }
       } finally {
         document.body.classList.remove("capturing-hd");
+        element.style.width = prevStyle.width;
+        element.style.minWidth = prevStyle.minWidth;
+        element.style.maxWidth = prevStyle.maxWidth;
         element.style.maxHeight = prevStyle.maxHeight;
         element.style.overflow = prevStyle.overflow;
         element.style.overflowX = prevStyle.overflowX;
         element.style.backgroundColor = prevStyle.backgroundColor;
         element.style.padding = prevStyle.padding;
+
+        ancestors.forEach(a => {
+          a.el.style.overflow = a.overflow;
+          a.el.style.overflowX = a.overflowX;
+          a.el.style.maxWidth = a.maxWidth;
+          a.el.style.width = a.width;
+        });
+
+        stickies.forEach(s => {
+          s.el.style.position = s.position;
+          s.el.style.left = s.left;
+        });
 
         prevChildStyles.forEach(item => {
           item.el.style.maxHeight = item.maxHeight;
@@ -3040,6 +3123,8 @@ function doPost(e) {
           item.el.style.overflowX = item.overflowX;
           item.el.style.overflowY = item.overflowY;
           item.el.style.width = item.width;
+          item.el.style.minWidth = item.minWidth;
+          item.el.style.maxWidth = item.maxWidth;
         });
 
         if (btn) {
@@ -3078,6 +3163,39 @@ function doPost(e) {
         `Status_Input_Promotor_${statusCheckDate}`,
         `Status Input Promotor Tanggal ${statusCheckDate}`,
         "btnCaptureCheckDate"
+      );
+    }
+
+    function captureWicSectionForWhatsApp() {
+      const el = document.getElementById("dashWicCaptureArea");
+      const rangeSlug = startDate === endDate ? startDate : `${startDate}_sd_${endDate}`;
+      captureElementToWhatsApp(
+        el,
+        `Dashboard_WIC_Conversion_Promotor_${rangeSlug}`,
+        `Dashboard WIC & Conversion Rate Promotor (${startDate === endDate ? startDate : `${startDate} s/d ${endDate}`})`,
+        "btnCaptureDashWic"
+      );
+    }
+
+    function captureSpotlightSectionForWhatsApp() {
+      const el = document.getElementById("dashSpotlightCaptureArea");
+      const rangeSlug = startDate === endDate ? startDate : `${startDate}_sd_${endDate}`;
+      captureElementToWhatsApp(
+        el,
+        `Top_3_vs_Under_3_Promotor_${rangeSlug}`,
+        `3 Promotor TOP vs 3 Promotor MOST UNDER (${startDate === endDate ? startDate : `${startDate} s/d ${endDate}`})`,
+        "btnCaptureDashSpotlight"
+      );
+    }
+
+    function captureRekapMatrixForWhatsApp() {
+      const el = document.getElementById("dashRekapMatrixCaptureArea");
+      const rangeSlug = startDate === endDate ? startDate : `${startDate}_sd_${endDate}`;
+      captureElementToWhatsApp(
+        el,
+        `Rekap_8_Matrix_Per_Promotor_${rangeSlug}`,
+        `Tabel Rekapitulasi 8 Matrix Per Promotor (${startDate === endDate ? startDate : `${startDate} s/d ${endDate}`})`,
+        "btnCaptureDashRekap"
       );
     }
 
@@ -3449,6 +3567,43 @@ function doPost(e) {
       document.getElementById("spotlightPeriodText").textContent = rangeLabel;
       document.getElementById("tablePeriodText").textContent = rangeLabel;
 
+      const brandBannerEl = document.getElementById("brandAutoSummaryBanner");
+      if (brandBannerEl) {
+        if (brandFilter !== "ALL") {
+          const memberNames = scopedPromotors.map(p => p.name).join(", ") || "-";
+          const isMulti = scopedPromotors.length >= 2;
+          brandBannerEl.classList.remove("hidden");
+          brandBannerEl.innerHTML = `
+            <div class="rounded-2xl bg-gradient-to-r from-[#111827] to-[#1f2937] text-white p-3.5 sm:p-4 border border-orange-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-black border ${getBrandBadgeStyle(brandFilter)}">${brandFilter}</span>
+                  <span class="text-xs sm:text-sm font-black text-orange-300">
+                    ${isMulti ? `AUTO-SUMMARY TIM BRAND (${scopedPromotors.length} Promotor Digabung Otomatis)` : `RINGKASAN BRAND (${scopedPromotors.length} Promotor)`}
+                  </span>
+                </div>
+                <div class="text-xs text-gray-300">
+                  Anggota Tim: <strong class="text-white">${memberNames}</strong>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs">
+                <div class="bg-white/10 rounded-xl px-3 py-1.5 border border-white/15">
+                  <div class="text-[10px] text-gray-300 uppercase font-bold">Total All Category</div>
+                  <div class="font-black text-sm text-white">Rp ${formatNumber(activeSum.all_category_val)}</div>
+                </div>
+                <div class="bg-white/10 rounded-xl px-3 py-1.5 border border-white/15">
+                  <div class="text-[10px] text-gray-300 uppercase font-bold">Device · Total WIC</div>
+                  <div class="font-black text-sm text-orange-300">${formatNumber(activeSum.device_qty)} u · ${formatNumber(activeSum.wic_total)} WIC</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          brandBannerEl.classList.add("hidden");
+          brandBannerEl.innerHTML = "";
+        }
+      }
+
       document.getElementById("kpiCardsGrid").innerHTML = MATRIX_LIST.map(mx => {
         const qty = activeSum[`${mx.key}_qty`] || 0;
         const val = activeSum[`${mx.key}_val`] || 0;
@@ -3684,9 +3839,13 @@ function doPost(e) {
 
         const totConv = teamTot.wic_total > 0 ? (teamTot.wic_deal / teamTot.wic_total) * 100 : 0;
         const teamLoseInfo = getLoseBreakdownForStats(teamTot);
+        const activeBrandVal = document.getElementById("filterBrand")?.value || "ALL";
+        const wicTotalLabel = activeBrandVal !== "ALL"
+          ? `SUMMARY BRAND ${activeBrandVal.toUpperCase()} (${sortedStaff.length} ORG)`
+          : "TOTAL WIC TOKO";
         tfoot.innerHTML = `
-          <tr>
-            <td class="py-2.5 px-3 text-gray-900 sticky left-0 bg-gray-100 z-10">TOTAL WIC TOKO</td>
+          <tr class="${activeBrandVal !== "ALL" ? "bg-orange-100/90" : ""}">
+            <td class="py-2.5 px-3 text-gray-900 sticky left-0 ${activeBrandVal !== "ALL" ? "bg-orange-100" : "bg-gray-100"} z-10">${wicTotalLabel}</td>
             <td class="py-2.5 px-3 text-right font-black text-gray-900">${formatNumber(teamTot.wic_total)}</td>
             <td class="py-2.5 px-3 text-right font-black text-emerald-700">${formatNumber(teamTot.wic_deal)}</td>
             <td class="py-2.5 px-3 text-right font-black text-[#ff6900]">${formatPct(totConv)}</td>
@@ -3818,8 +3977,8 @@ function doPost(e) {
 
       document.getElementById("spotlightGrid").innerHTML = MATRIX_LIST.map(mx => {
         const sortedDesc = [...staffStats].sort((a, b) => (b.pctByMatrix[mx.key] || 0) - (a.pctByMatrix[mx.key] || 0));
-        const top5 = sortedDesc.slice(0, 5);
-        const under5 = sortedDesc.slice(-5).reverse();
+        const top3 = sortedDesc.slice(0, 3);
+        const under3 = sortedDesc.slice(-3).reverse();
 
         const formatRowMetric = (person) => {
           if (mx.hasArSob) {
@@ -3829,7 +3988,7 @@ function doPost(e) {
           return formatPct(person.pctByMatrix[mx.key]);
         };
 
-        const topRowsHtml = top5.map((p, idx) => `
+        const topRowsHtml = top3.map((p, idx) => `
           <div class="flex items-center justify-between gap-2 bg-emerald-50/90 border border-emerald-200/90 rounded-lg px-2.5 py-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black shrink-0">#${idx + 1}</span>
@@ -3840,7 +3999,7 @@ function doPost(e) {
           </div>
         `).join("");
 
-        const underRowsHtml = under5.map((p, idx) => `
+        const underRowsHtml = under3.map((p, idx) => `
           <div class="flex items-center justify-between gap-2 bg-red-50/90 border border-red-200/90 rounded-lg px-2.5 py-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black shrink-0">U${idx + 1}</span>
@@ -4010,9 +4169,13 @@ function doPost(e) {
         `;
       }).join("");
 
+      const activeBrandFoot = document.getElementById("filterBrand")?.value || "ALL";
+      const rekapTotalLabel = activeBrandFoot !== "ALL"
+        ? `SUMMARY BRAND ${activeBrandFoot.toUpperCase()} (${staffStats.length} ORG)`
+        : "TOTAL KONTRIBUSI TOKO";
       document.getElementById("staffSummaryFoot").innerHTML = `
-        <tr>
-          <td class="py-2.5 px-3 text-gray-900 sticky left-0 bg-gray-100 z-10">TOTAL KONTRIBUSI TOKO</td>
+        <tr class="${activeBrandFoot !== "ALL" ? "bg-orange-100/90" : ""}">
+          <td class="py-2.5 px-3 text-gray-900 sticky left-0 ${activeBrandFoot !== "ALL" ? "bg-orange-100" : "bg-gray-100"} z-10">${rekapTotalLabel}</td>
           ${MATRIX_LIST.map(mx => renderMatrixCellHtml(total, mx)).join("")}
         </tr>
       `;
@@ -4514,81 +4677,16 @@ function doPost(e) {
       }
     }
 
-    // ==================== CAPTURE KPI & SHARE WHATSAPP ====================
-    async function captureKpiForWhatsApp() {
+    // ==================== CAPTURE KPI KE GAMBAR ====================
+    function captureKpiForWhatsApp() {
       const area = document.getElementById("kpiCaptureArea");
-      const btn = document.getElementById("btnCaptureKpi");
-      if (!area || typeof html2canvas === "undefined") {
-        showToast("Fitur capture sedang dimuat, coba sesaat lagi.");
-        return;
-      }
-
-      const origHtml = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = "<span>⏳ Mengambil Gambar...</span>";
-
-      try {
-        await document.fonts.ready;
-        const dprScale = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
-        const canvas = await html2canvas(area, {
-          backgroundColor: "#ffffff",
-          scale: dprScale,
-          useCORS: true,
-          allowTaint: true,
-          logging: false
-        });
-
-        const rangeSlug = startDate === endDate ? startDate : `${startDate}_sd_${endDate}`;
-        const fileName = `Ringkasan_8_Matrix_Promotor_Erafone_${rangeSlug}.png`;
-
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-        if (!blob) throw new Error("Gagal membuat gambar");
-
-        const file = new File([blob], fileName, { type: "image/png" });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: "Ringkasan 8 Matrix Kontribusi Promotor Erafone",
-            text: `Update Kontribusi 8 Matrix Promotor Erafone (${startDate === endDate ? startDate : `${startDate} s/d ${endDate}`})`
-          });
-          showToast("✅ Gambar siap dibagikan ke WhatsApp!");
-          return;
-        }
-
-        let copiedToClipboard = false;
-        if (navigator.clipboard && window.ClipboardItem) {
-          try {
-            await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-            copiedToClipboard = true;
-          } catch (_) {
-            copiedToClipboard = false;
-          }
-        }
-
-        const link = document.createElement("a");
-        link.href = canvas.toDataURL("image/png");
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        if (copiedToClipboard) {
-          showToast("📸 Gambar di-copy ke Clipboard & terdownload! Langsung Paste (Ctrl+V) di WhatsApp.");
-        } else {
-          showToast("📸 Gambar terdownload! Silakan lampirkan langsung di chat WhatsApp.");
-        }
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          showToast("Share dibatalkan.");
-        } else {
-          console.error("Capture error:", err);
-          showToast("Gagal mengambil gambar ringkasan.");
-        }
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-      }
+      const rangeSlug = startDate === endDate ? startDate : `${startDate}_sd_${endDate}`;
+      captureElementToWhatsApp(
+        area,
+        `Ringkasan_8_Matrix_Promotor_Erafone_${rangeSlug}`,
+        `Ringkasan 8 Matrix Kontribusi Promotor Erafone`,
+        "btnCaptureKpi"
+      );
     }
 
     // ==================== SETUP MODAL & UTILITIES ====================
@@ -4669,60 +4767,6 @@ function doPost(e) {
       } else {
         captureFullDashboardForWhatsApp();
       }
-    }
-
-    function exportCSV() {
-      const brandFilter = document.getElementById("filterBrand").value;
-      const headers = ["Promotor", "Brand"];
-      MATRIX_LIST.forEach(mx => {
-        if (!mx.isTotal) headers.push(`${mx.label} Qty`);
-        headers.push(`${mx.label} Value`);
-      });
-      headers.push(
-        "AR Accessories (%)", "SOB Accessories (%)",
-        "AR Tecprotec (%)", "SOB Tecprotec (%)",
-        "WIC Total", "WIC Deal", "WIC Conv (%)",
-        "WIC Lose Promo", "WIC Lose Stock", "WIC Lose Tanya-Tanya", "WIC Reject Financing",
-        "Penyebab Lose Utama", "Catatan Alasan Lose"
-      );
-
-      const rangeRows = getRangeReports(startDate, endDate, "ALL", brandFilter);
-      const scopedPromotors = getFilteredPromotorsByBrand(brandFilter);
-
-      const lines = scopedPromotors.map(p => {
-        const sRows = rangeRows.filter(r => String(r.staff || "").trim().toLowerCase() === p.name.trim().toLowerCase());
-        const summed = sumMatrix(sRows);
-        const { ar: accAr, sob: accSob } = calcArSob(summed, "accessories");
-        const { ar: tecAr, sob: tecSob } = calcArSob(summed, "tecprotec");
-        const wicConv = summed.wic_total > 0 ? (summed.wic_deal / summed.wic_total) * 100 : 0;
-
-        const cols = [`"${p.name}"`, `"${p.brand}"`];
-        MATRIX_LIST.forEach(mx => {
-          if (!mx.isTotal) cols.push(summed[`${mx.key}_qty`] || 0);
-          cols.push(summed[`${mx.key}_val`] || 0);
-        });
-        const loseBreakdown = getLoseBreakdownForStats(summed);
-        const topLoseLabel = loseBreakdown.top ? `${loseBreakdown.top.label} (${loseBreakdown.topPct.toFixed(1)}%)` : "-";
-        const mergedNotes = (summed.lose_reasons_list || []).map(x => `[${x.date}] ${x.text}`).join(" | ");
-        cols.push(
-          accAr.toFixed(1), accSob.toFixed(1),
-          tecAr.toFixed(1), tecSob.toFixed(1),
-          summed.wic_total || 0, summed.wic_deal || 0, wicConv.toFixed(1),
-          summed.wic_lose_promo || 0, summed.wic_lose_stock || 0,
-          summed.wic_lose_tanya || 0, summed.wic_reject_financing || 0,
-          `"${topLoseLabel.replace(/"/g, '""')}"`,
-          `"${mergedNotes.replace(/"/g, '""')}"`
-        );
-        return cols.join(",");
-      });
-
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...lines].join("\n");
-      const link = document.createElement("a");
-      link.setAttribute("href", encodeURI(csvContent));
-      link.setAttribute("download", `Promotor_Card_Erafone_${startDate}_sd_${endDate}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
     }
 
     document.addEventListener("click", (e) => {
