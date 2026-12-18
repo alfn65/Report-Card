@@ -160,8 +160,8 @@
           </svg>
           <span>Sync</span>
         </button>
-        <button type="button" onclick="openSetupModal()" class="bg-black/20 hover:bg-black/35 border border-white/15 text-white font-bold px-3 py-1.5 rounded-full transition cursor-pointer">
-          ⚙️ Sheets
+        <button type="button" onclick="handleLockedSetupClick()" class="bg-black/20 hover:bg-black/35 border border-white/15 text-white font-bold px-3 py-1.5 rounded-full transition cursor-pointer">
+          🔒 Sheets
         </button>
       </div>
     </div>
@@ -274,9 +274,9 @@
       <div class="mt-6 text-center text-xs text-teal-100/85 flex flex-wrap items-center justify-center gap-2">
         <span class="font-semibold">Promotor Card Erafone</span>
         <span>·</span>
-        <button type="button" onclick="triggerInstallApp()" class="underline hover:text-white cursor-pointer font-semibold">Pasang aplikasi</button>
+        <button type="button" id="btnInstallApp" onclick="triggerInstallApp()" class="underline hover:text-white cursor-pointer font-semibold">Pasang aplikasi</button>
         <span>·</span>
-        <button type="button" onclick="openSetupModal()" class="underline hover:text-white cursor-pointer font-semibold">Pengaturan Sheets</button>
+        <button type="button" onclick="handleLockedSetupClick()" class="underline hover:text-white cursor-pointer font-semibold">🔒 Pengaturan Sheets</button>
       </div>
     </div>
 
@@ -736,7 +736,7 @@
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">MANAJEMEN TIM PROMOTOR TOKO</span>
             <h2 class="text-lg sm:text-xl font-black text-gray-900 mt-1">Tambah Profil Promotor Baru</h2>
             <p class="text-xs text-gray-500 mt-0.5">
-              Submit nama, brand, dan nomor WhatsApp tim. Nomor WA otomatis menjadi tombol lonceng pengingat report &amp; jadwal.
+              Submit nama, brand, dan nomor WhatsApp tim. Nomor WA otomatis tersimpan ke Google Sheets &amp; menjadi tombol lonceng pengingat report/jadwal di semua HP.
             </p>
           </div>
 
@@ -935,13 +935,30 @@
             <button type="button" onclick="saveAndTestApiUrl()" id="btnTestConn" class="bg-[#ff6900] hover:bg-[#e05d00] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer">✅ Simpan &amp; Tes Koneksi</button>
             <button type="button" onclick="disconnectApiUrl()" class="bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 font-bold text-xs px-3.5 py-2.5 rounded-xl cursor-pointer">Putuskan Koneksi</button>
           </div>
-          <div id="shareLinkBox" class="hidden pt-3 border-t border-orange-200/80 space-y-1.5">
-            <div class="text-xs font-extrabold text-emerald-800">🔗 Link Otomatis Terhubung:</div>
-            <div class="flex gap-2">
-              <input type="text" id="shareableUrlOutput" readonly class="input-field font-mono text-[11px] bg-white" />
-              <button type="button" onclick="copyShareableUrl()" class="shrink-0 bg-[#111827] text-white text-xs font-bold px-3.5 rounded-xl cursor-pointer">Copy Link</button>
+          <div id="shareLinkBox" class="pt-3 border-t border-orange-200/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold text-emerald-800">🔗 Link Otomatis Terhubung (Bagikan ke Tim Lain):</div>
+              <span id="shareLinkStatus" class="text-[10px] font-bold text-gray-500">Siap dibuat</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="shareableUrlOutput" readonly placeholder="Simpan URL Apps Script di atas untuk membuat link tim..." class="input-field font-mono text-[11px] bg-white" />
+              <div class="flex gap-2 shrink-0">
+                <button type="button" onclick="copyShareableUrl()" class="bg-[#111827] hover:bg-gray-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">Copy Link</button>
+                <button type="button" onclick="shareTeamLinkWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl cursor-pointer">Share WA</button>
+              </div>
             </div>
           </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-orange-300 uppercase tracking-wide">2. Script Google Apps Script (Include CSI &amp; Google Review)</div>
+              <div class="text-[11px] text-slate-300">Salin ke Extensions &rarr; Apps Script di Google Sheets, lalu Deploy &rarr; New deployment &rarr; Web app.</div>
+            </div>
+            <button type="button" onclick="copyGasScriptCode()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">📋 Copy Script GAS</button>
+          </div>
+          <textarea id="gasScriptCodeArea" readonly rows="12" class="w-full rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] p-3 border border-slate-700 focus:outline-none"></textarea>
         </div>
       </div>
     </div>
@@ -974,10 +991,14 @@
   <div id="installHelpModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-        <h3 class="text-base font-black text-gray-900">Instal Aplikasi ke Desktop</h3>
+        <h3 class="text-base font-black text-gray-900">Instal Aplikasi ke Desktop / HP</h3>
         <button type="button" onclick="closeInstallHelpModal()" class="w-8 h-8 rounded-full bg-gray-100 font-bold cursor-pointer">✕</button>
       </div>
-      <p class="text-xs text-gray-700">Buka halaman di Chrome (HTTPS) lalu pilih <strong>Install page as app...</strong> dari menu ⋮.</p>
+      <p class="text-xs text-gray-700 leading-relaxed">
+        • <strong>Chrome Desktop:</strong> Pastikan dibuka lewat HTTPS (misal GitHub Pages), lalu klik ikon <strong>Install</strong> di kanan address bar atau menu ⋮ &rarr; <strong>Cast, save, and share</strong> &rarr; <strong>Install page as app...</strong><br><br>
+        • <strong>Android (Chrome):</strong> Menu ⋮ &rarr; <strong>Tambahkan ke layar utama / Install app</strong>.<br><br>
+        • <strong>iPhone (Safari):</strong> Tombol Share &rarr; <strong>Add to Home Screen</strong>.
+      </p>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="copyCurrentAppLink()" class="px-3.5 py-2 rounded-xl bg-gray-100 text-xs font-extrabold cursor-pointer">🔗 Copy Link</button>
         <button type="button" onclick="closeInstallHelpModal()" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-xs font-extrabold cursor-pointer">Mengerti</button>
@@ -1413,6 +1434,28 @@
       else qBadge.classList.add("hidden");
     }
 
+    // ==================== CLOUD SYNC (JADWAL LOCK + WHATSAPP + DATA) ====================
+    async function pushScheduleLockToCloud(mondayIso, locked) {
+      if (!apiUrl) return false;
+      const mon = getMondayISO(mondayIso);
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "toggleScheduleLock",
+            weekMonday: mon,
+            locked: Boolean(locked),
+            lockedWeeks: Array.from(lockedScheduleWeeks)
+          })
+        });
+        const json = await res.json();
+        return json && json.status === "ok";
+      } catch (_) {
+        return false;
+      }
+    }
+
     async function syncAllWithCloud(notify = false) {
       if (!apiUrl) { if (notify) showToast("URL Google Apps Script belum dipasang."); return false; }
       document.getElementById("syncIcon")?.classList.add("animate-spin-fast");
@@ -1426,21 +1469,48 @@
         const res = await fetch(`${apiUrl}?t=${Date.now()}`);
         const data = await res.json();
         if (data.status === "ok") {
+          // 1. Sync Promotors (termasuk nomor WA dari Google Sheets!)
           if (Array.isArray(data.promotors) && data.promotors.length > 0) {
-            const localWaMap = new Map(promotorList.map(p => [p.name.toLowerCase(), normalizeWaNumber(p.wa || "")]));
-            promotorList = data.promotors.filter(p => p && p.name).map(p => ({
-              name: String(p.name).trim(),
-              brand: String(p.brand || "General").trim(),
-              wa: normalizeWaNumber(p.wa || localWaMap.get(String(p.name).trim().toLowerCase()) || "")
-            }));
+            const localWaMap = new Map(promotorList.map(p => [p.name.trim().toLowerCase(), normalizeWaNumber(p.wa || "")]));
+            promotorList = data.promotors.filter(p => p && p.name).map(p => {
+              const nm = String(p.name).trim();
+              const cloudWa = normalizeWaNumber(p.wa || p.whatsapp || p.phone || "");
+              return {
+                name: nm,
+                brand: String(p.brand || "General").trim(),
+                wa: cloudWa || localWaMap.get(nm.toLowerCase()) || ""
+              };
+            });
           }
+          // 2. Sync Reports
           if (Array.isArray(data.reports)) reports = deduplicateReportsList(data.reports.map(normalizeReportRecord));
+          // 3. Sync Targets
           if (data.targetsByStaff) {
             const nm = {};
             Object.keys(data.targetsByStaff).forEach(k => nm[k] = normalizeSingleTarget(data.targetsByStaff[k]));
             targetsByStaff = nm;
           }
-          if (data.schedulesByWeek) schedulesByWeek = Object.assign({}, schedulesByWeek, data.schedulesByWeek);
+          // 4. Sync Schedules & Status Kunci Jadwal dari Cloud
+          if (data.schedulesByWeek) {
+            schedulesByWeek = Object.assign({}, schedulesByWeek, data.schedulesByWeek);
+          }
+          if (Array.isArray(data.lockedScheduleWeeks)) {
+            lockedScheduleWeeks.clear();
+            data.lockedScheduleWeeks.forEach(w => {
+              if (w) lockedScheduleWeeks.add(getMondayISO(w));
+            });
+          } else if (data.schedulesByWeek) {
+            // Fallback jika backend menyimpan flag `locked: true` di masing-masing minggu jadwal
+            Object.keys(data.schedulesByWeek).forEach(wk => {
+              const obj = data.schedulesByWeek[wk];
+              if (obj && typeof obj.locked === "boolean") {
+                const mon = getMondayISO(wk);
+                if (obj.locked) lockedScheduleWeeks.add(mon);
+                else lockedScheduleWeeks.delete(mon);
+              }
+            });
+          }
+
           const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
           localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowStr);
           document.getElementById("lastSyncLabel").textContent = `Terakhir sync: ${nowStr}`;
@@ -1468,6 +1538,8 @@
       const desc = document.getElementById("passwordModalDesc");
       if (ctx.mode === "schedule") {
         desc.innerHTML = `Jadwal minggu <strong>${escapeHtmlSafe(ctx.weekMonday || editScheduleMonday)}</strong> sedang dikunci. Masukkan password leader untuk membuka kunci jadwal.`;
+      } else if (ctx.mode === "sheets") {
+        desc.innerHTML = `Masukkan password leader untuk membuka <strong>Pengaturan Sheets</strong>.`;
       } else {
         desc.innerHTML = `Masukkan password untuk membuka tab <strong>Kelola Tim</strong>.`;
       }
@@ -1492,12 +1564,14 @@
       const m = document.getElementById("promotorPasswordModal");
       m.classList.add("hidden"); m.classList.remove("flex");
     }
-    function submitPromotorPassword(e) {
+    async function submitPromotorPassword(e) {
       e.preventDefault();
       if (document.getElementById("promotorPasswordInput").value.trim() === PROMOTOR_TAB_PASSWORD) {
         if (passwordAuthContext.mode === "schedule" && passwordAuthContext.weekMonday) {
-          lockedScheduleWeeks.delete(getMondayISO(passwordAuthContext.weekMonday));
+          const mon = getMondayISO(passwordAuthContext.weekMonday);
+          lockedScheduleWeeks.delete(mon);
           persistLocalState();
+          await pushScheduleLockToCloud(mon, false);
         } else {
           isPromotorTabUnlocked = true;
         }
@@ -1505,7 +1579,7 @@
         closePromotorPasswordModal();
         if (typeof cb === "function") cb();
         else renderEditScheduleTable();
-        showToast("🔓 Akses leader terverifikasi.");
+        showToast("🔓 Akses leader terverifikasi & disinkronkan.");
       } else document.getElementById("promotorPasswordError").classList.remove("hidden");
     }
 
@@ -1562,6 +1636,20 @@
       renderPromotorManagementList();
     }
 
+    async function pushPromotorProfileToCloud(payload) {
+      if (!apiUrl) return false;
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        return json && json.status === "ok";
+      } catch (_) {
+        return false;
+      }
+    }
     async function handleAddPromotor(e) {
       e.preventDefault();
       const rawName = String(document.getElementById("newPromotorName").value || "").trim();
@@ -1573,7 +1661,7 @@
       const idx = promotorList.findIndex(p => p.name.toLowerCase() === rawName.toLowerCase());
       if (idx >= 0) {
         promotorList[idx].brand = rawBrand;
-        if (rawWa) promotorList[idx].wa = rawWa;
+        promotorList[idx].wa = rawWa || promotorList[idx].wa || "";
       } else {
         promotorList.push({ name: rawName, brand: rawBrand, wa: rawWa });
       }
@@ -1589,12 +1677,17 @@
       renderPromotorManagementList();
       renderDashboard();
 
-      if (apiUrl) {
-        try {
-          await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "addPromotor", name: rawName, brand: rawBrand, wa: rawWa }) });
-        } catch (_) {}
-      }
-      showToast(`✅ Profil ${rawName} (${rawBrand}) ditambahkan!`);
+      const synced = await pushPromotorProfileToCloud({
+        action: "addPromotor",
+        name: rawName,
+        brand: rawBrand,
+        wa: rawWa,
+        whatsapp: rawWa,
+        phone: rawWa
+      });
+      showToast(synced
+        ? `✅ Profil ${rawName} (${rawBrand}) + WA tersimpan ke Google Sheets!`
+        : `✅ Profil ${rawName} (${rawBrand}) + WA tersimpan lokal (cek koneksi Sheets).`);
     }
 
     function openEditPromotorModal(name) {
@@ -1665,12 +1758,18 @@
       renderPromotorManagementList();
       renderDashboard();
 
-      if (apiUrl) {
-        try {
-          await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "addPromotor", name: newName, brand: newBrand, wa: newWa }) });
-        } catch (_) {}
-      }
-      showToast(`✅ Profil ${newName} (${newBrand}) diperbarui!`);
+      const synced = await pushPromotorProfileToCloud({
+        action: "addPromotor",
+        oldName: origName,
+        name: newName,
+        brand: newBrand,
+        wa: newWa,
+        whatsapp: newWa,
+        phone: newWa
+      });
+      showToast(synced
+        ? `✅ Profil ${newName} (${newBrand}) + WA diperbarui ke Google Sheets!`
+        : `✅ Profil ${newName} (${newBrand}) + WA diperbarui lokal (cek koneksi Sheets).`);
     }
 
     function openDeletePromotorModal(name) {
@@ -1781,7 +1880,7 @@
       const closingPics = Object.assign({}, raw.closingPics || {});
       if (raw.shifts) Object.keys(raw.shifts).forEach(k => shifts[k] = Object.assign({}, raw.shifts[k]));
       promotorList.forEach(p => { if (!shifts[p.name]) shifts[p.name] = {}; });
-      return { weekMonday: mon, shifts, closingPics };
+      return { weekMonday: mon, shifts, closingPics, locked: isWeekLocked(mon) };
     }
     function getClosingPicsForDay(obj, dateIso) {
       const raw = obj ? obj[dateIso] : null;
@@ -1824,13 +1923,14 @@
     function onScheduleMondayPicked(val) { if (val) loadEditScheduleWeek(getMondayISO(val)); }
     function shiftEditScheduleWeek(delta) { loadEditScheduleWeek(addDaysToIso(editScheduleMonday, delta)); }
     function setEditScheduleThisWeek() { loadEditScheduleWeek(getMondayISO(getTodayISO())); }
-    function handleScheduleLockAction() {
+    async function handleScheduleLockAction() {
       const mon = getMondayISO(editScheduleMonday);
       if (!isWeekLocked(mon)) {
         lockedScheduleWeeks.add(mon);
         persistLocalState();
         renderEditScheduleTable();
-        showToast("🔒 Jadwal minggu ini berhasil dikunci.");
+        const synced = await pushScheduleLockToCloud(mon, true);
+        showToast(synced ? "🔒 Jadwal dikunci & disinkronkan ke semua HP!" : "🔒 Jadwal dikunci (lokal, pastikan Apps Script sudah update).");
         return;
       }
       openPasswordModal({ mode: "schedule", weekMonday: mon, afterSuccess: () => renderEditScheduleTable() });
@@ -1926,10 +2026,26 @@
         openPasswordModal({ mode: "schedule", weekMonday: editScheduleMonday, afterSuccess: () => submitScheduleToCloud() });
         return;
       }
-      schedulesByWeek[editScheduleMonday] = { weekMonday: editScheduleMonday, shifts: editScheduleDraft.shifts, closingPics: editScheduleDraft.closingPics };
+      schedulesByWeek[editScheduleMonday] = {
+        weekMonday: editScheduleMonday,
+        shifts: editScheduleDraft.shifts,
+        closingPics: editScheduleDraft.closingPics,
+        locked: isWeekLocked(editScheduleMonday)
+      };
       persistLocalState(); renderEditScheduleTable(); renderDashboardScheduleWidget();
       if (apiUrl) {
-        try { await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveSchedule", weekMonday: editScheduleMonday, schedule: schedulesByWeek[editScheduleMonday] }) }); } catch (_) {}
+        try {
+          await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "saveSchedule",
+              weekMonday: editScheduleMonday,
+              schedule: schedulesByWeek[editScheduleMonday],
+              locked: isWeekLocked(editScheduleMonday)
+            })
+          });
+        } catch (_) {}
       }
       showToast("✅ Jadwal mingguan tersimpan!");
     }
@@ -2303,11 +2419,269 @@
       showToast(`✅ Target ${name} disimpan!`);
     }
 
-    function openSetupModal() { document.getElementById("inputApiUrl").value = apiUrl; const m = document.getElementById("setupModal"); m.classList.remove("hidden"); m.classList.add("flex"); }
+    function buildTeamShareUrl() {
+      const inputVal = (document.getElementById("inputApiUrl")?.value || apiUrl || "").trim();
+      const base = window.location.href.split("?")[0].split("#")[0];
+      if (inputVal && inputVal.startsWith("https://script.google.com/")) {
+        return `${base}?api=${encodeURIComponent(inputVal)}`;
+      }
+      return base;
+    }
+
+    function updateShareableLinkUI() {
+      const box = document.getElementById("shareLinkBox");
+      const out = document.getElementById("shareableUrlOutput");
+      const statusEl = document.getElementById("shareLinkStatus");
+      if (!box || !out) return;
+      const url = buildTeamShareUrl();
+      const hasApi = url.includes("?api=");
+      out.value = url;
+      box.classList.remove("hidden");
+      if (statusEl) {
+        statusEl.textContent = hasApi ? "Sudah include ?api= Sheets" : "Link dasar (belum ada URL Sheets)";
+        statusEl.className = hasApi
+          ? "text-[10px] font-extrabold text-emerald-700"
+          : "text-[10px] font-bold text-amber-700";
+      }
+    }
+
+    function shareTeamLinkWhatsApp() {
+      const url = buildTeamShareUrl();
+      const msg = `Halo tim, berikut link akses dashboard Promotor Card Erafone (otomatis terhubung ke Google Sheets):\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+    function handleLockedSetupClick() {
+      openPasswordModal({
+        mode: "sheets",
+        afterSuccess: () => {
+          openSetupModal();
+        }
+      });
+    }
+    const GAS_BACKEND_SCRIPT = [
+      'const SHEET_NAMES = {',
+      '  PROMOTORS: "Promotors",',
+      '  REPORTS: "Reports",',
+      '  TARGETS: "Targets",',
+      '  SCHEDULES: "Schedules",',
+      '  LOCKS: "ScheduleLocks"',
+      '};',
+      '',
+      'const REPORT_HEADERS = [',
+      '  "id", "date", "staff", "brand",',
+      '  "device_qty", "device_val",',
+      '  "accessories_qty", "accessories_val",',
+      '  "tecprotec_qty", "tecprotec_val",',
+      '  "indosat_qty", "indosat_val",',
+      '  "xl_qty", "xl_val",',
+      '  "telkomsel_qty", "telkomsel_val",',
+      '  "medpoin_qty", "medpoin_val",',
+      '  "all_category_qty", "all_category_val",',
+      '  "wic_deal", "wic_lose_promo", "wic_lose_stock", "wic_lose_tanya", "wic_reject_financing", "wic_total",',
+      '  "csi_qty", "google_review_qty",',
+      '  "lose_reason", "updated_at"',
+      '];',
+      '',
+      'function getOrCreateSheet_(name, headers) {',
+      '  const ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '  let sh = ss.getSheetByName(name);',
+      '  if (!sh) sh = ss.insertSheet(name);',
+      '  if (headers && headers.length) {',
+      '    const lastCol = Math.max(sh.getLastColumn(), headers.length);',
+      '    const existing = sh.getLastRow() > 0 ? sh.getRange(1, 1, 1, lastCol).getValues()[0] : [];',
+      '    let needsHeader = sh.getLastRow() === 0;',
+      '    headers.forEach((h, i) => {',
+      '      if (existing[i] !== h) { sh.getRange(1, i + 1).setValue(h); needsHeader = true; }',
+      '    });',
+      '    if (needsHeader) sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");',
+      '  }',
+      '  return sh;',
+      '}',
+      '',
+      'function doGet(e) {',
+      '  try {',
+      '    const pSh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa"]);',
+      '    const rSh = getOrCreateSheet_(SHEET_NAMES.REPORTS, REPORT_HEADERS);',
+      '    const tSh = getOrCreateSheet_(SHEET_NAMES.TARGETS, ["staff", "json"]);',
+      '    const sSh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
+      '    const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
+      '    const promotors = readRowsAsObjects_(pSh);',
+      '    const reports = readRowsAsObjects_(rSh);',
+      '    const targetsByStaff = {};',
+      '    readRowsAsObjects_(tSh).forEach(row => { if (row.staff) { try { targetsByStaff[row.staff] = JSON.parse(row.json || "{}"); } catch (_) {} } });',
+      '    const schedulesByWeek = {};',
+      '    const lockedSet = new Set();',
+      '    readRowsAsObjects_(sSh).forEach(row => {',
+      '      if (!row.weekMonday) return;',
+      '      try { schedulesByWeek[row.weekMonday] = JSON.parse(row.json || "{}"); } catch (_) {}',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
+      '    });',
+      '    readRowsAsObjects_(lSh).forEach(row => {',
+      '      if (!row.weekMonday) return;',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
+      '      else lockedSet.delete(String(row.weekMonday));',
+      '    });',
+      '    return jsonOut_({ status: "ok", promotors, reports, targetsByStaff, schedulesByWeek, lockedScheduleWeeks: Array.from(lockedSet) });',
+      '  } catch (err) { return jsonOut_({ status: "error", message: err.message }); }',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  const lock = LockService.getScriptLock();',
+      '  lock.waitLock(15000);',
+      '  try {',
+      '    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
+      '    const action = body.action || "";',
+      '    if (action === "upsertSales") {',
+      '      const sh = getOrCreateSheet_(SHEET_NAMES.REPORTS, REPORT_HEADERS);',
+      '      const items = Array.isArray(body.items) ? body.items : (body.item ? [body.item] : []);',
+      '      items.forEach(item => upsertReportRow_(sh, item));',
+      '      return jsonOut_({ status: "ok", count: items.length });',
+      '    }',
+      '    if (action === "addPromotor") {',
+      '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa"]);',
+      '      const name = String(body.name || "").trim();',
+      '      const oldName = String(body.oldName || "").trim();',
+      '      const brand = String(body.brand || "General").trim();',
+      '      const wa = String(body.wa || body.whatsapp || body.phone || "").replace(/\\D/g, "");',
+      '      if (!name) return jsonOut_({ status: "error", message: "Nama kosong" });',
+      '      upsertPromotorRow_(sh, oldName || name, name, brand, wa);',
+      '      return jsonOut_({ status: "ok" });',
+      '    }',
+      '    if (action === "deletePromotor") {',
+      '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa"]);',
+      '      const target = String(body.name || "").trim().toLowerCase();',
+      '      deleteRowsByMatch_(sh, r => String(r[0] || "").trim().toLowerCase() === target);',
+      '      return jsonOut_({ status: "ok" });',
+      '    }',
+      '    if (action === "saveTargets") {',
+      '      const sh = getOrCreateSheet_(SHEET_NAMES.TARGETS, ["staff", "json"]);',
+      '      const staff = String(body.staff || "").trim();',
+      '      if (!staff) return jsonOut_({ status: "error", message: "Staff kosong" });',
+      '      upsertKeyValueRow_(sh, 0, staff, [staff, JSON.stringify(body.targets || {})]);',
+      '      return jsonOut_({ status: "ok" });',
+      '    }',
+      '    if (action === "saveSchedule") {',
+      '      const sh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
+      '      const wk = String(body.weekMonday || "").trim();',
+      '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(body.schedule || {}), Boolean(body.locked)]);',
+      '      return jsonOut_({ status: "ok" });',
+      '    }',
+      '    if (action === "toggleScheduleLock") {',
+      '      const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
+      '      const wk = String(body.weekMonday || "").trim();',
+      '      if (wk) upsertKeyValueRow_(lSh, 0, wk, [wk, Boolean(body.locked)]);',
+      '      return jsonOut_({ status: "ok" });',
+      '    }',
+      '    return jsonOut_({ status: "error", message: "Unknown action: " + action });',
+      '  } catch (err) { return jsonOut_({ status: "error", message: err.message }); }',
+      '  finally { lock.releaseLock(); }',
+      '}',
+      '',
+      'function upsertReportRow_(sh, item) {',
+      '  const dateStr = String(item.date || "").slice(0, 10);',
+      '  const staffStr = String(item.staff || "").trim();',
+      '  const idStr = String(item.id || (dateStr + "_" + staffStr));',
+      '  const rowVals = [',
+      '    idStr, dateStr, staffStr, String(item.brand || ""),',
+      '    Number(item.device_qty) || 0, Number(item.device_val) || 0,',
+      '    Number(item.accessories_qty) || 0, Number(item.accessories_val) || 0,',
+      '    Number(item.tecprotec_qty) || 0, Number(item.tecprotec_val) || 0,',
+      '    Number(item.indosat_qty) || 0, Number(item.indosat_val) || 0,',
+      '    Number(item.xl_qty) || 0, Number(item.xl_val) || 0,',
+      '    Number(item.telkomsel_qty) || 0, Number(item.telkomsel_val) || 0,',
+      '    Number(item.medpoin_qty) || 0, Number(item.medpoin_val) || 0,',
+      '    Number(item.all_category_qty) || 0, Number(item.all_category_val) || 0,',
+      '    Number(item.wic_deal) || 0, Number(item.wic_lose_promo) || 0,',
+      '    Number(item.wic_lose_stock) || 0, Number(item.wic_lose_tanya) || 0,',
+      '    Number(item.wic_reject_financing) || 0, Number(item.wic_total) || 0,',
+      '    Number(item.csi_qty) || 0, Number(item.google_review_qty) || 0,',
+      '    String(item.lose_reason || ""), new Date().toISOString()',
+      '  ];',
+      '  const lastRow = sh.getLastRow();',
+      '  if (lastRow >= 2) {',
+      '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
+      '    for (let i = 0; i < data.length; i++) {',
+      '      const sameId = String(data[i][0] || "") === idStr;',
+      '      const sameDateStaff = String(data[i][1] || "").slice(0, 10) === dateStr && String(data[i][2] || "").trim().toLowerCase() === staffStr.toLowerCase();',
+      '      if (sameId || sameDateStaff) { sh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]); return; }',
+      '    }',
+      '  }',
+      '  sh.appendRow(rowVals);',
+      '}',
+      '',
+      'function upsertPromotorRow_(sh, matchName, newName, brand, wa) {',
+      '  const lastRow = sh.getLastRow();',
+      '  if (lastRow >= 2) {',
+      '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
+      '    for (let i = 0; i < data.length; i++) {',
+      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 3).setValues([[newName, brand, wa]]); return; }',
+      '    }',
+      '  }',
+      '  sh.appendRow([newName, brand, wa]);',
+      '}',
+      '',
+      'function upsertKeyValueRow_(sh, keyColIdx, keyVal, rowVals) {',
+      '  const lastRow = sh.getLastRow();',
+      '  if (lastRow >= 2) {',
+      '    const data = sh.getRange(2, keyColIdx + 1, lastRow - 1, 1).getValues();',
+      '    for (let i = 0; i < data.length; i++) {',
+      '      if (String(data[i][0] || "").trim() === String(keyVal).trim()) { sh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]); return; }',
+      '    }',
+      '  }',
+      '  sh.appendRow(rowVals);',
+      '}',
+      '',
+      'function deleteRowsByMatch_(sh, predicate) {',
+      '  const lastRow = sh.getLastRow();',
+      '  if (lastRow < 2) return;',
+      '  const data = sh.getRange(2, 1, lastRow - 1, sh.getLastColumn()).getValues();',
+      '  for (let i = data.length - 1; i >= 0; i--) { if (predicate(data[i])) sh.deleteRow(i + 2); }',
+      '}',
+      '',
+      'function readRowsAsObjects_(sh) {',
+      '  const lastRow = sh.getLastRow(), lastCol = sh.getLastColumn();',
+      '  if (lastRow < 2 || lastCol < 1) return [];',
+      '  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || "").trim());',
+      '  return sh.getRange(2, 1, lastRow - 1, lastCol).getValues().map(r => {',
+      '    const obj = {}; headers.forEach((h, i) => { if (h) obj[h] = r[i]; }); return obj;',
+      '  });',
+      '}',
+      '',
+      'function jsonOut_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }'
+    ].join("\n");
+
+    function copyGasScriptCode() {
+      copyTextSafe(GAS_BACKEND_SCRIPT, "Script Google Apps Script disalin!");
+    }
+
+    function openSetupModal() {
+      document.getElementById("inputApiUrl").value = apiUrl;
+      const gasArea = document.getElementById("gasScriptCodeArea");
+      if (gasArea) gasArea.value = GAS_BACKEND_SCRIPT;
+      updateShareableLinkUI();
+      const m = document.getElementById("setupModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
     function closeSetupModal() { const m = document.getElementById("setupModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
-    async function saveAndTestApiUrl() { apiUrl = document.getElementById("inputApiUrl").value.trim(); localStorage.setItem(STORAGE_KEYS.API_URL, apiUrl); await syncAllWithCloud(true); }
-    function disconnectApiUrl() { apiUrl = ""; localStorage.removeItem(STORAGE_KEYS.API_URL); updateConnectionUI(false); }
-    function copyShareableUrl() { copyTextSafe(document.getElementById("shareableUrlOutput").value, "Link disalin!"); }
+    async function saveAndTestApiUrl() {
+      apiUrl = document.getElementById("inputApiUrl").value.trim();
+      localStorage.setItem(STORAGE_KEYS.API_URL, apiUrl);
+      updateShareableLinkUI();
+      await syncAllWithCloud(true);
+    }
+    function disconnectApiUrl() {
+      apiUrl = "";
+      localStorage.removeItem(STORAGE_KEYS.API_URL);
+      updateShareableLinkUI();
+      updateConnectionUI(false);
+    }
+    function copyShareableUrl() {
+      const url = buildTeamShareUrl();
+      const out = document.getElementById("shareableUrlOutput");
+      if (out) out.value = url;
+      copyTextSafe(url, "Link tim disalin!");
+    }
 
     // ==================== CAPTURE HD (ANTI TERPOTONG) ====================
     let _lastCapturedBlob = null, _lastCapturedDataUrl = "", _lastCapturedFileName = "capture.png";
@@ -2323,6 +2697,8 @@
     async function captureElementToWhatsApp(el, fileBase, title) {
       if (!el || typeof html2canvas === "undefined") return;
       document.body.classList.add("capturing-hd");
+      const isKpiGrid = el.id === "fullDashboardCaptureArea" || el.id === "kpiCaptureArea";
+      const kpiGrid = el.querySelector("#kpiCardsGrid");
       const scrollContainers = Array.from(el.querySelectorAll(".overflow-x-auto, .overflow-y-auto"));
       const tables = Array.from(el.querySelectorAll("table"));
       const stickyEls = Array.from(el.querySelectorAll(".sticky"));
@@ -2330,7 +2706,13 @@
       const chips = Array.from(el.querySelectorAll("tbody span, tfoot span, .capture-badge, .capture-pill"));
       const closingCards = Array.from(el.querySelectorAll("#editClosingSummaryCards > div"));
 
-      const prevElStyle = { width: el.style.width, maxWidth: el.style.maxWidth, overflow: el.style.overflow };
+      const prevElStyle = { width: el.style.width, maxWidth: el.style.maxWidth, overflow: el.style.overflow, padding: el.style.padding };
+      const prevKpiGrid = kpiGrid ? {
+        display: kpiGrid.style.display,
+        gridTemplateColumns: kpiGrid.style.gridTemplateColumns,
+        gap: kpiGrid.style.gap,
+        width: kpiGrid.style.width
+      } : null;
       const prevOverflow = scrollContainers.map(c => ({ el: c, ovX: c.style.overflowX, ovY: c.style.overflowY, maxH: c.style.maxHeight, w: c.style.width, sl: c.scrollLeft }));
       const prevSticky = stickyEls.map(s => ({ el: s, pos: s.style.position, left: s.style.left }));
       const prevChips = chips.map(ch => ({ el: ch, pt: ch.style.paddingTop, pb: ch.style.paddingBottom, lh: ch.style.lineHeight, disp: ch.style.display, vAlign: ch.style.verticalAlign }));
@@ -2369,27 +2751,43 @@
       });
       closingCards.forEach(card => { card.style.overflow = "visible"; card.style.paddingBottom = "14px"; });
 
-      // Hitung lebar penuh aktual termasuk tabel terlebar agar tidak terpotong
-      let fullW = el.scrollWidth;
-      tables.forEach(t => { if (t.scrollWidth + 64 > fullW) fullW = t.scrollWidth + 64; });
-      scrollContainers.forEach(c => { if (c.scrollWidth + 64 > fullW) fullW = c.scrollWidth + 64; });
+      let fullW = isKpiGrid ? 1200 : Math.max(el.scrollWidth, 720);
+      if (isKpiGrid && kpiGrid) {
+        kpiGrid.style.display = "grid";
+        kpiGrid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
+        kpiGrid.style.gap = "14px";
+        kpiGrid.style.width = "100%";
+      } else {
+        tables.forEach(t => { if (t.scrollWidth + 64 > fullW) fullW = t.scrollWidth + 64; });
+        scrollContainers.forEach(c => { if (c.scrollWidth + 64 > fullW) fullW = c.scrollWidth + 64; });
+      }
       el.style.width = `${fullW}px`;
       el.style.maxWidth = "none";
       el.style.overflow = "visible";
+      el.style.padding = "16px";
 
       try {
         await (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
-        await new Promise(r => setTimeout(r, 80));
+        await new Promise(r => setTimeout(r, 90));
+        const captureH = el.scrollHeight;
         const canvas = await html2canvas(el, {
-          backgroundColor: "#ffffff",
+          backgroundColor: "#f3f4f6",
           scale: 2,
           useCORS: true,
           width: fullW,
-          height: el.scrollHeight,
-          windowWidth: Math.max(fullW + 100, document.documentElement.scrollWidth),
+          height: captureH,
+          windowWidth: Math.max(fullW + 100, 1280),
           scrollX: 0,
           scrollY: 0,
           onclone: (clonedDoc) => {
+            if (isKpiGrid) {
+              const clonedGrid = clonedDoc.getElementById("kpiCardsGrid");
+              if (clonedGrid) {
+                clonedGrid.style.display = "grid";
+                clonedGrid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
+                clonedGrid.style.gap = "14px";
+              }
+            }
             clonedDoc.querySelectorAll(".overflow-x-auto, .overflow-y-auto").forEach(node => {
               node.style.overflow = "visible";
               node.style.maxHeight = "none";
@@ -2408,6 +2806,13 @@
         el.style.width = prevElStyle.width;
         el.style.maxWidth = prevElStyle.maxWidth;
         el.style.overflow = prevElStyle.overflow;
+        el.style.padding = prevElStyle.padding;
+        if (kpiGrid && prevKpiGrid) {
+          kpiGrid.style.display = prevKpiGrid.display;
+          kpiGrid.style.gridTemplateColumns = prevKpiGrid.gridTemplateColumns;
+          kpiGrid.style.gap = prevKpiGrid.gap;
+          kpiGrid.style.width = prevKpiGrid.width;
+        }
         replacedSelects.forEach(r => { r.sel.style.display = ""; r.badge.remove(); });
         prevClosingCards.forEach(p => { p.el.style.overflow = p.ov; p.el.style.paddingBottom = p.pb; });
         prevChips.forEach(p => {
@@ -2427,14 +2832,170 @@
     function captureCheckDateForWhatsApp() { captureElementToWhatsApp(document.getElementById("checkDateCaptureArea"), `Status_${statusCheckDate}`, "Status Input"); }
     function captureRekapMatrixForWhatsApp() { captureElementToWhatsApp(document.getElementById("dashRekapMatrixCaptureArea"), `Rekap_${startDate}`, "Rekap 8 Matrix"); }
 
-    function registerAppManifestAndServiceWorker() {}
-    function updateInstallButtonState() {}
-    function triggerInstallApp() { openInstallHelpModal(); }
+    // ==================== PWA INSTALL (CHROME DESKTOP & ANDROID) ====================
+    let deferredInstallPrompt = null;
+    let isInstallingApp = false;
+
+    function createAppIconDataUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 0, size);
+      grad.addColorStop(0, "#0b7cff");
+      grad.addColorStop(1, "#0036b5");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, size * 0.2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${Math.round(size * 0.24)}px Inter, Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ERA", size / 2, size * 0.42);
+      ctx.fillStyle = "#ffc107";
+      ctx.font = `800 ${Math.round(size * 0.16)}px Inter, Arial, sans-serif`;
+      ctx.fillText("REPORT", size / 2, size * 0.66);
+      return canvas.toDataURL("image/png");
+    }
+
+    function registerAppManifestAndServiceWorker() {
+      try {
+        const icon192 = createAppIconDataUrl(192);
+        const icon512 = createAppIconDataUrl(512);
+        const startUrl = window.location.pathname + window.location.search;
+        const manifest = {
+          name: "Promotor Card Erafone",
+          short_name: "Promotor Era",
+          description: "Dashboard Sales, Report Daily, Jadwal Weekly & Target Promotor Erafone",
+          start_url: startUrl || "./",
+          scope: "./",
+          display: "standalone",
+          background_color: "#0b3b4c",
+          theme_color: "#0f4c5c",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const linkEl = document.getElementById("dynamicManifestLink");
+        if (linkEl) linkEl.setAttribute("href", manifestUrl);
+      } catch (_) {}
+
+      if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+        const swCode = `
+          const CACHE_NAME = 'promotor-erafone-v1';
+          self.addEventListener('install', (e) => {
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request)
+                .then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function updateInstallButtonState() {
+      const btn = document.getElementById("btnInstallApp");
+      if (!btn) return;
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+        btn.textContent = "Aplikasi terpasang";
+        btn.classList.add("opacity-70");
+      } else if (isInstallingApp) {
+        btn.textContent = "Memasang...";
+      } else if (deferredInstallPrompt) {
+        btn.textContent = "Pasang aplikasi";
+        btn.classList.remove("opacity-70");
+      } else {
+        btn.textContent = "Pasang aplikasi";
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonState();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      isInstallingApp = false;
+      updateInstallButtonState();
+      showToast("✅ Aplikasi berhasil dipasang ke desktop/HP!");
+    });
+
+    async function waitForInstallPrompt(timeoutMs = 1200) {
+      if (deferredInstallPrompt) return deferredInstallPrompt;
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          window.removeEventListener("beforeinstallprompt", onPrompt);
+          resolve(deferredInstallPrompt);
+        }, timeoutMs);
+        function onPrompt(e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          clearTimeout(timer);
+          window.removeEventListener("beforeinstallprompt", onPrompt);
+          resolve(e);
+        }
+        window.addEventListener("beforeinstallprompt", onPrompt, { once: true });
+      });
+    }
+
+    async function triggerInstallApp() {
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+        showToast("✅ Aplikasi sudah terpasang.");
+        return;
+      }
+      isInstallingApp = true;
+      updateInstallButtonState();
+      const promptEvent = await waitForInstallPrompt(1000);
+      if (promptEvent) {
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            showToast("⏳ Memasang aplikasi ke desktop Chrome...");
+          } else {
+            showToast("Pemasangan dibatalkan.");
+          }
+        } finally {
+          deferredInstallPrompt = null;
+          isInstallingApp = false;
+          updateInstallButtonState();
+        }
+        return;
+      }
+      isInstallingApp = false;
+      updateInstallButtonState();
+      openInstallHelpModal();
+    }
+
     function openInstallHelpModal() { const m = document.getElementById("installHelpModal"); m.classList.remove("hidden"); m.classList.add("flex"); }
     function closeInstallHelpModal() { const m = document.getElementById("installHelpModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
     function copyCurrentAppLink() { copyTextSafe(window.location.href.split("#")[0], "Link disalin!"); }
 
     function initApp() {
+      registerAppManifestAndServiceWorker();
       buildInputForms();
       loadLocalState();
       refreshAllPromotorDropdowns();
@@ -2448,6 +3009,7 @@
       renderPromotorManagementList();
       prefillFormFromExisting();
       renderDashboard();
+      updateInstallButtonState();
       if (apiUrl) syncAllWithCloud(false);
     }
     document.addEventListener("DOMContentLoaded", initApp);
