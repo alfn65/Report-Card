@@ -82,6 +82,17 @@
       animation: none !important;
       transition: none !important;
     }
+    body.capturing-hd .overflow-x-auto,
+    body.capturing-hd .overflow-y-auto {
+      overflow: visible !important;
+      max-height: none !important;
+      width: max-content !important;
+      min-width: 100% !important;
+    }
+    body.capturing-hd .sticky {
+      position: static !important;
+      left: auto !important;
+    }
     body.capturing-hd #editClosingSummaryCards > div {
       overflow: visible !important;
       padding-bottom: 12px !important;
@@ -92,22 +103,13 @@
       white-space: normal !important;
       line-height: 1.45 !important;
     }
-    body.capturing-hd #checkDateCaptureArea .capture-row {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-    }
-    body.capturing-hd #checkDateCaptureArea .capture-name-wrap {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-      line-height: 1.2 !important;
-    }
+    body.capturing-hd #checkDateCaptureArea .capture-row,
     body.capturing-hd .capture-row {
       display: flex !important;
       align-items: center !important;
       justify-content: space-between !important;
     }
+    body.capturing-hd #checkDateCaptureArea .capture-name-wrap,
     body.capturing-hd .capture-name-wrap {
       display: inline-flex !important;
       align-items: center !important;
@@ -166,8 +168,43 @@
 
     <div class="max-w-lg w-full mx-auto my-auto py-6">
       <div class="text-center mb-7">
-        <div class="w-24 h-24 rounded-2xl bg-white p-1.5 flex items-center justify-center mx-auto shadow-xl overflow-hidden">
-          <img src="logo_compressed.webp" alt="Daily Report Logo" class="w-full h-full object-cover rounded-xl" />
+        <!-- LOGO INLINE SVG (ANTI RUSAK DI MANA SAJA) -->
+        <div class="w-24 h-24 rounded-2xl bg-white p-1 flex items-center justify-center mx-auto shadow-xl overflow-hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="w-full h-full rounded-xl">
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0b7cff" />
+                <stop offset="100%" stop-color="#0036b5" />
+              </linearGradient>
+            </defs>
+            <rect width="200" height="200" rx="40" fill="url(#bgGrad)" />
+            <g stroke="#ffc107" stroke-width="6" stroke-linecap="round">
+              <line x1="28" y1="45" x2="42" y2="53" />
+              <line x1="22" y1="68" x2="38" y2="70" />
+              <line x1="42" y1="30" x2="48" y2="43" />
+            </g>
+            <rect x="46" y="34" width="124" height="132" rx="14" fill="#ffffff" transform="rotate(4 108 100)" />
+            <text x="110" y="68" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="22" fill="#0d2357" transform="rotate(4 110 68)">DAILY</text>
+            <text x="108" y="90" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" fill="#0b63e5" transform="rotate(4 108 90)">REPORT</text>
+            <rect x="106" y="132" width="13" height="24" rx="2" fill="#0b63e5" />
+            <rect x="124" y="122" width="13" height="34" rx="2" fill="#0b63e5" />
+            <rect x="142" y="110" width="13" height="46" rx="2" fill="#0b63e5" />
+            <path d="M102 124 Q128 118 148 96" fill="none" stroke="#ff9800" stroke-width="6" stroke-linecap="round" />
+            <polygon points="154,90 140,94 150,104" fill="#ff9800" />
+            <g transform="translate(26, 86) rotate(-6)">
+              <rect width="70" height="74" rx="12" fill="#e8f1ff" stroke="#0b63e5" stroke-width="4" />
+              <rect width="70" height="22" rx="10" fill="#0b63e5" />
+              <rect x="14" y="-8" width="8" height="16" rx="4" fill="#ffffff" />
+              <rect x="48" y="-8" width="8" height="16" rx="4" fill="#ffffff" />
+              <rect x="12" y="32" width="10" height="8" rx="2" fill="#9bbcf5" />
+              <rect x="29" y="32" width="10" height="8" rx="2" fill="#9bbcf5" />
+              <rect x="46" y="32" width="10" height="8" rx="2" fill="#9bbcf5" />
+              <rect x="12" y="46" width="10" height="8" rx="2" fill="#9bbcf5" />
+              <rect x="29" y="46" width="10" height="8" rx="2" fill="#9bbcf5" />
+              <circle cx="52" cy="52" r="13" fill="#0b63e5" />
+              <path d="M46 52 L50 56 L58 47" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </svg>
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-4 tracking-tight">
           Welcome Promotor Era 1 🤓
@@ -552,7 +589,6 @@
                 <textarea id="in_lose_reason" rows="2" class="w-full rounded-lg px-3 py-2 text-xs font-semibold bg-white text-gray-900"></textarea>
               </div>
             </div>
-
 
             <div class="p-4 rounded-2xl bg-indigo-950 text-white border border-indigo-700/70 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1068,13 +1104,8 @@
     const lockedScheduleWeeks = new Set();
     let passwordAuthContext = { mode: "promotor", weekMonday: "", afterSuccess: null };
 
-    function isWeekLocked(mondayIso) {
-      return lockedScheduleWeeks.has(getMondayISO(mondayIso));
-    }
-
-    function canEditScheduleWeek(mondayIso) {
-      return !isWeekLocked(mondayIso);
-    }
+    function isWeekLocked(mondayIso) { return lockedScheduleWeeks.has(getMondayISO(mondayIso)); }
+    function canEditScheduleWeek(mondayIso) { return !isWeekLocked(mondayIso); }
 
     function returnToMenuLauncher() {
       document.getElementById("workspaceContainer").classList.add("hidden");
@@ -1431,7 +1462,7 @@
       }
     }
 
-    // ==================== PASSWORD MODAL (KELOLA TIM & KUNCI JADWAL) ====================
+    // ==================== PASSWORD MODAL ====================
     function openPasswordModal(ctx = { mode: "promotor", weekMonday: "", afterSuccess: null }) {
       passwordAuthContext = ctx;
       const desc = document.getElementById("passwordModalDesc");
@@ -1514,19 +1545,17 @@
       if (!document.getElementById("tabPromotor").classList.contains("hidden")) renderPromotorManagementList();
     }
 
-    // ==================== KELOLA TIM: ADD, EDIT PROFIL, DELETE & LONCENG WA ====================
+    // ==================== KELOLA TIM ====================
     function onNewBrandSelectChange(val) {
       const inp = document.getElementById("newPromotorBrandCustom");
       inp.classList.toggle("hidden", val !== "CUSTOM");
       inp.required = val === "CUSTOM";
     }
-
     function onEditBrandSelectChange(val) {
       const inp = document.getElementById("editPromotorBrandCustom");
       inp.classList.toggle("hidden", val !== "CUSTOM");
       inp.required = val === "CUSTOM";
     }
-
     function onTeamReminderDateChange(val) {
       if (!val) return;
       teamReminderDate = val;
@@ -1611,26 +1640,17 @@
       if (!newName || !newBrand) { showToast("Nama dan brand wajib diisi."); return; }
 
       const idx = promotorList.findIndex(p => p.name.toLowerCase() === origName.toLowerCase());
-      if (idx >= 0) {
-        promotorList[idx] = { name: newName, brand: newBrand, wa: newWa };
-      }
+      if (idx >= 0) promotorList[idx] = { name: newName, brand: newBrand, wa: newWa };
       if (origName !== newName) {
-        if (targetsByStaff[origName] && !targetsByStaff[newName]) {
-          targetsByStaff[newName] = targetsByStaff[origName];
-        }
+        if (targetsByStaff[origName] && !targetsByStaff[newName]) targetsByStaff[newName] = targetsByStaff[origName];
         reports.forEach(r => {
           if (String(r.staff || "").trim().toLowerCase() === origName.toLowerCase()) {
-            r.staff = newName;
-            r.brand = newBrand;
-            r.id = `${r.date}_${newName}`;
+            r.staff = newName; r.brand = newBrand; r.id = `${r.date}_${newName}`;
           }
         });
         Object.keys(schedulesByWeek).forEach(wk => {
           const sh = schedulesByWeek[wk]?.shifts;
-          if (sh && sh[origName]) {
-            sh[newName] = Object.assign({}, sh[origName], sh[newName] || {});
-            delete sh[origName];
-          }
+          if (sh && sh[origName]) { sh[newName] = Object.assign({}, sh[origName], sh[newName] || {}); delete sh[origName]; }
         });
       } else {
         reports.forEach(r => {
@@ -1753,7 +1773,7 @@
       }).join("");
     }
 
-    // ==================== JADWAL MINGGUAN & ROTASI PIC CLOSING ====================
+    // ==================== JADWAL MINGGUAN ====================
     function getNormalizedWeekSchedule(mondayIso) {
       const mon = getMondayISO(mondayIso);
       const raw = schedulesByWeek[mon] || {};
@@ -1813,11 +1833,7 @@
         showToast("🔒 Jadwal minggu ini berhasil dikunci.");
         return;
       }
-      openPasswordModal({
-        mode: "schedule",
-        weekMonday: mon,
-        afterSuccess: () => renderEditScheduleTable()
-      });
+      openPasswordModal({ mode: "schedule", weekMonday: mon, afterSuccess: () => renderEditScheduleTable() });
     }
     function onPromotorShiftChange(name, dateIso, shiftVal) {
       if (!canEditScheduleWeek(editScheduleMonday)) {
@@ -1875,9 +1891,7 @@
           lockBadge.textContent = "🔓 Terbuka";
         }
       }
-      if (lockBtn) {
-        lockBtn.textContent = locked ? "🔓 Buka Kunci Jadwal" : "🔒 Kunci Jadwal";
-      }
+      if (lockBtn) lockBtn.textContent = locked ? "🔓 Buka Kunci Jadwal" : "🔒 Kunci Jadwal";
       if (saveBtn) {
         saveBtn.disabled = !editable;
         saveBtn.classList.toggle("opacity-50", !editable);
@@ -1922,10 +1936,7 @@
 
     function shiftDashboardScheduleWeek(delta) { dashScheduleMonday = getMondayISO(addDaysToIso(dashScheduleMonday, delta)); renderDashboardScheduleWidget(); }
     function resetDashboardScheduleThisWeek() { dashScheduleMonday = getMondayISO(getTodayISO()); renderDashboardScheduleWidget(); }
-    function openScheduleTabForWeek(mon) {
-      editScheduleMonday = getMondayISO(mon);
-      switchTab("schedule");
-    }
+    function openScheduleTabForWeek(mon) { editScheduleMonday = getMondayISO(mon); switchTab("schedule"); }
     function renderDashboardScheduleWidget() {
       const weekDays = getWeekDaysMeta(dashScheduleMonday);
       const stored = getNormalizedWeekSchedule(dashScheduleMonday);
@@ -2087,7 +2098,7 @@
 
     function onSortControlChange() { sortField = document.getElementById("sortMatrixSelect").value; renderDashboard(); }
     function toggleSortDirection() { sortDir = sortDir === "desc" ? "asc" : "desc"; document.getElementById("btnSortDirection").textContent = sortDir === "asc" ? "↑ Terendah ke Tertinggi" : "↓ Tertinggi ke Terendah"; renderDashboard(); }
-    function sortTableByColumn(f) { sortField = sortField === f ? f : f; sortDir = sortDir === "desc" ? "asc" : "desc"; renderDashboard(); }
+    function sortTableByColumn(f) { sortField = f; sortDir = sortDir === "desc" ? "asc" : "desc"; renderDashboard(); }
     function renderStaffSummaryTable(staffStats, total) {
       const sorted = [...staffStats].sort((a, b) => sortDir === "asc" ? (a[sortField] || 0) - (b[sortField] || 0) : (b[sortField] || 0) - (a[sortField] || 0));
       document.getElementById("staffSummaryBody").innerHTML = sorted.map(s => `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white">${s.name} <span class="px-1.5 py-0.5 rounded text-[10px] border ${getBrandBadgeStyle(s.brand)}">${s.brand}</span></td>${MATRIX_LIST.map(mx => `<td class="py-2 px-2 text-right whitespace-nowrap"><div class="font-extrabold">Rp ${formatNumber(s[`${mx.key}_val`])}</div><div class="text-[10px] text-gray-500">Qty: ${formatNumber(s[`${mx.key}_qty`])}</div></td>`).join("")}</tr>`).join("");
@@ -2116,9 +2127,7 @@
     async function setReportEntryMode(mode) {
       reportEntryMode = mode === "edit" ? "edit" : "new";
       syncReportEntryModeButtons();
-      if (reportEntryMode === "edit" && apiUrl) {
-        await syncAllWithCloud(false);
-      }
+      if (reportEntryMode === "edit" && apiUrl) await syncAllWithCloud(false);
       prefillFormFromExisting();
     }
     function getSelectedSaveMode() { return document.getElementById("modeAdd")?.checked ? "add" : "replace"; }
@@ -2300,6 +2309,7 @@
     function disconnectApiUrl() { apiUrl = ""; localStorage.removeItem(STORAGE_KEYS.API_URL); updateConnectionUI(false); }
     function copyShareableUrl() { copyTextSafe(document.getElementById("shareableUrlOutput").value, "Link disalin!"); }
 
+    // ==================== CAPTURE HD (ANTI TERPOTONG) ====================
     let _lastCapturedBlob = null, _lastCapturedDataUrl = "", _lastCapturedFileName = "capture.png";
     function openCapturePreviewModal(dataUrl, blob, fileName, title) {
       _lastCapturedDataUrl = dataUrl; _lastCapturedBlob = blob; _lastCapturedFileName = fileName;
@@ -2314,85 +2324,90 @@
       if (!el || typeof html2canvas === "undefined") return;
       document.body.classList.add("capturing-hd");
       const scrollContainers = Array.from(el.querySelectorAll(".overflow-x-auto, .overflow-y-auto"));
+      const tables = Array.from(el.querySelectorAll("table"));
       const stickyEls = Array.from(el.querySelectorAll(".sticky"));
       const selects = Array.from(el.querySelectorAll("select"));
       const chips = Array.from(el.querySelectorAll("tbody span, tfoot span, .capture-badge, .capture-pill"));
       const closingCards = Array.from(el.querySelectorAll("#editClosingSummaryCards > div"));
-      const prevOverflow = scrollContainers.map(c => ({ el: c, ovX: c.style.overflowX, ovY: c.style.overflowY, maxH: c.style.maxHeight, sl: c.scrollLeft }));
+
+      const prevElStyle = { width: el.style.width, maxWidth: el.style.maxWidth, overflow: el.style.overflow };
+      const prevOverflow = scrollContainers.map(c => ({ el: c, ovX: c.style.overflowX, ovY: c.style.overflowY, maxH: c.style.maxHeight, w: c.style.width, sl: c.scrollLeft }));
       const prevSticky = stickyEls.map(s => ({ el: s, pos: s.style.position, left: s.style.left }));
-      const prevChips = chips.map(ch => ({ el: ch, pt: ch.style.paddingTop, pb: ch.style.paddingBottom, lh: ch.style.lineHeight, disp: ch.style.display, vAlign: ch.style.verticalAlign, alignItems: ch.style.alignItems, justifyContent: ch.style.justifyContent }));
+      const prevChips = chips.map(ch => ({ el: ch, pt: ch.style.paddingTop, pb: ch.style.paddingBottom, lh: ch.style.lineHeight, disp: ch.style.display, vAlign: ch.style.verticalAlign }));
       const prevClosingCards = closingCards.map(card => ({ el: card, ov: card.style.overflow, pb: card.style.paddingBottom }));
+
       const replacedSelects = selects.map(sel => {
         const opt = sel.options[sel.selectedIndex];
         const label = opt ? opt.textContent.trim() : "-";
         const badge = document.createElement("div");
         badge.textContent = label || "-";
         badge.className = "capture-select-badge rounded-lg border border-gray-300 bg-white text-gray-800 text-xs font-bold";
-        if (label.includes("Off")) {
-          badge.className = "capture-select-badge rounded-lg border border-gray-300 bg-gray-200 text-gray-700 text-xs font-bold";
-        } else if (label.includes("Pagi")) {
-          badge.className = "capture-select-badge rounded-lg border border-sky-300 bg-sky-50 text-sky-900 text-xs font-extrabold";
-        } else if (label.includes("Siang") && label.includes("⭐")) {
-          badge.className = "capture-select-badge rounded-lg border border-orange-700 bg-orange-600 text-white text-xs font-black";
-        } else if (label.includes("Siang")) {
-          badge.className = "capture-select-badge rounded-lg border border-orange-300 bg-orange-100 text-orange-900 text-xs font-extrabold";
-        }
+        if (label.includes("Off")) badge.className = "capture-select-badge rounded-lg border border-gray-300 bg-gray-200 text-gray-700 text-xs font-bold";
+        else if (label.includes("Pagi")) badge.className = "capture-select-badge rounded-lg border border-sky-300 bg-sky-50 text-sky-900 text-xs font-extrabold";
+        else if (label.includes("Siang") && label.includes("⭐")) badge.className = "capture-select-badge rounded-lg border border-orange-700 bg-orange-600 text-white text-xs font-black";
+        else if (label.includes("Siang")) badge.className = "capture-select-badge rounded-lg border border-orange-300 bg-orange-100 text-orange-900 text-xs font-extrabold";
         sel.parentNode.insertBefore(badge, sel);
         sel.style.display = "none";
         return { sel, badge };
       });
+
+      scrollContainers.forEach(c => {
+        c.style.overflowX = "visible";
+        c.style.overflowY = "visible";
+        c.style.maxHeight = "none";
+        c.style.width = "max-content";
+        c.scrollLeft = 0;
+      });
+      stickyEls.forEach(s => { s.style.position = "static"; s.style.left = "auto"; });
       chips.forEach(ch => {
         if (ch.classList.contains("capture-badge") || ch.classList.contains("capture-pill")) {
           ch.style.display = "inline-block";
           ch.style.lineHeight = "1.2";
           ch.style.paddingTop = "4px";
           ch.style.paddingBottom = "6px";
-          ch.style.paddingLeft = "10px";
-          ch.style.paddingRight = "10px";
         }
       });
-      closingCards.forEach(card => {
-        card.style.overflow = "visible";
-        card.style.paddingBottom = "14px";
-      });
-      scrollContainers.forEach(c => { c.style.overflowX = "visible"; c.style.overflowY = "visible"; c.style.maxHeight = "none"; c.scrollLeft = 0; });
-      stickyEls.forEach(s => { s.style.position = "static"; s.style.left = "auto"; });
+      closingCards.forEach(card => { card.style.overflow = "visible"; card.style.paddingBottom = "14px"; });
+
+      // Hitung lebar penuh aktual termasuk tabel terlebar agar tidak terpotong
+      let fullW = el.scrollWidth;
+      tables.forEach(t => { if (t.scrollWidth + 64 > fullW) fullW = t.scrollWidth + 64; });
+      scrollContainers.forEach(c => { if (c.scrollWidth + 64 > fullW) fullW = c.scrollWidth + 64; });
+      el.style.width = `${fullW}px`;
+      el.style.maxWidth = "none";
+      el.style.overflow = "visible";
+
       try {
         await (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
+        await new Promise(r => setTimeout(r, 80));
         const canvas = await html2canvas(el, {
           backgroundColor: "#ffffff",
           scale: 2,
           useCORS: true,
+          width: fullW,
+          height: el.scrollHeight,
+          windowWidth: Math.max(fullW + 100, document.documentElement.scrollWidth),
           scrollX: 0,
-          scrollY: -window.scrollY,
+          scrollY: 0,
           onclone: (clonedDoc) => {
-            clonedDoc.querySelectorAll(".capture-pill, .capture-badge").forEach(node => {
-              if (node.children.length === 0) {
-                node.style.display = "inline-block";
-                node.style.verticalAlign = "middle";
-                node.style.lineHeight = "1.15";
-                node.style.paddingTop = "3px";
-                node.style.paddingBottom = "7px";
-                node.style.paddingLeft = "10px";
-                node.style.paddingRight = "10px";
-                node.style.whiteSpace = "nowrap";
-              }
+            clonedDoc.querySelectorAll(".overflow-x-auto, .overflow-y-auto").forEach(node => {
+              node.style.overflow = "visible";
+              node.style.maxHeight = "none";
+              node.style.width = "max-content";
+              node.style.minWidth = "100%";
             });
-            clonedDoc.querySelectorAll(".capture-select-badge").forEach(node => {
-              node.style.display = "inline-block";
-              node.style.verticalAlign = "middle";
-              node.style.lineHeight = "1.2";
-              node.style.paddingTop = "7px";
-              node.style.paddingBottom = "9px";
-              node.style.paddingLeft = "14px";
-              node.style.paddingRight = "14px";
-              node.style.whiteSpace = "nowrap";
+            clonedDoc.querySelectorAll(".sticky").forEach(node => {
+              node.style.position = "static";
+              node.style.left = "auto";
             });
           }
         });
         const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
         openCapturePreviewModal(canvas.toDataURL("image/png"), blob, `${fileBase}.png`, title);
       } finally {
+        el.style.width = prevElStyle.width;
+        el.style.maxWidth = prevElStyle.maxWidth;
+        el.style.overflow = prevElStyle.overflow;
         replacedSelects.forEach(r => { r.sel.style.display = ""; r.badge.remove(); });
         prevClosingCards.forEach(p => { p.el.style.overflow = p.ov; p.el.style.paddingBottom = p.pb; });
         prevChips.forEach(p => {
@@ -2401,10 +2416,8 @@
           p.el.style.lineHeight = p.lh;
           p.el.style.display = p.disp;
           p.el.style.verticalAlign = p.vAlign;
-          p.el.style.alignItems = p.alignItems;
-          p.el.style.justifyContent = p.justifyContent;
         });
-        prevOverflow.forEach(p => { p.el.style.overflowX = p.ovX; p.el.style.overflowY = p.ovY; p.el.style.maxHeight = p.maxH; p.el.scrollLeft = p.sl; });
+        prevOverflow.forEach(p => { p.el.style.overflowX = p.ovX; p.el.style.overflowY = p.ovY; p.el.style.maxHeight = p.maxH; p.el.style.width = p.w; p.el.scrollLeft = p.sl; });
         prevSticky.forEach(p => { p.el.style.position = p.pos; p.el.style.left = p.left; });
         document.body.classList.remove("capturing-hd");
       }
