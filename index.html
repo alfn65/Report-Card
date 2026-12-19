@@ -219,8 +219,19 @@
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center text-xl shrink-0">📊</div>
             <div class="min-w-0">
-              <div class="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#ff6900] transition truncate">Dashboard Utama</div>
-              <div class="text-xs text-gray-500 mt-0.5 truncate">8 Matrix sales, AR/SOB, Top/Under 3, WIC &amp; alasan lose</div>
+              <div class="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#ff6900] transition truncate">Dashboard Promotor</div>
+              <div class="text-xs text-gray-500 mt-0.5 truncate">8 Matrix sales, AR/SOB, Top/Under 3, WIC &amp; alasan lose Promotor</div>
+            </div>
+          </div>
+          <span class="text-gray-400 group-hover:text-[#ff6900] group-hover:translate-x-0.5 transition text-xl font-bold shrink-0">›</span>
+        </button>
+
+        <button type="button" onclick="enterWorkspaceTab('dashboard_ero')" class="launcher-card w-full p-4 sm:px-5 text-left flex items-center justify-between gap-4 cursor-pointer group">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl shrink-0">📈</div>
+            <div class="min-w-0">
+              <div class="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#ff6900] transition truncate">Dashboard ERO</div>
+              <div class="text-xs text-gray-500 mt-0.5 truncate">8 Matrix sales, AR/SOB, Top/Under 3, WIC &amp; jadwal piket ERO</div>
             </div>
           </div>
           <span class="text-gray-400 group-hover:text-[#ff6900] group-hover:translate-x-0.5 transition text-xl font-bold shrink-0">›</span>
@@ -230,8 +241,8 @@
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-xl shrink-0">✍️</div>
             <div class="min-w-0">
-              <div class="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#ff6900] transition truncate">Report Daily</div>
-              <div class="text-xs text-gray-500 mt-0.5 truncate">Entry harian penjualan, WIC deal/lose &amp; cek status input</div>
+              <div class="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#ff6900] transition truncate">Input Report</div>
+              <div class="text-xs text-gray-500 mt-0.5 truncate">Entry harian penjualan Promotor &amp; ERO, WIC &amp; cek status</div>
             </div>
           </div>
           <span class="text-gray-400 group-hover:text-[#ff6900] group-hover:translate-x-0.5 transition text-xl font-bold shrink-0">›</span>
@@ -318,8 +329,9 @@
     </header>
 
     <nav class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 mt-4 mb-5 no-print">
-      <button id="navTabDashboard" onclick="switchTab('dashboard')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#111827] text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">📊 Dashboard Utama</button>
-      <button id="navTabInput" onclick="switchTab('input')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">✍️ Input Report Promotor</button>
+      <button id="navTabDashboard" onclick="switchTab('dashboard')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#111827] text-white shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">📊 Dashboard Promotor</button>
+      <button id="navTabDashboardEro" onclick="switchTab('dashboard_ero')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">📈 Dashboard ERO</button>
+      <button id="navTabInput" onclick="switchTab('input')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">✍️ Input Report</button>
       <button id="navTabSchedule" onclick="switchTab('schedule')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">🗓️ Jadwal Mingguan</button>
       <button id="navTabTarget" onclick="switchTab('target')" class="px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">🎯 Set Target Bulanan</button>
       <button id="navTabPromotor" onclick="switchTab('promotor')" class="col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition flex items-center justify-center gap-2 cursor-pointer">🔒 Kelola Tim</button>
@@ -338,14 +350,14 @@
               <button type="button" onclick="setTodayRange()" class="ml-1 px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 border border-gray-300 text-[11px] font-extrabold text-gray-800 transition cursor-pointer">Hari Ini</button>
               <button type="button" onclick="setMonthRange()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 border border-gray-300 text-[11px] font-extrabold text-gray-800 transition cursor-pointer">Awal Bln s/d Akhir</button>
             </div>
-            <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5">
+            <div id="filterBrandGroup" class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5">
               <label for="filterBrand" class="text-xs font-bold text-gray-500">Brand:</label>
               <select id="filterBrand" class="bg-transparent text-xs font-extrabold text-gray-900 focus:outline-none cursor-pointer" onchange="onBrandFilterChange(this.value)">
                 <option value="ALL">Semua Brand</option>
               </select>
             </div>
             <div class="relative flex flex-wrap items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1">
-              <label for="searchPromotorInput" class="text-xs font-bold text-gray-500">Cari Promotor:</label>
+              <label for="searchPromotorInput" id="searchStaffLabel" class="text-xs font-bold text-gray-500">Cari Promotor:</label>
               <input type="text" id="searchPromotorInput" placeholder="Ketik nama / brand..." autocomplete="off" oninput="onSearchPromotorInput(this.value)" onfocus="openPromotorSearchDropdown()" class="bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-bold text-gray-900 w-36 sm:w-44 focus:outline-none focus:border-[#ff6900]" />
               <select id="filterStaff" class="bg-transparent text-xs font-extrabold text-gray-900 focus:outline-none cursor-pointer max-w-[200px]" onchange="onSelectStaffDropdown(this.value)">
                 <option value="ALL">Semua Promotor</option>
@@ -381,7 +393,7 @@
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 mb-4 border-b border-gray-100">
             <div>
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">SHIFT SCHEDULE &amp; STORE CLOSING PIC</span>
-              <h3 class="text-base sm:text-lg font-black text-gray-900">🗓️ Jadwal Promotor Minggu Ini &amp; Petugas Bantu Closing Toko (<span id="dashScheduleWeekRangeText">-</span>)</h3>
+              <h3 class="text-base sm:text-lg font-black text-gray-900" id="dashScheduleSectionTitle">🗓️ Jadwal Promotor Minggu Ini &amp; Petugas Bantu Closing Toko (<span id="dashScheduleWeekRangeText">-</span>)</h3>
             </div>
             <div class="flex flex-wrap items-center gap-2 no-print">
               <div class="flex items-center gap-1 bg-gray-100 p-1 rounded-xl border border-gray-200">
@@ -428,7 +440,7 @@
           <table class="w-full text-left border-collapse min-w-[1040px]">
             <thead>
               <tr class="bg-[#111827] text-white text-[11px] uppercase tracking-wider">
-                <th class="py-2.5 px-3 font-extrabold sticky left-0 bg-[#111827] z-10">Nama Promotor &amp; Brand</th>
+                <th id="wicTableStaffHeader" class="py-2.5 px-3 font-extrabold sticky left-0 bg-[#111827] z-10">Nama Promotor &amp; Brand</th>
                 <th class="py-2.5 px-3 font-extrabold text-right bg-gray-800">Total WIC</th>
                 <th class="py-2.5 px-3 font-extrabold text-right text-emerald-300">Deal</th>
                 <th class="py-2.5 px-3 font-extrabold text-right text-orange-300">Conv. Rate</th>
@@ -445,7 +457,7 @@
         </div>
         <div class="pt-4 border-t border-gray-100 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h4 class="text-sm sm:text-base font-black text-gray-900">🔍 Summary Alasan Lose Setiap Promotor</h4>
+            <h4 id="loseSummarySectionTitle" class="text-sm sm:text-base font-black text-gray-900">🔍 Summary Alasan Lose Setiap Promotor</h4>
             <div id="overallTopLoseReasonBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-800">Rata-rata Penyebab Lose Utama Toko: -</div>
           </div>
           <div id="promotorLoseSummaryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
@@ -455,8 +467,8 @@
       <div id="dashSpotlightCaptureArea" class="card-box p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">TOP 3 vs MOST UNDER 3 Ranking</span>
-            <h3 class="text-base sm:text-lg font-black text-gray-900">3 Promotor TOP vs 3 Promotor MOST UNDER Per Matrix (<span id="spotlightPeriodText">Periode Terpilih</span>)</h3>
+            <span id="spotlightSubtitleTag" class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">TOP 3 vs MOST UNDER 3 Ranking</span>
+            <h3 id="spotlightSectionTitle" class="text-base sm:text-lg font-black text-gray-900">3 Promotor TOP vs 3 Promotor MOST UNDER Per Matrix (<span id="spotlightPeriodText">Periode Terpilih</span>)</h3>
           </div>
         </div>
         <div id="spotlightGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
@@ -465,7 +477,7 @@
       <div id="dashRekapMatrixCaptureArea" class="card-box p-4 sm:p-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 class="text-base sm:text-lg font-black text-gray-900">Tabel Performance Sales Per Promotor (<span id="tablePeriodText">Periode Terpilih</span>)</h3>
+            <h3 id="rekapTableSectionTitle" class="text-base sm:text-lg font-black text-gray-900">Tabel Performance Sales Per Promotor (<span id="tablePeriodText">Periode Terpilih</span>)</h3>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5">
@@ -490,7 +502,7 @@
           <table class="w-full text-left border-collapse min-w-[1320px]">
             <thead>
               <tr id="summaryTableHeadRow" class="bg-[#111827] text-white text-[11px] uppercase tracking-wider">
-                <th class="py-3 px-3 font-extrabold sticky left-0 bg-[#111827] z-10 cursor-pointer" onclick="sortTableByColumn('staff')">Nama Promotor &amp; Brand <span id="sortInd_staff"></span></th>
+                <th class="py-3 px-3 font-extrabold sticky left-0 bg-[#111827] z-10 cursor-pointer" onclick="sortTableByColumn('staff')"><span id="rekapTableStaffHeader">Nama Promotor &amp; Brand</span> <span id="sortInd_staff"></span></th>
                 <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('device_val')">1. Device <span id="sortInd_device"></span></th>
                 <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('accessories_val')">2. Accessories <span id="sortInd_accessories"></span></th>
                 <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('tecprotec_val')">3. Tecprotec <span id="sortInd_tecprotec"></span></th>
@@ -683,9 +695,37 @@
               <tfoot id="editScheduleTfoot" class="bg-orange-50/90 border-t-2 border-orange-300 text-xs"></tfoot>
             </table>
           </div>
-          <div class="mt-5 p-4 rounded-2xl bg-slate-900 text-white space-y-3 overflow-visible">
+          <div class="mt-4 p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-xs font-extrabold text-orange-950 flex items-center gap-2">
+            <span>🧹</span>
+            <span>Jadwal Piket Promotor: Semua promotor yang masuk shift <strong>Siang</strong> wajib melaksanakan <strong>Piket General Toko</strong>.</span>
+          </div>
+          <div class="mt-4 p-4 rounded-2xl bg-slate-900 text-white space-y-3 overflow-visible">
             <h3 class="text-sm font-black text-white">Daftar Petugas Shift Siang yang Bertugas Bantu Closing Toko (Senin – Minggu)</h3>
             <div id="editClosingSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 overflow-visible"></div>
+          </div>
+
+          <!-- ==================== JADWAL MINGGUAN ERO ==================== -->
+          <div class="mt-8 pt-6 border-t-2 border-dashed border-gray-200 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">ERO WEEKLY ROSTER &amp; JADWAL PIKET</span>
+                <h3 class="text-base sm:text-lg font-black text-gray-900 mt-0.5">🗓️ Jadwal Mingguan ERO (Pagi, Siang, Full, Off)</h3>
+              </div>
+              <button type="button" onclick="autoAssignRandomEroPiket(true)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer no-print">🎲 Isi Otomatis Jadwal Piket (Random)</button>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-indigo-200">
+              <table class="w-full text-left border-collapse min-w-[1040px]">
+                <thead id="editEroScheduleThead"></thead>
+                <tbody id="editEroScheduleTbody" class="divide-y divide-gray-100 text-xs"></tbody>
+              </table>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-950 text-white space-y-3 overflow-visible">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-black text-white">🧹 Jadwal Piket ERO (Gudang, Rak Accessories, Furniture)</h4>
+                <span class="text-[11px] text-indigo-200">Hanya mengambil ERO yang masuk (Pagi / Siang / Full) di hari tersebut</span>
+              </div>
+              <div id="editEroPiketSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 overflow-visible"></div>
+            </div>
           </div>
         </div>
         <div class="mt-5 flex justify-end">
@@ -702,16 +742,37 @@
           <h2 class="text-lg sm:text-xl font-black text-gray-900">Set Target Bulanan Per Promotor (Qty &amp; Value — 8 Matrix)</h2>
         </div>
         <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 mb-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-5">
-            <label for="targetFilterSearchInput" class="block text-xs font-extrabold text-gray-700 mb-1">Filter / Cari Nama Promotor atau Brand</label>
-            <input type="text" id="targetFilterSearchInput" placeholder="Ketik nama promotor / brand..." oninput="onTargetSearchFilter(this.value)" class="input-field text-xs font-bold" />
-          </div>
-          <div class="md:col-span-5">
-            <label for="targetPromotorSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Promotor Terpilih</label>
-            <select id="targetPromotorSelect" onchange="onTargetPromotorChange(this.value)" class="input-field text-xs font-extrabold"></select>
-          </div>
           <div class="md:col-span-2">
-            <button type="button" onclick="resetTargetPromotorFilter()" class="w-full bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 font-extrabold text-xs py-2.5 px-3 rounded-xl cursor-pointer">Reset Filter</button>
+            <label for="targetRoleSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Role Tim</label>
+            <select id="targetRoleSelect" onchange="onTargetRoleChange(this.value)" class="input-field text-xs font-extrabold">
+              <option value="Promotor">Promotor</option>
+              <option value="ERO">ERO</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="targetMonthSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Bulan Target</label>
+            <select id="targetMonthSelect" onchange="onTargetMonthChange(this.value)" class="input-field text-xs font-extrabold">
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="targetFilterSearchInput" class="block text-xs font-extrabold text-gray-700 mb-1">Cari Nama</label>
+            <input type="text" id="targetFilterSearchInput" placeholder="Ketik nama..." oninput="onTargetSearchFilter(this.value)" class="input-field text-xs font-bold" />
+          </div>
+          <div class="md:col-span-4">
+            <label for="targetPromotorSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Tim Terpilih</label>
+            <select id="targetPromotorSelect" onchange="onTargetPromotorChange(this.value)" class="input-field text-xs font-extrabold"></select>
           </div>
         </div>
         <form id="monthlyTargetForm" onsubmit="submitTargetsToCloud(event)" class="space-y-4">
@@ -722,7 +783,10 @@
           <div id="targetInputRowsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           <div class="pt-3 flex flex-wrap items-center justify-between gap-3">
             <div id="targetFilteredCountText" class="text-xs font-semibold text-gray-500"></div>
-            <button type="submit" id="btnSaveTarget" class="w-full sm:w-auto bg-[#111827] hover:bg-gray-800 text-white font-black py-3.5 px-6 rounded-xl shadow-md transition cursor-pointer">💾 Simpan Target Promotor &amp; Sync ke Google Sheets</button>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <button type="button" id="btnEditTarget" onclick="enableTargetEditing()" class="flex-1 sm:flex-none bg-amber-500 hover:bg-amber-600 text-white font-black py-3.5 px-5 rounded-xl shadow-md transition cursor-pointer">✏️ Edit Target</button>
+              <button type="submit" id="btnSaveTarget" class="flex-1 sm:flex-none bg-[#111827] hover:bg-gray-800 text-white font-black py-3.5 px-6 rounded-xl shadow-md transition cursor-pointer">💾 Simpan Target &amp; Sync ke Google Sheets</button>
+            </div>
           </div>
         </form>
       </div>
@@ -747,7 +811,15 @@
             </div>
 
             <div>
-              <label for="newPromotorBrandSelect" class="block text-xs font-extrabold text-gray-700 mb-1.5">Brand Promotor</label>
+              <label for="newPromotorRole" class="block text-xs font-extrabold text-gray-700 mb-1.5">Posisi / Role Tim</label>
+              <select id="newPromotorRole" onchange="onNewRoleSelectChange(this.value)" class="input-field font-extrabold">
+                <option value="Promotor">Promotor</option>
+                <option value="ERO">ERO</option>
+              </select>
+            </div>
+
+            <div id="newPromotorBrandGroup">
+              <label for="newPromotorBrandSelect" class="block text-xs font-extrabold text-gray-700 mb-1.5">Brand / Divisi</label>
               <select id="newPromotorBrandSelect" onchange="onNewBrandSelectChange(this.value)" class="input-field font-extrabold">
                 <option value="Samsung">Samsung</option>
                 <option value="Apple">Apple</option>
@@ -846,7 +918,14 @@
           <input type="text" id="editPromotorName" required class="input-field font-bold" />
         </div>
         <div>
-          <label for="editPromotorBrandSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Brand Promotor</label>
+          <label for="editPromotorRole" class="block text-xs font-extrabold text-gray-700 mb-1">Posisi / Role Tim</label>
+          <select id="editPromotorRole" onchange="onEditRoleSelectChange(this.value)" class="input-field font-extrabold">
+            <option value="Promotor">Promotor</option>
+            <option value="ERO">ERO</option>
+          </select>
+        </div>
+        <div id="editPromotorBrandGroup">
+          <label for="editPromotorBrandSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Brand / Divisi</label>
           <select id="editPromotorBrandSelect" onchange="onEditBrandSelectChange(this.value)" class="input-field font-extrabold">
             <option value="Samsung">Samsung</option>
             <option value="Apple">Apple</option>
@@ -1010,11 +1089,11 @@
 
   <script>
     const DEFAULT_PROMOTOR_LIST = [
-      { name: "Andi Pratama", brand: "Samsung", wa: "" },
-      { name: "Siti Rahmawati", brand: "Apple", wa: "" },
-      { name: "Rizky Hidayat", brand: "Oppo", wa: "" },
-      { name: "Dewi Lestari", brand: "Vivo", wa: "" },
-      { name: "Fajar Nugroho", brand: "Xiaomi", wa: "" }
+      { name: "Andi Pratama", brand: "Samsung", wa: "", role: "Promotor" },
+      { name: "Siti Rahmawati", brand: "Apple", wa: "", role: "Promotor" },
+      { name: "Rizky Hidayat", brand: "Oppo", wa: "", role: "Promotor" },
+      { name: "Dewi Lestari", brand: "Vivo", wa: "", role: "Promotor" },
+      { name: "Fajar Nugroho", brand: "Xiaomi", wa: "", role: "Promotor" }
     ];
 
     const INPUT_MATRIX_LIST = [
@@ -1121,19 +1200,82 @@
     let editScheduleDraft = { shifts: {}, closingPics: {} };
     let sortField = "all_category_val", sortDir = "desc";
     let isPromotorTabUnlocked = false;
+    let activeDashboardRole = "Promotor";
     const PROMOTOR_TAB_PASSWORD = "1222";
+    const ERO_PIKET_AREAS = [
+      { key: "gudang", label: "Piket Gudang" },
+      { key: "rak_acc", label: "Piket Rak Accessories" },
+      { key: "furniture", label: "Piket Furniture" }
+    ];
+    function normalizeRole(r) {
+      return String(r || "").trim().toUpperCase() === "ERO" ? "ERO" : "Promotor";
+    }
+    function getRoleBadgeStyle(role) {
+      return normalizeRole(role) === "ERO"
+        ? "bg-indigo-100 text-indigo-800 border-indigo-200"
+        : "bg-orange-100 text-orange-800 border-orange-200";
+    }
     const lockedScheduleWeeks = new Set();
     let passwordAuthContext = { mode: "promotor", weekMonday: "", afterSuccess: null };
 
     function isWeekLocked(mondayIso) { return lockedScheduleWeeks.has(getMondayISO(mondayIso)); }
     function canEditScheduleWeek(mondayIso) { return !isWeekLocked(mondayIso); }
 
-    function returnToMenuLauncher() {
+    const ACTIVE_TAB_STORAGE_KEY = "promotor_erafone_active_tab_v1";
+    let currentActiveTab = "launcher";
+    let isHandlingPopState = false;
+
+    function saveActiveNavigationState(viewMode, tabName) {
+      currentActiveTab = viewMode === "workspace" ? (tabName || "dashboard") : "launcher";
+      try {
+        // Pakai sessionStorage saja agar saat REFRESH tetap di menu yg sama,
+        // tapi saat aplikasi DITUTUP & DIBUKA BARU lagi selalu masuk Menu Utama!
+        sessionStorage.setItem(ACTIVE_TAB_STORAGE_KEY, currentActiveTab);
+      } catch (_) {}
+    }
+
+    function syncUrlHashForNavigation(viewMode, tabName, replace = false) {
+      if (isHandlingPopState || !window.history || !window.history.pushState) return;
+      const targetHash = viewMode === "workspace" ? `#tab=${tabName || "dashboard"}` : "#launcher";
+      const stateObj = { view: viewMode, tab: tabName || "dashboard" };
+      try {
+        if (replace) {
+          window.history.replaceState(stateObj, "", targetHash);
+        } else if (window.location.hash !== targetHash) {
+          window.history.pushState(stateObj, "", targetHash);
+        }
+      } catch (_) {}
+    }
+
+    function applyLauncherView(pushHist = false) {
       document.getElementById("workspaceContainer").classList.add("hidden");
       document.getElementById("menuLauncherScreen").classList.remove("hidden");
       document.body.classList.remove("workspace-mode");
       document.body.classList.add("launcher-mode");
+      saveActiveNavigationState("launcher", "launcher");
       syncLauncherMetaUI();
+      if (pushHist) syncUrlHashForNavigation("launcher", "launcher", false);
+    }
+
+    function returnToMenuLauncher() {
+      // Kalau di history sebelumnya ada #launcher, cukup back agar stack HP tetap bersih
+      if (window.location.hash.startsWith("#tab=") && window.history.length > 1) {
+        window.history.back();
+      } else {
+        applyLauncherView(true);
+      }
+    }
+
+    function applyWorkspaceView(tabName, pushHist = true) {
+      const validTabs = ["dashboard", "dashboard_ero", "input", "schedule", "target", "promotor"];
+      const safeTab = validTabs.includes(tabName) ? tabName : "dashboard";
+      document.getElementById("menuLauncherScreen").classList.add("hidden");
+      document.getElementById("workspaceContainer").classList.remove("hidden");
+      document.body.classList.remove("launcher-mode");
+      document.body.classList.add("workspace-mode");
+      saveActiveNavigationState("workspace", safeTab);
+      switchTab(safeTab, false);
+      if (pushHist) syncUrlHashForNavigation("workspace", safeTab, false);
     }
 
     function enterWorkspaceTab(tabName) {
@@ -1141,20 +1283,12 @@
         openPasswordModal({
           mode: "promotor",
           afterSuccess: () => {
-            document.getElementById("menuLauncherScreen").classList.add("hidden");
-            document.getElementById("workspaceContainer").classList.remove("hidden");
-            document.body.classList.remove("launcher-mode");
-            document.body.classList.add("workspace-mode");
-            switchTab("promotor");
+            applyWorkspaceView("promotor", true);
           }
         });
         return;
       }
-      document.getElementById("menuLauncherScreen").classList.add("hidden");
-      document.getElementById("workspaceContainer").classList.remove("hidden");
-      document.body.classList.remove("launcher-mode");
-      document.body.classList.add("workspace-mode");
-      switchTab(tabName);
+      applyWorkspaceView(tabName, true);
     }
 
     function syncLauncherMetaUI() {
@@ -1187,10 +1321,16 @@
       return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
     }
 
-    function getFilteredPromotorsByBrand(brandFilter = "ALL") {
-      if (!brandFilter || brandFilter === "ALL") return [...promotorList];
+    function getPromotorsByRole(role = null) {
+      if (!role) return [...promotorList];
+      const target = normalizeRole(role);
+      return promotorList.filter(p => normalizeRole(p.role) === target);
+    }
+    function getFilteredPromotorsByBrand(brandFilter = "ALL", roleFilter = null) {
+      const base = roleFilter ? getPromotorsByRole(roleFilter) : [...promotorList];
+      if (!brandFilter || brandFilter === "ALL") return base;
       const bLower = brandFilter.trim().toLowerCase();
-      return promotorList.filter(p => String(p.brand || "").trim().toLowerCase() === bLower);
+      return base.filter(p => String(p.brand || "").trim().toLowerCase() === bLower);
     }
 
     function getTodayISO() {
@@ -1258,10 +1398,10 @@
       const k = Object.keys(targetsByStaff).find(x => x.trim().toLowerCase() === String(staffName || "").trim().toLowerCase());
       return normalizeSingleTarget(k ? targetsByStaff[k] : {});
     }
-    function getAggregatedTargets(staffFilter = "ALL", brandFilter = "ALL") {
+    function getAggregatedTargets(staffFilter = "ALL", brandFilter = "ALL", roleFilter = null) {
       if (staffFilter && staffFilter !== "ALL") return getStaffTarget(staffFilter);
       const sum = buildEmptyMatrixTotals();
-      getFilteredPromotorsByBrand(brandFilter).forEach(p => {
+      getFilteredPromotorsByBrand(brandFilter, roleFilter).forEach(p => {
         const st = getStaffTarget(p.name);
         MATRIX_LIST.forEach(mx => { sum[`${mx.key}_qty`] += Number(st[`${mx.key}_qty`]) || 0; sum[`${mx.key}_val`] += Number(st[`${mx.key}_val`]) || 0; });
       });
@@ -1340,11 +1480,13 @@
         manageBrandSel.innerHTML = `<option value="ALL">Semua Brand (${brands.length})</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
         manageBrandSel.value = (prevMBrand === "ALL" || brands.includes(prevMBrand)) ? prevMBrand : "ALL";
       }
-      const scoped = getFilteredPromotorsByBrand(brandFilterSel ? brandFilterSel.value : "ALL");
+      const roleBrandGrp = document.getElementById("filterBrandGroup");
+      if (roleBrandGrp) roleBrandGrp.classList.toggle("hidden", activeDashboardRole === "ERO");
+      const scoped = getFilteredPromotorsByBrand(activeDashboardRole === "ERO" ? "ALL" : (brandFilterSel ? brandFilterSel.value : "ALL"), activeDashboardRole);
       const filterSel = document.getElementById("filterStaff");
       const prevStaff = filterSel ? filterSel.value : "ALL";
       if (filterSel) {
-        filterSel.innerHTML = `<option value="ALL">Semua Promotor (${scoped.length})</option>` + scoped.map(p => `<option value="${p.name}">${p.name} [${p.brand}]</option>`).join("");
+        filterSel.innerHTML = `<option value="ALL">Semua ${activeDashboardRole} (${scoped.length})</option>` + scoped.map(p => `<option value="${p.name}">${p.name}${activeDashboardRole === "ERO" ? "" : ` [${p.brand}]`}</option>`).join("");
         filterSel.value = (prevStaff === "ALL" || scoped.some(p => p.name === prevStaff)) ? prevStaff : "ALL";
       }
       const inputSel = document.getElementById("inStaff");
@@ -1379,7 +1521,8 @@
             promotorList = arr.filter(p => p && p.name).map(p => ({
               name: String(p.name).trim(),
               brand: String(p.brand || "General").trim(),
-              wa: normalizeWaNumber(p.wa || "")
+              wa: normalizeWaNumber(p.wa || ""),
+              role: normalizeRole(p.role)
             }));
           }
         } else promotorList = [...DEFAULT_PROMOTOR_LIST];
@@ -1460,6 +1603,8 @@
       if (!apiUrl) { if (notify) showToast("URL Google Apps Script belum dipasang."); return false; }
       document.getElementById("syncIcon")?.classList.add("animate-spin-fast");
       document.getElementById("launcherSyncIcon")?.classList.add("animate-spin-fast");
+      const btnSync = document.getElementById("btnSyncNow");
+      if (btnSync) btnSync.disabled = true;
       try {
         if (offlineQueue.length > 0) {
           const pushRes = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "upsertSales", items: offlineQueue }) });
@@ -1478,7 +1623,8 @@
               return {
                 name: nm,
                 brand: String(p.brand || "General").trim(),
-                wa: cloudWa || localWaMap.get(nm.toLowerCase()) || ""
+                wa: cloudWa || localWaMap.get(nm.toLowerCase()) || "",
+                role: normalizeRole(p.role)
               };
             });
           }
@@ -1529,6 +1675,8 @@
       } finally {
         document.getElementById("syncIcon")?.classList.remove("animate-spin-fast");
         document.getElementById("launcherSyncIcon")?.classList.remove("animate-spin-fast");
+        const btnSync = document.getElementById("btnSyncNow");
+        if (btnSync) btnSync.disabled = false;
       }
     }
 
@@ -1583,24 +1731,46 @@
       } else document.getElementById("promotorPasswordError").classList.remove("hidden");
     }
 
-    function switchTab(tabName) {
+    function switchTab(tabName, updateHash = true) {
+      const validTabs = ["dashboard", "dashboard_ero", "input", "schedule", "target", "promotor"];
+      if (!validTabs.includes(tabName)) tabName = "dashboard";
       if (tabName === "promotor" && !isPromotorTabUnlocked) { openPromotorPasswordModal(); return; }
-      ["dashboard", "input", "schedule", "target", "promotor"].forEach(t => {
-        const sec = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
-        const btn = document.getElementById(`navTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
-        if (!sec || !btn) return;
+      saveActiveNavigationState("workspace", tabName);
+      if (updateHash) syncUrlHashForNavigation("workspace", tabName, true);
+      const navMap = {
+        dashboard: "navTabDashboard",
+        dashboard_ero: "navTabDashboardEro",
+        input: "navTabInput",
+        schedule: "navTabSchedule",
+        target: "navTabTarget",
+        promotor: "navTabPromotor"
+      };
+      const secMap = {
+        dashboard: "tabDashboard",
+        dashboard_ero: "tabDashboard",
+        input: "tabInput",
+        schedule: "tabSchedule",
+        target: "tabTarget",
+        promotor: "tabPromotor"
+      };
+      ["tabDashboard", "tabInput", "tabSchedule", "tabTarget", "tabPromotor"].forEach(id => {
+        document.getElementById(id)?.classList.add("hidden");
+      });
+      document.getElementById(secMap[tabName])?.classList.remove("hidden");
+      Object.keys(navMap).forEach(t => {
+        const btn = document.getElementById(navMap[t]);
+        if (!btn) return;
         const extra = t === "promotor" ? "col-span-2 sm:col-span-1 " : "";
         if (t === tabName) {
-          sec.classList.remove("hidden");
           btn.setAttribute("aria-selected", "true");
           btn.className = `${extra}px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#111827] ring-2 ring-[#ff6900] shadow-md transition flex items-center justify-center gap-2 cursor-pointer`;
         } else {
-          sec.classList.add("hidden");
           btn.setAttribute("aria-selected", "false");
           btn.className = `${extra}px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#111827]/85 text-gray-200 border border-gray-700 hover:bg-[#111827] transition flex items-center justify-center gap-2 cursor-pointer`;
         }
       });
-      if (tabName === "dashboard") renderDashboard();
+      if (tabName === "dashboard") { activeDashboardRole = "Promotor"; refreshAllPromotorDropdowns(); renderDashboard(); }
+      if (tabName === "dashboard_ero") { activeDashboardRole = "ERO"; refreshAllPromotorDropdowns(); renderDashboard(); }
       if (tabName === "input") { document.getElementById("inDate").value = statusCheckDate; document.getElementById("statusCheckDate").value = statusCheckDate; prefillFormFromExisting(); }
       if (tabName === "schedule") loadEditScheduleWeek(editScheduleMonday);
       if (tabName === "target") populateTargetForm();
@@ -1620,6 +1790,20 @@
     }
 
     // ==================== KELOLA TIM ====================
+    function onNewRoleSelectChange(val) {
+      const grp = document.getElementById("newPromotorBrandGroup");
+      const customInp = document.getElementById("newPromotorBrandCustom");
+      const isEro = normalizeRole(val) === "ERO";
+      if (grp) grp.classList.toggle("hidden", isEro);
+      if (isEro && customInp) customInp.required = false;
+    }
+    function onEditRoleSelectChange(val) {
+      const grp = document.getElementById("editPromotorBrandGroup");
+      const customInp = document.getElementById("editPromotorBrandCustom");
+      const isEro = normalizeRole(val) === "ERO";
+      if (grp) grp.classList.toggle("hidden", isEro);
+      if (isEro && customInp) customInp.required = false;
+    }
     function onNewBrandSelectChange(val) {
       const inp = document.getElementById("newPromotorBrandCustom");
       inp.classList.toggle("hidden", val !== "CUSTOM");
@@ -1654,16 +1838,18 @@
       e.preventDefault();
       const rawName = String(document.getElementById("newPromotorName").value || "").trim();
       const brandSel = document.getElementById("newPromotorBrandSelect").value;
-      const rawBrand = brandSel === "CUSTOM" ? String(document.getElementById("newPromotorBrandCustom").value || "").trim() : String(brandSel || "").trim();
+      const rawRole = normalizeRole(document.getElementById("newPromotorRole")?.value);
+      const rawBrand = rawRole === "ERO" ? "ERO" : (brandSel === "CUSTOM" ? String(document.getElementById("newPromotorBrandCustom").value || "").trim() : String(brandSel || "").trim());
       const rawWa = normalizeWaNumber(document.getElementById("newPromotorWa").value);
       if (!rawName || !rawBrand) { showToast("Nama dan brand wajib diisi."); return; }
 
       const idx = promotorList.findIndex(p => p.name.toLowerCase() === rawName.toLowerCase());
       if (idx >= 0) {
         promotorList[idx].brand = rawBrand;
+        promotorList[idx].role = rawRole;
         promotorList[idx].wa = rawWa || promotorList[idx].wa || "";
       } else {
-        promotorList.push({ name: rawName, brand: rawBrand, wa: rawWa });
+        promotorList.push({ name: rawName, brand: rawBrand, wa: rawWa, role: rawRole });
       }
       promotorList.sort((a, b) => a.name.localeCompare(b.name, "id"));
       if (!targetsByStaff[rawName]) targetsByStaff[rawName] = buildEmptyMatrixTotals();
@@ -1681,6 +1867,7 @@
         action: "addPromotor",
         name: rawName,
         brand: rawBrand,
+        role: rawRole,
         wa: rawWa,
         whatsapp: rawWa,
         phone: rawWa
@@ -1696,6 +1883,7 @@
       document.getElementById("editPromotorOriginalName").value = p.name;
       document.getElementById("editPromotorName").value = p.name;
       document.getElementById("editPromotorWa").value = p.wa || "";
+      const er = document.getElementById("editPromotorRole"); if (er) { er.value = normalizeRole(p.role); onEditRoleSelectChange(er.value); }
 
       const brandSel = document.getElementById("editPromotorBrandSelect");
       const customInp = document.getElementById("editPromotorBrandCustom");
@@ -1728,12 +1916,13 @@
       const origName = document.getElementById("editPromotorOriginalName").value;
       const newName = String(document.getElementById("editPromotorName").value || "").trim();
       const brandSel = document.getElementById("editPromotorBrandSelect").value;
-      const newBrand = brandSel === "CUSTOM" ? String(document.getElementById("editPromotorBrandCustom").value || "").trim() : String(brandSel || "").trim();
+      const newRole = normalizeRole(document.getElementById("editPromotorRole")?.value);
+      const newBrand = newRole === "ERO" ? "ERO" : (brandSel === "CUSTOM" ? String(document.getElementById("editPromotorBrandCustom").value || "").trim() : String(brandSel || "").trim());
       const newWa = normalizeWaNumber(document.getElementById("editPromotorWa").value);
       if (!newName || !newBrand) { showToast("Nama dan brand wajib diisi."); return; }
 
       const idx = promotorList.findIndex(p => p.name.toLowerCase() === origName.toLowerCase());
-      if (idx >= 0) promotorList[idx] = { name: newName, brand: newBrand, wa: newWa };
+      if (idx >= 0) promotorList[idx] = { name: newName, brand: newBrand, wa: newWa, role: newRole };
       if (origName !== newName) {
         if (targetsByStaff[origName] && !targetsByStaff[newName]) targetsByStaff[newName] = targetsByStaff[origName];
         reports.forEach(r => {
@@ -1763,6 +1952,7 @@
         oldName: origName,
         name: newName,
         brand: newBrand,
+        role: newRole,
         wa: newWa,
         whatsapp: newWa,
         phone: newWa
@@ -1854,7 +2044,7 @@
                 <span class="w-6 h-6 rounded-lg bg-[#111827] text-white text-[10px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
                 <div>
                   <div class="font-extrabold text-gray-900">${escapeHtmlSafe(p.name)}</div>
-                  <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${getBrandBadgeStyle(p.brand)}">${escapeHtmlSafe(p.brand)}</span>
+                  <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${getRoleBadgeStyle(p.role)} mr-1">${normalizeRole(p.role)}</span><span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${getBrandBadgeStyle(p.brand)}">${escapeHtmlSafe(p.brand)}</span>
                 </div>
               </div>
             </td>
@@ -1877,10 +2067,16 @@
       const mon = getMondayISO(mondayIso);
       const raw = schedulesByWeek[mon] || {};
       const shifts = {};
+      const eroShifts = {};
+      const eroPiket = Object.assign({}, raw.eroPiket || {});
       const closingPics = Object.assign({}, raw.closingPics || {});
       if (raw.shifts) Object.keys(raw.shifts).forEach(k => shifts[k] = Object.assign({}, raw.shifts[k]));
-      promotorList.forEach(p => { if (!shifts[p.name]) shifts[p.name] = {}; });
-      return { weekMonday: mon, shifts, closingPics, locked: isWeekLocked(mon) };
+      if (raw.eroShifts) Object.keys(raw.eroShifts).forEach(k => eroShifts[k] = Object.assign({}, raw.eroShifts[k]));
+      promotorList.forEach(p => {
+        if (!shifts[p.name]) shifts[p.name] = {};
+        if (normalizeRole(p.role) === "ERO" && !eroShifts[p.name]) eroShifts[p.name] = {};
+      });
+      return { weekMonday: mon, shifts, closingPics, eroShifts, eroPiket, locked: isWeekLocked(mon) };
     }
     function getClosingPicsForDay(obj, dateIso) {
       const raw = obj ? obj[dateIso] : null;
@@ -1889,9 +2085,10 @@
     }
     function computeRotatedClosingPics(weekDays, shiftsObj, existing = {}, force = false) {
       const res = {}, cnt = {};
-      promotorList.forEach(p => cnt[p.name] = 0);
+      const rotPromotors = getPromotorsByRole("Promotor");
+      rotPromotors.forEach(p => cnt[p.name] = 0);
       weekDays.forEach((day, idx) => {
-        const siang = promotorList.filter(p => String((shiftsObj[p.name] && shiftsObj[p.name][day.iso]) || "") === "Siang").map(p => p.name);
+        const siang = rotPromotors.filter(p => String((shiftsObj[p.name] && shiftsObj[p.name][day.iso]) || "") === "Siang").map(p => p.name);
         if (!siang.length) { res[day.iso] = []; return; }
         const maxPic = Math.min(2, siang.length), picked = [];
         if (!force) {
@@ -1917,7 +2114,7 @@
       editScheduleMonday = getMondayISO(mondayIso);
       document.getElementById("scheduleMondayPicker").value = editScheduleMonday;
       const stored = getNormalizedWeekSchedule(editScheduleMonday);
-      editScheduleDraft = { weekMonday: editScheduleMonday, shifts: stored.shifts, closingPics: computeRotatedClosingPics(getWeekDaysMeta(editScheduleMonday), stored.shifts, stored.closingPics, false) };
+      editScheduleDraft = { weekMonday: editScheduleMonday, shifts: stored.shifts, closingPics: computeRotatedClosingPics(getWeekDaysMeta(editScheduleMonday), stored.shifts, stored.closingPics, false), eroShifts: stored.eroShifts || {}, eroPiket: stored.eroPiket || {} };
       renderEditScheduleTable();
     }
     function onScheduleMondayPicked(val) { if (val) loadEditScheduleWeek(getMondayISO(val)); }
@@ -1952,7 +2149,7 @@
         renderEditScheduleTable();
         return;
       }
-      const siang = promotorList.filter(p => String((editScheduleDraft.shifts[p.name] && editScheduleDraft.shifts[p.name][dateIso]) || "") === "Siang").map(p => p.name);
+      const siang = getPromotorsByRole("Promotor").filter(p => String((editScheduleDraft.shifts[p.name] && editScheduleDraft.shifts[p.name][dateIso]) || "") === "Siang").map(p => p.name);
       let list = getClosingPicsForDay(editScheduleDraft.closingPics, dateIso).filter(n => siang.includes(n));
       if (!name) list.splice(slotIdx, 1);
       else { list = list.filter(n => n !== name); list[slotIdx] = name; list = list.filter(Boolean).slice(0, Math.min(2, siang.length)); }
@@ -1999,7 +2196,8 @@
       }
       document.getElementById("editScheduleRangeLabel").textContent = `${weekDays[0].fullLabel} s/d ${weekDays[6].fullLabel}`;
       document.getElementById("editScheduleThead").innerHTML = `<tr class="bg-[#111827] text-white text-[11px] uppercase"><th class="py-3 px-3 sticky left-0 bg-[#111827] z-10 min-w-[190px]">Promotor &amp; Brand</th>${weekDays.map(d => `<th class="py-2.5 px-2 text-center ${d.iso === todayISO ? 'bg-orange-900 text-orange-200' : ''}">${d.dayName}<br><span class="text-[10px] font-normal text-gray-300">${d.shortDate}</span></th>`).join("")}</tr>`;
-      document.getElementById("editScheduleTbody").innerHTML = promotorList.map(p => {
+      const onlyPromotors = getPromotorsByRole("Promotor");
+      document.getElementById("editScheduleTbody").innerHTML = onlyPromotors.map(p => {
         const ps = editScheduleDraft.shifts[p.name] || {}, sp = p.name.replace(/'/g, "\'"), sw = String(p.wa || "").replace(/'/g, "\'");
         const missingDays = weekDays.filter(d => !String(ps[d.iso] || "").trim());
         const schedBell = missingDays.length
@@ -2011,16 +2209,125 @@
         }).join("")}</tr>`;
       }).join("");
       document.getElementById("editScheduleTfoot").innerHTML = `<tr><td class="py-2.5 px-3 font-black sticky left-0 bg-orange-100 z-10">⭐ 2 PIC Bantu Closing</td>${weekDays.map(d => {
-        const siang = promotorList.filter(p => String((editScheduleDraft.shifts[p.name] && editScheduleDraft.shifts[p.name][d.iso]) || "") === "Siang").map(p => p.name);
+        const siang = onlyPromotors.filter(p => String((editScheduleDraft.shifts[p.name] && editScheduleDraft.shifts[p.name][d.iso]) || "") === "Siang").map(p => p.name);
         const sel = getClosingPicsForDay(editScheduleDraft.closingPics, d.iso);
         if (!siang.length) return `<td class="py-2 px-1.5 text-center text-[10px] text-gray-400">-</td>`;
         return `<td class="py-2 px-1.5"><div class="space-y-1">${Array.from({ length: Math.min(2, siang.length) }, (_, sIdx) => `<select ${editable ? "" : "disabled"} onchange="onManualClosingPicSlotChange('${d.iso}',${sIdx},this.value)" class="w-full rounded-lg border border-orange-400 bg-white text-gray-900 font-black text-[11px] px-1.5 py-1 ${editable ? "cursor-pointer" : "opacity-80 cursor-not-allowed"}"><option value="">-- PIC ${sIdx+1} --</option>${siang.map(nm => `<option value="${nm}" ${nm===sel[sIdx]?"selected":""}>⭐ ${nm}</option>`).join("")}</select>`).join("")}</div></td>`;
       }).join("")}</tr>`;
+      renderEditEroScheduleTable();
       document.getElementById("editClosingSummaryCards").innerHTML = weekDays.map(d => {
         const pics = getClosingPicsForDay(editScheduleDraft.closingPics, d.iso);
         return `<div class="rounded-xl p-3 pb-3.5 border overflow-visible ${pics.length ? 'bg-orange-500/15 border-orange-400/50' : 'bg-white/5 border-white/10'}"><div class="text-[10px] font-bold text-gray-300 leading-normal">${d.fullLabel}</div>${pics.length ? pics.map((pic, i) => `<div class="text-xs font-black text-orange-300 truncate mt-1.5 leading-normal">⭐ ${i+1}. ${pic}</div>`).join("") : `<div class="text-[11px] text-gray-400 mt-1.5 leading-normal">-</div>`}</div>`;
       }).join("");
     }
+
+    function onEroShiftChange(name, dateIso, shiftVal) {
+      if (!canEditScheduleWeek(editScheduleMonday)) {
+        openPasswordModal({ mode: "schedule", weekMonday: editScheduleMonday, afterSuccess: () => renderEditScheduleTable() });
+        renderEditScheduleTable();
+        return;
+      }
+      if (!editScheduleDraft.eroShifts) editScheduleDraft.eroShifts = {};
+      if (!editScheduleDraft.eroShifts[name]) editScheduleDraft.eroShifts[name] = {};
+      editScheduleDraft.eroShifts[name][dateIso] = shiftVal;
+      renderEditEroScheduleTable();
+    }
+    function onEroPiketManualChange(dateIso, areaKey, staffName) {
+      if (!canEditScheduleWeek(editScheduleMonday)) {
+        openPasswordModal({ mode: "schedule", weekMonday: editScheduleMonday, afterSuccess: () => renderEditScheduleTable() });
+        return;
+      }
+      if (!editScheduleDraft.eroPiket) editScheduleDraft.eroPiket = {};
+      if (!editScheduleDraft.eroPiket[dateIso]) editScheduleDraft.eroPiket[dateIso] = {};
+      editScheduleDraft.eroPiket[dateIso][areaKey] = staffName;
+      renderEditEroScheduleTable();
+    }
+    function getEroWorkingOnDay(dateIso) {
+      const eros = getPromotorsByRole("ERO");
+      return eros.filter(p => {
+        const s = String((editScheduleDraft.eroShifts?.[p.name]?.[dateIso]) || "").trim();
+        return s === "Pagi" || s === "Siang" || s === "Full";
+      }).map(p => p.name);
+    }
+    function autoAssignRandomEroPiket(notify = false) {
+      if (!canEditScheduleWeek(editScheduleMonday)) {
+        openPasswordModal({ mode: "schedule", weekMonday: editScheduleMonday, afterSuccess: () => autoAssignRandomEroPiket(notify) });
+        return;
+      }
+      const weekDays = getWeekDaysMeta(editScheduleMonday);
+      if (!editScheduleDraft.eroPiket) editScheduleDraft.eroPiket = {};
+      weekDays.forEach(d => {
+        const working = getEroWorkingOnDay(d.iso);
+        const dayObj = {};
+        if (working.length > 0) {
+          const pool = [...working];
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          ERO_PIKET_AREAS.forEach((area, idx) => {
+            dayObj[area.key] = pool[idx % pool.length];
+          });
+        } else {
+          ERO_PIKET_AREAS.forEach(area => { dayObj[area.key] = ""; });
+        }
+        editScheduleDraft.eroPiket[d.iso] = dayObj;
+      });
+      renderEditEroScheduleTable();
+      if (notify) showToast("🎲 Jadwal piket ERO berhasil diacak otomatis!");
+    }
+    function getEroShiftSelectStyle(val) {
+      if (val === "Pagi") return "bg-sky-50 border-sky-300 text-sky-900 font-extrabold";
+      if (val === "Siang") return "bg-orange-100 border-orange-300 text-orange-900 font-extrabold";
+      if (val === "Full") return "bg-indigo-100 border-indigo-400 text-indigo-950 font-black";
+      if (val === "Off") return "bg-gray-200 border-gray-300 text-gray-700 font-bold";
+      return "bg-white border-gray-300 text-gray-500 font-semibold";
+    }
+    function renderEditEroScheduleTable() {
+      const thead = document.getElementById("editEroScheduleThead");
+      const tbody = document.getElementById("editEroScheduleTbody");
+      const cards = document.getElementById("editEroPiketSummaryCards");
+      if (!thead || !tbody || !cards) return;
+      const weekDays = getWeekDaysMeta(editScheduleMonday);
+      const editable = !isWeekLocked(editScheduleMonday);
+      const eros = getPromotorsByRole("ERO");
+      thead.innerHTML = `<tr class="bg-indigo-950 text-white text-[11px] uppercase"><th class="py-3 px-3 sticky left-0 bg-indigo-950 z-10 min-w-[190px]">Nama ERO</th>${weekDays.map(d => `<th class="py-2.5 px-2 text-center ${d.iso === todayISO ? 'bg-orange-900 text-orange-200' : ''}">${d.dayName}<br><span class="text-[10px] font-normal text-indigo-200">${d.shortDate}</span></th>`).join("")}</tr>`;
+      if (!eros.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-gray-500 font-semibold">Belum ada tim dengan role ERO. Tambahkan di tab Kelola Tim.</td></tr>`;
+      } else {
+        tbody.innerHTML = eros.map(p => {
+          const ps = (editScheduleDraft.eroShifts && editScheduleDraft.eroShifts[p.name]) || {};
+          const sp = p.name.replace(/'/g, "\'");
+          const sw = String(p.wa || "").replace(/'/g, "\'");
+          const missingDays = weekDays.filter(d => !String(ps[d.iso] || "").trim());
+          const schedBell = missingDays.length
+            ? `<button type="button" onclick="openWhatsAppReminder('${sp}','${sw}','Belum isi jadwal ya ? Isi sekarang!')" title="Belum isi jadwal (${missingDays.map(x => x.dayName).join(', ')})" class="no-print ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black cursor-pointer">🔔</button>`
+            : "";
+          return `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white z-10 border-r border-gray-100 whitespace-nowrap">${escapeHtmlSafe(p.name)} <span class="capture-pill ml-1 px-2 py-0.5 rounded text-[9px] font-bold border bg-indigo-100 text-indigo-800 border-indigo-200">ERO</span>${schedBell}</td>${weekDays.map(d => {
+            const cur = ps[d.iso] || "";
+            return `<td class="py-2 px-1.5 text-center"><select ${editable ? "" : "disabled"} onchange="onEroShiftChange('${sp}','${d.iso}',this.value)" class="w-full rounded-lg border px-2 py-1.5 text-xs ${editable ? "cursor-pointer" : "opacity-80 cursor-not-allowed"} ${getEroShiftSelectStyle(cur)}"><option value="" ${cur===""?"selected":""}>- Pilih -</option><option value="Pagi" ${cur==="Pagi"?"selected":""}>☀️ Pagi</option><option value="Siang" ${cur==="Siang"?"selected":""}>🌙 Siang</option><option value="Full" ${cur==="Full"?"selected":""}>🔥 Full</option><option value="Off" ${cur==="Off"?"selected":""}>🏠 Off</option></select></td>`;
+          }).join("")}</tr>`;
+        }).join("");
+      }
+      cards.innerHTML = weekDays.map(d => {
+        const working = getEroWorkingOnDay(d.iso);
+        const dayPiket = (editScheduleDraft.eroPiket && editScheduleDraft.eroPiket[d.iso]) || {};
+        return `<div class="rounded-xl p-2.5 border bg-white/10 border-indigo-400/40 space-y-1.5">
+          <div class="text-[10px] font-extrabold text-indigo-200">${d.fullLabel}</div>
+          ${ERO_PIKET_AREAS.map(area => {
+            const cur = dayPiket[area.key] || "";
+            return `<div>
+              <div class="text-[9px] font-bold text-orange-300">${area.label}</div>
+              <select ${editable ? "" : "disabled"} onchange="onEroPiketManualChange('${d.iso}','${area.key}',this.value)" class="w-full mt-0.5 rounded bg-white text-gray-900 text-[10px] font-extrabold px-1.5 py-1 ${editable ? 'cursor-pointer' : 'opacity-80 cursor-not-allowed'}">
+                <option value="">- Pilih -</option>
+                ${working.map(nm => `<option value="${escapeHtmlSafe(nm)}" ${nm === cur ? 'selected' : ''}>${escapeHtmlSafe(nm)}</option>`).join("")}
+              </select>
+            </div>`;
+          }).join("")}
+        </div>`;
+      }).join("");
+    }
+
     async function submitScheduleToCloud() {
       if (!canEditScheduleWeek(editScheduleMonday)) {
         openPasswordModal({ mode: "schedule", weekMonday: editScheduleMonday, afterSuccess: () => submitScheduleToCloud() });
@@ -2030,12 +2337,15 @@
         weekMonday: editScheduleMonday,
         shifts: editScheduleDraft.shifts,
         closingPics: editScheduleDraft.closingPics,
+        eroShifts: editScheduleDraft.eroShifts || {},
+        eroPiket: editScheduleDraft.eroPiket || {},
         locked: isWeekLocked(editScheduleMonday)
       };
       persistLocalState(); renderEditScheduleTable(); renderDashboardScheduleWidget();
+      let syncedOk = false;
       if (apiUrl) {
         try {
-          await fetch(apiUrl, {
+          const res = await fetch(apiUrl, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
@@ -2045,9 +2355,15 @@
               locked: isWeekLocked(editScheduleMonday)
             })
           });
-        } catch (_) {}
+          const json = await res.json();
+          syncedOk = Boolean(json && json.status === "ok");
+        } catch (_) {
+          syncedOk = false;
+        }
       }
-      showToast("✅ Jadwal mingguan tersimpan!");
+      showToast(syncedOk
+        ? "✅ Jadwal mingguan tersimpan & langsung sinkron ke Google Sheets!"
+        : "⚠️ Jadwal tersimpan lokal. Pastikan URL & Redeploy Apps Script terbaru!");
     }
 
     function shiftDashboardScheduleWeek(delta) { dashScheduleMonday = getMondayISO(addDaysToIso(dashScheduleMonday, delta)); renderDashboardScheduleWidget(); }
@@ -2058,10 +2374,29 @@
       const stored = getNormalizedWeekSchedule(dashScheduleMonday);
       const closingPics = computeRotatedClosingPics(weekDays, stored.shifts, stored.closingPics, false);
       document.getElementById("dashScheduleWeekRangeText").textContent = `${weekDays[0].fullLabel} – ${weekDays[6].fullLabel}`;
-      const brandFilter = document.getElementById("filterBrand")?.value || "ALL";
+      const brandFilter = activeDashboardRole === "ERO" ? "ALL" : (document.getElementById("filterBrand")?.value || "ALL");
       const staffFilter = document.getElementById("filterStaff")?.value || "ALL";
-      let list = getFilteredPromotorsByBrand(brandFilter);
+      let list = getFilteredPromotorsByBrand(brandFilter, activeDashboardRole);
       if (staffFilter !== "ALL") list = list.filter(p => p.name === staffFilter);
+      if (activeDashboardRole === "ERO") {
+        const todayPiket = (stored.eroPiket && stored.eroPiket[todayISO]) || {};
+        document.getElementById("dashScheduleHighlightBanner").innerHTML =
+          `<div class="p-3.5 rounded-2xl bg-indigo-950 text-white flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-black text-indigo-200">🧹 PIKET ERO HARI INI (${todayISO}): Gudang: ${todayPiket.gudang || "-"} · Rak Acc: ${todayPiket.rak_acc || "-"} · Furniture: ${todayPiket.furniture || "-"}</div></div>`;
+        document.getElementById("dashScheduleThead").innerHTML = `<tr class="bg-indigo-950 text-white text-[11px] uppercase"><th class="py-2.5 px-3 sticky left-0 bg-indigo-950 z-10">Nama ERO</th>${weekDays.map(d => `<th class="py-2 px-2 text-center">${d.dayName}<br><span class="text-[10px] font-normal text-indigo-200">${d.shortDate}</span></th>`).join("")}</tr>`;
+        document.getElementById("dashScheduleTbody").innerHTML = list.map(p => {
+          const ps = (stored.eroShifts && stored.eroShifts[p.name]) || {};
+          return `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white z-10 border-r border-gray-100 whitespace-nowrap">${escapeHtmlSafe(p.name)} <span class="capture-pill ml-1 px-2 py-0.5 rounded text-[9px] font-bold border bg-indigo-100 text-indigo-800 border-indigo-200">ERO</span></td>${weekDays.map(d => {
+            const s = ps[d.iso] || "";
+            const badge = s === "Pagi" ? `<span class="inline-block px-2.5 py-1 rounded bg-sky-100 text-sky-900 text-[11px] font-extrabold leading-snug">☀️ Pagi</span>` : s === "Siang" ? `<span class="inline-block px-2.5 py-1 rounded bg-orange-100 text-orange-900 text-[11px] font-extrabold leading-snug">🌙 Siang</span>` : s === "Full" ? `<span class="inline-block px-2.5 py-1 rounded bg-indigo-100 text-indigo-900 text-[11px] font-black leading-snug">🔥 Full</span>` : s === "Off" ? `<span class="inline-block px-2.5 py-1 rounded bg-gray-200 text-gray-700 text-[11px] font-bold leading-snug">🏠 Off</span>` : `<span class="text-gray-400">-</span>`;
+            return `<td class="py-2 px-2 text-center whitespace-nowrap">${badge}</td>`;
+          }).join("")}</tr>`;
+        }).join("");
+        document.getElementById("dashScheduleTfoot").innerHTML = `<tr><td class="py-2.5 px-3 font-black sticky left-0 bg-indigo-100 z-10">🧹 Piket ERO</td>${weekDays.map(d => {
+          const dp = (stored.eroPiket && stored.eroPiket[d.iso]) || {};
+          return `<td class="py-2 px-1.5 text-center text-[10px] font-bold text-indigo-950">G: ${dp.gudang || "-"}<br>R: ${dp.rak_acc || "-"}<br>F: ${dp.furniture || "-"}</td>`;
+        }).join("")}</tr>`;
+        return;
+      }
       const todayPics = getClosingPicsForDay(closingPics, todayISO);
       document.getElementById("dashScheduleHighlightBanner").innerHTML = todayPics.length
         ? `<div class="p-3.5 rounded-2xl bg-[#111827] text-white flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-black text-orange-300">⭐ PIC CLOSING HARI INI (${todayISO}): ${todayPics.map((n, i) => `${i+1}. ${n} [${getPromotorBrand(n)}]`).join(" · ")}</div></div>`
@@ -2102,10 +2437,14 @@
     function openPromotorSearchDropdown() {}
     function onSelectStaffDropdown(v) { document.getElementById("searchPromotorInput").value = v === "ALL" ? "" : v; document.getElementById("btnClearPromotor").classList.toggle("hidden", v === "ALL"); renderDashboard(); }
     function clearPromotorFilter() { document.getElementById("searchPromotorInput").value = ""; document.getElementById("filterStaff").value = "ALL"; document.getElementById("btnClearPromotor").classList.add("hidden"); renderDashboard(); }
-    function getRangeReports(s, e, staff = "ALL", brand = "ALL") {
+    function getRangeReports(s, e, staff = "ALL", brand = "ALL", roleFilter = null) {
       let list = reports.map(normalizeReportRecord).filter(r => r.date >= s && r.date <= e);
+      if (roleFilter) {
+        const roleNames = new Set(getPromotorsByRole(roleFilter).map(p => p.name.toLowerCase()));
+        list = list.filter(r => roleNames.has(r.staff.toLowerCase()));
+      }
       if (brand !== "ALL") {
-        const names = new Set(getFilteredPromotorsByBrand(brand).map(p => p.name.toLowerCase()));
+        const names = new Set(getFilteredPromotorsByBrand(brand, roleFilter).map(p => p.name.toLowerCase()));
         list = list.filter(r => names.has(r.staff.toLowerCase()) || r.brand.toLowerCase() === brand.toLowerCase());
       }
       if (staff !== "ALL") list = list.filter(r => r.staff.toLowerCase() === staff.toLowerCase());
@@ -2133,12 +2472,33 @@
     function renderDashboard() {
       const brand = document.getElementById("filterBrand").value, staff = document.getElementById("filterStaff").value;
       const meta = getRangeRunRateMeta(startDate, endDate);
-      const activeSum = sumMatrix(getRangeReports(startDate, endDate, staff, brand));
-      const activeTgt = getAggregatedTargets(staff, brand);
-      const scoped = getFilteredPromotorsByBrand(brand);
+      const activeSum = sumMatrix(getRangeReports(startDate, endDate, staff, brand, activeDashboardRole));
+      const activeTgt = getAggregatedTargets(staff, brand, activeDashboardRole);
+      const scoped = getFilteredPromotorsByBrand(brand, activeDashboardRole);
       const rangeLabel = startDate === endDate ? startDate : `${startDate} s/d ${endDate}`;
       document.getElementById("runRateSummaryBadge").textContent = `Periode: ${rangeLabel} (${meta.spanDays} hr) · Est: ${meta.factor.toFixed(2)}x`;
-      document.getElementById("kpiSectionTitle").textContent = `Performance Sales · ${staff !== "ALL" ? staff : brand !== "ALL" ? `Tim ${brand}` : `Semua (${scoped.length})`} (${rangeLabel})`;
+      const isEroRole = activeDashboardRole === "ERO";
+      const roleLabel = isEroRole ? "ERO" : "Promotor";
+      const topN = isEroRole ? 2 : 3;
+      const lblSearch = document.getElementById("searchStaffLabel");
+      if (lblSearch) lblSearch.textContent = `Cari ${roleLabel}:`;
+      const schedTitle = document.getElementById("dashScheduleSectionTitle");
+      if (schedTitle) schedTitle.innerHTML = isEroRole
+        ? `🗓️ Jadwal ERO Minggu Ini &amp; Jadwal Piket ERO (<span id="dashScheduleWeekRangeText">-</span>)`
+        : `🗓️ Jadwal Promotor Minggu Ini &amp; Petugas Bantu Closing Toko (<span id="dashScheduleWeekRangeText">-</span>)`;
+      const wicHead = document.getElementById("wicTableStaffHeader");
+      if (wicHead) wicHead.textContent = isEroRole ? "Nama ERO" : "Nama Promotor & Brand";
+      const loseTitle = document.getElementById("loseSummarySectionTitle");
+      if (loseTitle) loseTitle.textContent = `🔍 Summary Alasan Lose Setiap ${roleLabel}`;
+      const spotTag = document.getElementById("spotlightSubtitleTag");
+      if (spotTag) spotTag.textContent = `TOP ${topN} vs MOST UNDER ${topN} Ranking`;
+      const spotTitle = document.getElementById("spotlightSectionTitle");
+      if (spotTitle) spotTitle.innerHTML = `${topN} ${roleLabel} TOP vs ${topN} ${roleLabel} MOST UNDER Per Matrix (<span id="spotlightPeriodText">${rangeLabel}</span>)`;
+      const rekapTitle = document.getElementById("rekapTableSectionTitle");
+      if (rekapTitle) rekapTitle.innerHTML = `Tabel Performance Sales Per ${roleLabel} (<span id="tablePeriodText">${rangeLabel}</span>)`;
+      const rekapHead = document.getElementById("rekapTableStaffHeader");
+      if (rekapHead) rekapHead.textContent = isEroRole ? "Nama ERO" : "Nama Promotor & Brand";
+      document.getElementById("kpiSectionTitle").textContent = `Performance Sales ${roleLabel} · ${staff !== "ALL" ? staff : brand !== "ALL" ? `Tim ${brand}` : `Semua ${roleLabel} (${scoped.length})`} (${rangeLabel})`;
       document.getElementById("wicPeriodText").textContent = rangeLabel;
       document.getElementById("spotlightPeriodText").textContent = rangeLabel;
       document.getElementById("tablePeriodText").textContent = rangeLabel;
@@ -2159,7 +2519,7 @@
         return `<div class="card-box p-4"><div class="flex justify-between text-xs font-black"><span>${mx.label}</span><span class="px-1.5 py-0.5 rounded bg-orange-100 text-[#ff6900] text-[10px]">${mx.tag}</span></div><div class="text-lg font-black mt-2">Rp ${formatNumber(val)}</div><div class="text-[11px] text-gray-500">Qty: ${formatNumber(qty)} · Target: Rp ${formatNumber(tv)}</div><div class="mt-2 pt-2 border-t border-gray-100 space-y-1 text-[11px]"><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Estimasi Sales</span><span class="font-extrabold text-sky-800">Rp ${formatNumber(estVal)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Est. Qty</span><span class="font-bold text-gray-700">${formatNumber(estQty)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Kekurangan</span>${deficitText}</div>${!mx.isTotal ? `<div class="flex items-center justify-between gap-1 text-[10px] text-gray-500"><span>Kurang Qty</span><span class="font-bold">${formatNumber(deficitQty)}</span></div>` : ""}</div>${arSob}<div class="w-full h-1.5 bg-gray-100 rounded-full mt-2.5 overflow-hidden"><div class="h-full bg-[#ff6900]" style="width:${pct}%"></div></div></div>`;
       }).join("");
 
-      const allRange = getRangeReports(startDate, endDate, "ALL", brand);
+      const allRange = getRangeReports(startDate, endDate, "ALL", brand, activeDashboardRole);
       const teamTot = sumMatrix(allRange);
       const staffStats = scoped.map(p => {
         const summed = sumMatrix(allRange.filter(r => r.staff.toLowerCase() === p.name.toLowerCase()));
@@ -2198,17 +2558,18 @@
 
       const sortKey = document.getElementById("wicSortSelect")?.value || "wic_total";
       const sorted = [...staffStats].sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
-      document.getElementById("wicStaffSummaryBody").innerHTML = sorted.map(s => `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white">${s.name} <span class="px-1.5 py-0.5 rounded text-[10px] border ${getBrandBadgeStyle(s.brand)}">${s.brand}</span></td><td class="py-2 px-3 text-right font-black">${formatNumber(s.wic_total)}</td><td class="py-2 px-3 text-right font-black text-emerald-700">${formatNumber(s.wic_deal)}</td><td class="py-2 px-3 text-right font-black text-[#ff6900]">${formatPct(s.wic_conv)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_promo)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_stock)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_tanya)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_reject_financing)}</td><td class="py-2 px-3 text-xs text-gray-600">${escapeHtmlSafe(s.lose_reasons_list?.[0]?.text || "-")}</td></tr>`).join("");
+      document.getElementById("wicStaffSummaryBody").innerHTML = sorted.map(s => `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white">${s.name} <span class="px-1.5 py-0.5 rounded text-[10px] border ${activeDashboardRole === "ERO" ? "bg-indigo-100 text-indigo-800 border-indigo-200" : getBrandBadgeStyle(s.brand)}">${activeDashboardRole === "ERO" ? "ERO" : s.brand}</span></td><td class="py-2 px-3 text-right font-black">${formatNumber(s.wic_total)}</td><td class="py-2 px-3 text-right font-black text-emerald-700">${formatNumber(s.wic_deal)}</td><td class="py-2 px-3 text-right font-black text-[#ff6900]">${formatPct(s.wic_conv)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_promo)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_stock)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_tanya)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_reject_financing)}</td><td class="py-2 px-3 text-xs text-gray-600">${escapeHtmlSafe(s.lose_reasons_list?.[0]?.text || "-")}</td></tr>`).join("");
       document.getElementById("wicStaffSummaryFoot").innerHTML = `<tr><td class="py-2.5 px-3 sticky left-0 bg-gray-100">TOTAL</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_total)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_deal)}</td><td class="py-2.5 px-3 text-right">${formatPct(teamTot.wic_total ? (teamTot.wic_deal / teamTot.wic_total) * 100 : 0)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_lose_promo)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_lose_stock)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_lose_tanya)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_reject_financing)}</td><td></td></tr>`;
-      document.getElementById("promotorLoseSummaryGrid").innerHTML = sorted.map(s => `<div class="rounded-xl p-3 border border-gray-200 bg-gray-50"><div class="font-black text-xs text-gray-900">${s.name} (${s.brand})</div><div class="text-[11px] text-gray-600 mt-1">${s.lose_reasons_list?.length ? s.lose_reasons_list.map(r => `[${r.date.slice(5)}] ${escapeHtmlSafe(r.text)}`).join("<br>") : "Tidak ada catatan lose."}</div></div>`).join("");
+      document.getElementById("promotorLoseSummaryGrid").innerHTML = sorted.map(s => `<div class="rounded-xl p-3 border border-gray-200 bg-gray-50"><div class="font-black text-xs text-gray-900">${s.name} (${activeDashboardRole === "ERO" ? "ERO" : s.brand})</div><div class="text-[11px] text-gray-600 mt-1">${s.lose_reasons_list?.length ? s.lose_reasons_list.map(r => `[${r.date.slice(5)}] ${escapeHtmlSafe(r.text)}`).join("<br>") : "Tidak ada catatan lose."}</div></div>`).join("");
     }
 
     function renderSpotlightCards(staffStats) {
       if (!staffStats.length) { document.getElementById("spotlightGrid").innerHTML = ""; return; }
+      const limitN = activeDashboardRole === "ERO" ? 2 : 3;
       document.getElementById("spotlightGrid").innerHTML = MATRIX_LIST.map(mx => {
         const desc = [...staffStats].sort((a, b) => (b.pctByMatrix[mx.key] || 0) - (a.pctByMatrix[mx.key] || 0));
-        const top3 = desc.slice(0, 3), under3 = desc.slice(-3).reverse();
-        return `<div class="border border-gray-200 rounded-xl p-3.5 bg-gray-50 space-y-2"><div class="text-xs font-black">${mx.label}</div><div class="space-y-1">${top3.map((p, i) => `<div class="flex justify-between text-[11px] bg-emerald-50 px-2 py-1 rounded"><span>#${i+1} ${p.name}</span><span class="font-black text-emerald-800">${formatPct(p.pctByMatrix[mx.key])}</span></div>`).join("")}</div><div class="space-y-1">${under3.map((p, i) => `<div class="flex justify-between text-[11px] bg-red-50 px-2 py-1 rounded"><span>U${i+1} ${p.name}</span><span class="font-black text-red-700">${formatPct(p.pctByMatrix[mx.key])}</span></div>`).join("")}</div></div>`;
+        const topList = desc.slice(0, limitN), underList = desc.slice(-limitN).reverse();
+        return `<div class="border border-gray-200 rounded-xl p-3.5 bg-gray-50 space-y-2"><div class="text-xs font-black">${mx.label}</div><div class="space-y-1">${topList.map((p, i) => `<div class="flex justify-between text-[11px] bg-emerald-50 px-2 py-1 rounded"><span>#${i+1} ${p.name}</span><span class="font-black text-emerald-800">${formatPct(p.pctByMatrix[mx.key])}</span></div>`).join("")}</div><div class="space-y-1">${underList.map((p, i) => `<div class="flex justify-between text-[11px] bg-red-50 px-2 py-1 rounded"><span>U${i+1} ${p.name}</span><span class="font-black text-red-700">${formatPct(p.pctByMatrix[mx.key])}</span></div>`).join("")}</div></div>`;
       }).join("");
     }
 
@@ -2217,7 +2578,7 @@
     function sortTableByColumn(f) { sortField = f; sortDir = sortDir === "desc" ? "asc" : "desc"; renderDashboard(); }
     function renderStaffSummaryTable(staffStats, total) {
       const sorted = [...staffStats].sort((a, b) => sortDir === "asc" ? (a[sortField] || 0) - (b[sortField] || 0) : (b[sortField] || 0) - (a[sortField] || 0));
-      document.getElementById("staffSummaryBody").innerHTML = sorted.map(s => `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white">${s.name} <span class="px-1.5 py-0.5 rounded text-[10px] border ${getBrandBadgeStyle(s.brand)}">${s.brand}</span></td>${MATRIX_LIST.map(mx => `<td class="py-2 px-2 text-right whitespace-nowrap"><div class="font-extrabold">Rp ${formatNumber(s[`${mx.key}_val`])}</div><div class="text-[10px] text-gray-500">Qty: ${formatNumber(s[`${mx.key}_qty`])}</div></td>`).join("")}</tr>`).join("");
+      document.getElementById("staffSummaryBody").innerHTML = sorted.map(s => `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white">${s.name} <span class="px-1.5 py-0.5 rounded text-[10px] border ${activeDashboardRole === "ERO" ? "bg-indigo-100 text-indigo-800 border-indigo-200" : getBrandBadgeStyle(s.brand)}">${activeDashboardRole === "ERO" ? "ERO" : s.brand}</span></td>${MATRIX_LIST.map(mx => `<td class="py-2 px-2 text-right whitespace-nowrap"><div class="font-extrabold">Rp ${formatNumber(s[`${mx.key}_val`])}</div><div class="text-[10px] text-gray-500">Qty: ${formatNumber(s[`${mx.key}_qty`])}</div></td>`).join("")}</tr>`).join("");
       document.getElementById("staffSummaryFoot").innerHTML = `<tr><td class="py-2.5 px-3 sticky left-0 bg-gray-100">TOTAL</td>${MATRIX_LIST.map(mx => `<td class="py-2.5 px-2 text-right whitespace-nowrap">Rp ${formatNumber(total[`${mx.key}_val`])}</td>`).join("")}</tr>`;
     }
 
@@ -2386,6 +2747,40 @@
       }).join("");
     }
 
+
+    let activeTargetRole = "Promotor";
+    let activeTargetMonth = (new Date().getMonth() + 1).toString().padStart(2, "0");
+    let isTargetEditMode = false;
+    function getTargetKey(name, month = activeTargetMonth) {
+      return `${name}__${month}`;
+    }
+    function onTargetRoleChange(val) {
+      activeTargetRole = normalizeRole(val);
+      const sel = document.getElementById("targetPromotorSelect");
+      const list = getPromotorsByRole(activeTargetRole);
+      if (sel) {
+        sel.innerHTML = list.length ? list.map(p => `<option value="${p.name}">${p.name}${activeTargetRole === "ERO" ? " [ERO]" : ` [${p.brand}]`}</option>`).join("") : `<option value="">-- Belum ada ${activeTargetRole} --</option>`;
+        activeTargetPromotor = list.length ? list[0].name : "";
+      }
+      populateTargetForm();
+    }
+    function onTargetMonthChange(val) {
+      activeTargetMonth = val || "01";
+      populateTargetForm();
+    }
+    function setTargetInputsDisabled(disabled) {
+      MATRIX_LIST.forEach(mx => {
+        const q = document.getElementById(`tgt_${mx.key}_qty`), v = document.getElementById(`tgt_${mx.key}_val`);
+        if (q) q.disabled = disabled;
+        if (v) v.disabled = disabled;
+      });
+    }
+    function enableTargetEditing() {
+      isTargetEditMode = true;
+      setTargetInputsDisabled(false);
+      showToast("✏️ Mode edit target aktif! Silakan ubah angka lalu klik Simpan.");
+    }
+
     function onTargetSearchFilter(q) {
       const ql = (q || "").trim().toLowerCase(), sel = document.getElementById("targetPromotorSelect");
       const list = ql ? promotorList.filter(p => p.name.toLowerCase().includes(ql) || p.brand.toLowerCase().includes(ql)) : promotorList;
@@ -2397,8 +2792,11 @@
     function populateTargetForm() {
       const name = document.getElementById("targetPromotorSelect").value || activeTargetPromotor;
       if (!name) return;
-      document.getElementById("activeTargetPromotorLabel").textContent = `${name} [${getPromotorBrand(name)}]`;
-      const st = getStaffTarget(name);
+      const mSel = document.getElementById("targetMonthSelect"); const mTxt = mSel ? mSel.options[mSel.selectedIndex]?.text : activeTargetMonth;
+      document.getElementById("activeTargetPromotorLabel").textContent = `${name} [${activeTargetRole}] · ${mTxt}`;
+      const st = normalizeSingleTarget(targetsByStaff[getTargetKey(name, activeTargetMonth)] || targetsByStaff[name] || {});
+      isTargetEditMode = false;
+      setTargetInputsDisabled(true);
       MATRIX_LIST.forEach(mx => {
         const q = document.getElementById(`tgt_${mx.key}_qty`), v = document.getElementById(`tgt_${mx.key}_val`);
         if (q) q.value = st[`${mx.key}_qty`] ? st[`${mx.key}_qty`].toLocaleString("id-ID") : "";
@@ -2413,9 +2811,11 @@
       e.preventDefault();
       const name = document.getElementById("targetPromotorSelect").value || activeTargetPromotor;
       const raw = {}; MATRIX_LIST.forEach(mx => { raw[`${mx.key}_qty`] = parseNumberInput(document.getElementById(`tgt_${mx.key}_qty`)?.value); raw[`${mx.key}_val`] = parseNumberInput(document.getElementById(`tgt_${mx.key}_val`)?.value); });
+      targetsByStaff[getTargetKey(name, activeTargetMonth)] = normalizeSingleTarget(raw);
       targetsByStaff[name] = normalizeSingleTarget(raw);
+      isTargetEditMode = false; setTargetInputsDisabled(true);
       persistLocalState(); renderDashboard();
-      if (apiUrl) { try { await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveTargets", staff: name, targets: targetsByStaff[name] }) }); } catch (_) {} }
+      if (apiUrl) { try { await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveTargets", staff: name, month: activeTargetMonth, role: activeTargetRole, targets: targetsByStaff[getTargetKey(name, activeTargetMonth)] }) }); } catch (_) {} }
       showToast(`✅ Target ${name} disimpan!`);
     }
 
@@ -2500,7 +2900,7 @@
       '',
       'function doGet(e) {',
       '  try {',
-      '    const pSh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa"]);',
+      '    const pSh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
       '    const rSh = getOrCreateSheet_(SHEET_NAMES.REPORTS, REPORT_HEADERS);',
       '    const tSh = getOrCreateSheet_(SHEET_NAMES.TARGETS, ["staff", "json"]);',
       '    const sSh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
@@ -2538,17 +2938,18 @@
       '      return jsonOut_({ status: "ok", count: items.length });',
       '    }',
       '    if (action === "addPromotor") {',
-      '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa"]);',
+      '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
       '      const name = String(body.name || "").trim();',
       '      const oldName = String(body.oldName || "").trim();',
       '      const brand = String(body.brand || "General").trim();',
       '      const wa = String(body.wa || body.whatsapp || body.phone || "").replace(/\\D/g, "");',
+      '      const role = String(body.role || "Promotor").trim();',
       '      if (!name) return jsonOut_({ status: "error", message: "Nama kosong" });',
-      '      upsertPromotorRow_(sh, oldName || name, name, brand, wa);',
+      '      upsertPromotorRow_(sh, oldName || name, name, brand, wa, role);',
       '      return jsonOut_({ status: "ok" });',
       '    }',
       '    if (action === "deletePromotor") {',
-      '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa"]);',
+      '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
       '      const target = String(body.name || "").trim().toLowerCase();',
       '      deleteRowsByMatch_(sh, r => String(r[0] || "").trim().toLowerCase() === target);',
       '      return jsonOut_({ status: "ok" });',
@@ -2609,15 +3010,15 @@
       '  sh.appendRow(rowVals);',
       '}',
       '',
-      'function upsertPromotorRow_(sh, matchName, newName, brand, wa) {',
+      'function upsertPromotorRow_(sh, matchName, newName, brand, wa, role) {',
       '  const lastRow = sh.getLastRow();',
       '  if (lastRow >= 2) {',
       '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
       '    for (let i = 0; i < data.length; i++) {',
-      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 3).setValues([[newName, brand, wa]]); return; }',
+      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 4).setValues([[newName, brand, wa, role || "Promotor"]]); return; }',
       '    }',
       '  }',
-      '  sh.appendRow([newName, brand, wa]);',
+      '  sh.appendRow([newName, brand, wa, role || "Promotor"]);',
       '}',
       '',
       'function upsertKeyValueRow_(sh, keyColIdx, keyVal, rowVals) {',
@@ -2751,15 +3152,17 @@
       });
       closingCards.forEach(card => { card.style.overflow = "visible"; card.style.paddingBottom = "14px"; });
 
-      let fullW = isKpiGrid ? 1200 : Math.max(el.scrollWidth, 720);
+      const isMobileDevice = window.innerWidth <= 768;
+      const kpiCols = isMobileDevice ? "repeat(2, minmax(0, 1fr))" : "repeat(4, minmax(0, 1fr))";
+      let fullW = isKpiGrid ? (isMobileDevice ? 680 : 1200) : Math.max(el.scrollWidth, isMobileDevice ? 640 : 720);
       if (isKpiGrid && kpiGrid) {
         kpiGrid.style.display = "grid";
-        kpiGrid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
-        kpiGrid.style.gap = "14px";
+        kpiGrid.style.gridTemplateColumns = kpiCols;
+        kpiGrid.style.gap = isMobileDevice ? "10px" : "14px";
         kpiGrid.style.width = "100%";
       } else {
-        tables.forEach(t => { if (t.scrollWidth + 64 > fullW) fullW = t.scrollWidth + 64; });
-        scrollContainers.forEach(c => { if (c.scrollWidth + 64 > fullW) fullW = c.scrollWidth + 64; });
+        tables.forEach(t => { if (t.scrollWidth + 48 > fullW) fullW = t.scrollWidth + 48; });
+        scrollContainers.forEach(c => { if (c.scrollWidth + 48 > fullW) fullW = c.scrollWidth + 48; });
       }
       el.style.width = `${fullW}px`;
       el.style.maxWidth = "none";
@@ -2784,8 +3187,8 @@
               const clonedGrid = clonedDoc.getElementById("kpiCardsGrid");
               if (clonedGrid) {
                 clonedGrid.style.display = "grid";
-                clonedGrid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
-                clonedGrid.style.gap = "14px";
+                clonedGrid.style.gridTemplateColumns = kpiCols;
+                clonedGrid.style.gap = isMobileDevice ? "10px" : "14px";
               }
             }
             clonedDoc.querySelectorAll(".overflow-x-auto, .overflow-y-auto").forEach(node => {
@@ -3010,8 +3413,82 @@
       prefillFormFromExisting();
       renderDashboard();
       updateInstallButtonState();
-      if (apiUrl) syncAllWithCloud(false);
+      const navState = restoreNavigationAfterRefresh();
+
+      // Kalau sedang di dalam menu (bukan launcher) & ada apiUrl, langsung muter tombol Sync Sekarang
+      if (apiUrl) {
+        if (navState.view === "workspace") {
+          setTimeout(() => syncAllWithCloud(false), 120);
+        } else {
+          syncAllWithCloud(false);
+        }
+      }
     }
+
+    function getRequestedTabFromLocation() {
+      const validTabs = ["dashboard", "dashboard_ero", "input", "schedule", "target", "promotor"];
+      const hash = String(window.location.hash || "");
+      const mHash = hash.match(/tab=([a-z]+)/i);
+      if (mHash && validTabs.includes(mHash[1].toLowerCase())) {
+        return { view: "workspace", tab: mHash[1].toLowerCase() };
+      }
+      if (hash === "#launcher") {
+        return { view: "launcher", tab: "launcher" };
+      }
+      // Hanya cek sessionStorage (bukan localStorage)
+      let saved = "";
+      try {
+        saved = sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY) || "";
+      } catch (_) {}
+      if (validTabs.includes(saved)) {
+        return { view: "workspace", tab: saved };
+      }
+      return { view: "launcher", tab: "launcher" };
+    }
+
+    function restoreNavigationAfterRefresh() {
+      const target = getRequestedTabFromLocation();
+      if (target.view === "workspace") {
+        if (target.tab === "promotor" && !isPromotorTabUnlocked) {
+          applyLauncherView(false);
+          syncUrlHashForNavigation("launcher", "launcher", true);
+          return { view: "launcher", tab: "launcher" };
+        }
+        // Pastikan di bawah tab ini selalu ada #launcher di history HP
+        // supaya tombol Back di HP kembali ke Menu Utama (bukan keluar aplikasi)
+        try {
+          window.history.replaceState({ view: "launcher", tab: "launcher" }, "", "#launcher");
+          window.history.pushState({ view: "workspace", tab: target.tab }, "", `#tab=${target.tab}`);
+        } catch (_) {}
+        applyWorkspaceView(target.tab, false);
+        return target;
+      } else {
+        applyLauncherView(false);
+        syncUrlHashForNavigation("launcher", "launcher", true);
+        return { view: "launcher", tab: "launcher" };
+      }
+    }
+
+    window.addEventListener("popstate", (event) => {
+      isHandlingPopState = true;
+      try {
+        const state = event.state;
+        const target = state && state.view ? state : getRequestedTabFromLocation();
+        if (target.view === "workspace") {
+          if (target.tab === "promotor" && !isPromotorTabUnlocked) {
+            applyLauncherView(false);
+          } else {
+            applyWorkspaceView(target.tab, false);
+          }
+        } else {
+          // Saat di-back dari menu mana pun, kembali ke Menu Utama
+          applyLauncherView(false);
+        }
+      } finally {
+        setTimeout(() => { isHandlingPopState = false; }, 30);
+      }
+    });
+
     document.addEventListener("DOMContentLoaded", initApp);
   </script>
 </body>
