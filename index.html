@@ -565,10 +565,7 @@
             </div>
           </div>
 
-          <div class="mb-4 p-2 rounded-xl bg-gray-100 border border-gray-200 grid grid-cols-2 gap-1.5">
-            <button type="button" id="btnModeInputBaru" onclick="setReportEntryMode('new')" class="py-2 px-3 rounded-lg text-xs font-black bg-[#111827] text-white shadow-xs transition cursor-pointer">➕ Input Baru (Kosong)</button>
-            <button type="button" id="btnModeEditReport" onclick="setReportEntryMode('edit')" class="py-2 px-3 rounded-lg text-xs font-black bg-transparent text-gray-700 hover:text-gray-900 transition cursor-pointer">✏️ Edit Report (Data Terbaru)</button>
-          </div>
+
 
           <form id="salesInputForm" onsubmit="submitSalesToCloud(event)" class="space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -2663,7 +2660,7 @@
       syncReportEntryModeButtons();
       document.getElementById("selectedPromotorBrandTag").textContent = `BRAND: ${getPromotorBrand(staff).toUpperCase()}`;
       document.getElementById("entryModeBadge").textContent = reportEntryMode === "edit" ? `✏️ MODE EDIT · ${date}` : `➕ INPUT BARU · ${date}`;
-      if (reportEntryMode === "edit" && existing) {
+      if (existing) {
         INPUT_MATRIX_LIST.forEach(mx => {
           document.getElementById(`in_${mx.key}_qty`).value = existing[`${mx.key}_qty`] ? existing[`${mx.key}_qty`].toLocaleString("id-ID") : "";
           document.getElementById(`in_${mx.key}_val`).value = existing[`${mx.key}_val`] ? existing[`${mx.key}_val`].toLocaleString("id-ID") : "";
@@ -2706,12 +2703,9 @@
       if (!apiUrl) offlineQueue.push(rec);
       else { try { await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "upsertSales", item: rec }) }); } catch (_) { offlineQueue.push(rec); } }
       persistLocalState();
-      reportEntryMode = "new";
-      syncReportEntryModeButtons();
-      clearSalesInputFields();
       renderStaffInputChecklist(date);
       renderDashboard();
-      showToast("✅ Report tersimpan & form dikosongkan!");
+      showToast("✅ Report tersimpan ke Google Sheets! Data tetap di form.");
     }
     function setStatusFilterMode(mode) {
       statusFilterMode = mode;
@@ -3466,7 +3460,7 @@
     function getRequestedTabFromLocation() {
       const validTabs = ["dashboard", "dashboard_ero", "input", "schedule", "target", "promotor"];
       const hash = String(window.location.hash || "");
-      const mHash = hash.match(/tab=([a-z]+)/i);
+      const mHash = hash.match(/tab=([a-z_]+)/i);
       if (mHash && validTabs.includes(mHash[1].toLowerCase())) {
         return { view: "workspace", tab: mHash[1].toLowerCase() };
       }
