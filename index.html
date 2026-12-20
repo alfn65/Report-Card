@@ -2945,9 +2945,12 @@
         return `<div class="card-box p-4"><div class="flex items-start justify-between gap-2 text-xs font-black"><span class="leading-snug">${mx.label}</span><span class="kpi-tag-badge shrink-0 rounded bg-orange-100 text-[#ff6900] text-[10px] font-black">${mx.tag}</span></div><div class="text-lg font-black mt-2">Rp ${formatNumber(val)}</div><div class="text-[11px] text-gray-500">Qty: ${formatNumber(qty)} · Target: Rp ${formatNumber(tv)}</div><div class="mt-2 pt-2 border-t border-gray-100 space-y-1 text-[11px]"><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Estimasi Sales</span><span class="font-extrabold text-sky-800">Rp ${formatNumber(estVal)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Est. Qty</span><span class="font-bold text-gray-700">${formatNumber(estQty)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Kekurangan</span>${deficitText}</div>${!mx.isTotal ? `<div class="flex items-center justify-between gap-1 text-[10px] text-gray-500"><span>Kurang Qty</span><span class="font-bold">${formatNumber(deficitQty)}</span></div>` : ""}</div>${arSob}<div class="w-full h-1.5 bg-gray-100 rounded-full mt-2.5 overflow-hidden"><div class="h-full bg-[#ff6900]" style="width:${pct}%"></div></div></div>`;
       }).join("");
 
-      const allRange = getRangeReports(startDate, endDate, "ALL", brand, activeDashboardRole);
+      const allRange = getRangeReports(startDate, endDate, staff, brand, activeDashboardRole);
       const teamTot = sumMatrix(allRange);
-      const staffStats = scoped.map(p => {
+      const filteredScoped = staff !== "ALL"
+        ? scoped.filter(p => p.name.toLowerCase() === staff.toLowerCase())
+        : scoped;
+      const staffStats = filteredScoped.map(p => {
         const summed = sumMatrix(allRange.filter(r => r.staff.toLowerCase() === p.name.toLowerCase()));
         const st = getStaffTarget(p.name);
         const pctByMatrix = {};
@@ -3789,14 +3792,17 @@
       try {
         const icon192 = createAppIconDataUrl(192);
         const icon512 = createAppIconDataUrl(512);
-        const startUrl = window.location.pathname + window.location.search;
+        const absStartUrl = window.location.href.split("#")[0];
+        const absScope = new URL("./", window.location.href).href;
         const manifest = {
           name: "Sales Card Erafone",
           short_name: "Promotor Era",
           description: "Dashboard Sales, Report Daily, Jadwal Weekly & Target Promotor Erafone",
-          start_url: startUrl || "./",
-          scope: "./",
+          id: absStartUrl,
+          start_url: absStartUrl,
+          scope: absScope,
           display: "standalone",
+          orientation: "portrait-primary",
           background_color: "#0b3b4c",
           theme_color: "#0f4c5c",
           icons: [
@@ -3804,39 +3810,10 @@
             { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
           ]
         };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestDataUrl = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
         const linkEl = document.getElementById("dynamicManifestLink");
-        if (linkEl) linkEl.setAttribute("href", manifestUrl);
+        if (linkEl) linkEl.setAttribute("href", manifestDataUrl);
       } catch (_) {}
-
-      if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
-        const swCode = `
-          const CACHE_NAME = 'promotor-erafone-v1';
-          self.addEventListener('install', (e) => {
-            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
-          self.addEventListener('fetch', (e) => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(
-              fetch(e.request)
-                .then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
-                  return res;
-                })
-                .catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
-        } catch (_) {}
-      }
     }
 
     function updateInstallButtonState() {
@@ -3886,32 +3863,36 @@
       });
     }
 
-    async function triggerInstallApp() {
-      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
-        showToast("✅ Aplikasi sudah terpasang.");
+    function triggerInstallApp() {
+      if (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true)) {
+        showToast("✅ Aplikasi sudah terpasang di device ini.");
         return;
       }
-      isInstallingApp = true;
-      updateInstallButtonState();
-      const promptEvent = await waitForInstallPrompt(1000);
-      if (promptEvent) {
+      // Langsung panggil prompt() secara sinkron agar user gesture browser tidak hilang!
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        isInstallingApp = true;
+        updateInstallButtonState();
         try {
           promptEvent.prompt();
-          const choice = await promptEvent.userChoice;
-          if (choice && choice.outcome === "accepted") {
-            showToast("⏳ Memasang aplikasi ke desktop Chrome...");
-          } else {
-            showToast("Pemasangan dibatalkan.");
-          }
-        } finally {
-          deferredInstallPrompt = null;
+          promptEvent.userChoice.then((choice) => {
+            if (choice && choice.outcome === "accepted") {
+              showToast("⏳ Aplikasi sedang dipasang ke device...");
+            } else {
+              showToast("Pemasangan dibatalkan.");
+            }
+          }).catch(() => {}).finally(() => {
+            isInstallingApp = false;
+            updateInstallButtonState();
+          });
+        } catch (_) {
           isInstallingApp = false;
           updateInstallButtonState();
+          openInstallHelpModal();
         }
         return;
       }
-      isInstallingApp = false;
-      updateInstallButtonState();
       openInstallHelpModal();
     }
 
