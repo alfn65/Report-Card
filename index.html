@@ -826,12 +826,12 @@
                 <input type="text" id="in_activity_other" placeholder="Ketik activity lainnya secara manual..." class="w-full rounded-lg px-3 py-2 text-xs font-semibold bg-white text-gray-900" />
               </div>
               <div class="bg-white/5 border border-white/15 rounded-xl p-3 space-y-2">
-                <label class="block text-[11px] font-extrabold text-emerald-300">📸 Upload Foto Evidence Activity (otomatis dikompres agar ringan)</label>
-                <input type="file" id="in_activity_photo" accept="image/*" onchange="handleActivityPhotoSelect(this)" class="block w-full text-xs text-emerald-100 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-[#ff6900] file:text-white hover:file:bg-[#e05d00] cursor-pointer" />
-                <div id="in_activity_photo_preview_wrap" class="hidden relative inline-block mt-2">
-                  <img id="in_activity_photo_preview" src="" alt="Preview Evidence" class="h-28 w-auto rounded-lg border border-white/25 object-cover" />
-                  <button type="button" onclick="clearActivityPhoto()" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-black cursor-pointer">✕</button>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="block text-[11px] font-extrabold text-emerald-300">📸 Upload Foto Evidence Activity (bisa pilih beberapa foto sekaligus, otomatis dikompres)</label>
+                  <button type="button" id="btnClearAllActivityPhotos" onclick="clearActivityPhoto()" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/40 text-red-200 border border-red-400/30 cursor-pointer">Hapus Semua</button>
                 </div>
+                <input type="file" id="in_activity_photo" accept="image/*" multiple onchange="handleActivityPhotoSelect(this)" class="block w-full text-xs text-emerald-100 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-[#ff6900] file:text-white hover:file:bg-[#e05d00] cursor-pointer" />
+                <div id="in_activity_photo_preview_wrap" class="hidden flex flex-wrap gap-2.5 mt-2"></div>
               </div>
             </div>
 
@@ -2729,50 +2729,100 @@
       const spanDays = Math.max(1, Math.floor((new Date(`${e}T00:00:00`) - new Date(`${s}T00:00:00`)) / 86400000) + 1);
       return { totalDaysInMonth, spanDays, factor: totalDaysInMonth / spanDays };
     }
-    let currentActivityPhotoBase64 = "";
+    let currentActivityPhotos = [];
+
+    function parseActivityPhotosField(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.filter(Boolean);
+      const s = String(raw).trim();
+      if (!s) return [];
+      if (s.startsWith("[")) {
+        try {
+          const arr = JSON.parse(s);
+          if (Array.isArray(arr)) return arr.filter(Boolean);
+        } catch (_) {}
+      }
+      return [s];
+    }
+
+    function renderActivityPhotoPreviews() {
+      const wrap = document.getElementById("in_activity_photo_preview_wrap");
+      const btnClearAll = document.getElementById("btnClearAllActivityPhotos");
+      if (!wrap) return;
+      if (!currentActivityPhotos.length) {
+        wrap.innerHTML = "";
+        wrap.classList.add("hidden");
+        if (btnClearAll) btnClearAll.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      if (btnClearAll) btnClearAll.classList.remove("hidden");
+      wrap.innerHTML = currentActivityPhotos.map((src, idx) => `
+        <div class="relative inline-block">
+          <img src="${src}" alt="Evidence ${idx + 1}" class="h-24 w-24 rounded-lg border border-white/25 object-cover" />
+          <button type="button" onclick="removeActivityPhotoAt(${idx})" title="Hapus foto ini" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[10px] font-black cursor-pointer flex items-center justify-center">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function removeActivityPhotoAt(idx) {
+      currentActivityPhotos.splice(idx, 1);
+      renderActivityPhotoPreviews();
+    }
 
     function toggleOtherActivityInput() {
       const checked = document.getElementById("chk_activity_other")?.checked;
       document.getElementById("in_activity_other_wrap")?.classList.toggle("hidden", !checked);
     }
 
-    function handleActivityPhotoSelect(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxW = 720;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          currentActivityPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
-          document.getElementById("in_activity_photo_preview").src = currentActivityPhotoBase64;
-          document.getElementById("in_activity_photo_preview_wrap").classList.remove("hidden");
+    function compressImageFileToBase64(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 720;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.onerror = () => resolve(null);
+          img.src = ev.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleActivityPhotoSelect(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        if (!file.type.startsWith("image/")) continue;
+        const b64 = await compressImageFileToBase64(file);
+        if (b64) currentActivityPhotos.push(b64);
+      }
+      input.value = "";
+      renderActivityPhotoPreviews();
     }
 
     function clearActivityPhoto() {
-      currentActivityPhotoBase64 = "";
+      currentActivityPhotos = [];
       const inp = document.getElementById("in_activity_photo");
       if (inp) inp.value = "";
-      const prev = document.getElementById("in_activity_photo_preview");
-      if (prev) prev.src = "";
-      document.getElementById("in_activity_photo_preview_wrap")?.classList.add("hidden");
+      renderActivityPhotoPreviews();
     }
 
     function getSelectedActivitiesData() {
       const list = Array.from(document.querySelectorAll('input[name="in_activity"]:checked')).map(el => el.value);
       const otherVal = (document.getElementById("in_activity_other")?.value || "").trim();
       const formatted = list.map(v => v === "Lainnya" && otherVal ? `Lainnya: ${otherVal}` : v);
-      return { activities: formatted.join(", "), activity_other: otherVal, activity_photo: currentActivityPhotoBase64 };
+      const photoPayload = currentActivityPhotos.length === 0 ? "" : (currentActivityPhotos.length === 1 ? currentActivityPhotos[0] : JSON.stringify(currentActivityPhotos));
+      return { activities: formatted.join(", "), activity_other: otherVal, activity_photo: photoPayload };
     }
 
     function getRemainingDaysInMonth(refDateIso) {
@@ -2885,7 +2935,11 @@
         <td class="py-2.5 px-3 font-bold whitespace-nowrap">${r.date}</td>
         <td class="py-2.5 px-3 font-extrabold whitespace-nowrap">${escapeHtmlSafe(r.staff)} <span class="px-1.5 py-0.5 rounded text-[10px] border ${getBrandBadgeStyle(r.brand)}">${escapeHtmlSafe(r.brand)}</span></td>
         <td class="py-2.5 px-3 font-semibold text-gray-800">${escapeHtmlSafe(r.activities || "-")}</td>
-        <td class="py-2.5 px-3 text-center">${r.activity_photo ? `<a href="${r.activity_photo}" target="_blank" class="inline-block"><img src="${r.activity_photo}" alt="Evidence" class="h-14 w-14 object-cover rounded-lg border border-gray-300 mx-auto" /></a>` : `<span class="text-gray-400 text-[11px]">Tidak ada foto</span>`}</td>
+        <td class="py-2.5 px-3 text-center">${(() => {
+          const photos = parseActivityPhotosField(r.activity_photo);
+          if (!photos.length) return `<span class="text-gray-400 text-[11px]">Tidak ada foto</span>`;
+          return `<div class="flex flex-wrap items-center justify-center gap-1.5">${photos.map((p, i) => `<a href="${p}" target="_blank" title="Lihat foto ${i + 1}" class="inline-block"><img src="${p}" alt="Evidence ${i + 1}" class="h-14 w-14 object-cover rounded-lg border border-gray-300" /></a>`).join("")}</div>`;
+        })()}</td>
       </tr>`).join("");
     }
 
@@ -3088,6 +3142,8 @@
         WIC_STATUS_LIST.forEach(w => { document.getElementById(`in_${w.key}`).value = existing[w.key] ? existing[w.key].toLocaleString("id-ID") : ""; });
         EXTRA_QTY_LIST.forEach(q => { const el = document.getElementById(`in_${q.key}`); if (el) el.value = existing[q.key] ? existing[q.key].toLocaleString("id-ID") : ""; });
         document.getElementById("in_lose_reason").value = existing.lose_reason || "";
+        currentActivityPhotos = parseActivityPhotosField(existing.activity_photo);
+        renderActivityPhotoPreviews();
       } else {
         clearSalesInputFields();
       }
