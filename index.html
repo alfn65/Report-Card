@@ -276,7 +276,7 @@
         <span id="launcherConnDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
         <span id="launcherConnText" class="font-bold">Mode Offline</span>
         <span class="text-white/50">·</span>
-        <span class="font-semibold"><span id="launcherPromotorCount">0</span> Promotor</span>
+        <span class="font-semibold"><span id="launcherPromotorCount">0</span> Team</span>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="syncAllWithCloud(true)" class="bg-black/20 hover:bg-black/35 border border-white/15 text-white font-bold px-3 py-1.5 rounded-full transition cursor-pointer flex items-center gap-1.5">
@@ -1014,7 +1014,7 @@
         <div class="lg:col-span-4 card-box p-5 sm:p-6 h-fit">
           <div class="border-b border-gray-100 pb-4 mb-5">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">MANAJEMEN TIM PROMOTOR TOKO</span>
-            <h2 class="text-lg sm:text-xl font-black text-gray-900 mt-1">Tambah Profil Promotor Baru</h2>
+            <h2 class="text-lg sm:text-xl font-black text-gray-900 mt-1">Tambahkan Profil Team Baru</h2>
             <p class="text-xs text-gray-500 mt-0.5">
               Submit nama, brand, dan nomor WhatsApp tim. Nomor WA otomatis tersimpan ke Google Sheets &amp; menjadi tombol lonceng pengingat report/jadwal di semua HP.
             </p>
@@ -1022,7 +1022,7 @@
 
           <form id="addPromotorForm" onsubmit="handleAddPromotor(event)" class="space-y-4">
             <div>
-              <label for="newPromotorName" class="block text-xs font-extrabold text-gray-700 mb-1.5">Nama Lengkap Promotor</label>
+              <label for="newPromotorName" class="block text-xs font-extrabold text-gray-700 mb-1.5">Nama Lengkap</label>
               <input type="text" id="newPromotorName" required placeholder="Contoh: Budi Santoso" class="input-field font-bold" />
             </div>
 
@@ -1081,7 +1081,7 @@
           <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-gray-100 pb-4 mb-4">
             <div>
               <h3 class="text-base sm:text-lg font-black text-gray-900">
-                Daftar Promotor Aktif (<span id="activePromotorTotalLabel">0</span> Orang)
+                Daftar Team Aktif (<span id="activePromotorTotalLabel">0</span> Orang)
               </h3>
               <p class="text-xs text-gray-500">Cek status report &amp; jadwal per tanggal, klik lonceng WA untuk kirim pengingat, atau edit profil tim</p>
             </div>
@@ -1370,13 +1370,7 @@
     };
 
     function normalizeWaNumber(raw) {
-      if (raw === null || raw === undefined || raw === "") return "";
-      let s = typeof raw === "number" ? raw.toFixed(0) : String(raw).trim();
-      if (/e\+?/i.test(s)) {
-        const num = Number(s);
-        if (!isNaN(num)) s = num.toFixed(0);
-      }
-      let digits = s.replace(/\D/g, "");
+      let digits = String(raw || "").replace(/\D/g, "");
       if (!digits) return "";
       if (digits.startsWith("0")) digits = "62" + digits.slice(1);
       if (digits.startsWith("8")) digits = "62" + digits;
@@ -1875,8 +1869,7 @@
             const localWaMap = new Map(promotorList.map(p => [p.name.trim().toLowerCase(), normalizeWaNumber(p.wa || "")]));
             promotorList = data.promotors.filter(p => p && p.name).map(p => {
               const nm = String(p.name).trim();
-              const rawCloudWa = p.wa !== undefined && p.wa !== "" ? p.wa : (p.WA !== undefined && p.WA !== "" ? p.WA : (p.whatsapp !== undefined && p.whatsapp !== "" ? p.whatsapp : (p.WhatsApp !== undefined && p.WhatsApp !== "" ? p.WhatsApp : (p.phone !== undefined && p.phone !== "" ? p.phone : (p.no_wa !== undefined && p.no_wa !== "" ? p.no_wa : "")))));
-              const cloudWa = normalizeWaNumber(rawCloudWa);
+              const cloudWa = normalizeWaNumber(p.wa || p.whatsapp || p.phone || "");
               return {
                 name: nm,
                 brand: String(p.brand || "General").trim(),
@@ -3478,11 +3471,10 @@
       '  if (lastRow >= 2) {',
       '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
       '    for (let i = 0; i < data.length; i++) {',
-      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 4).setNumberFormat("@").setValues([[newName, brand, String(wa || "").replace(/\D/g, ""), role || "Promotor"]]); return; }',
+      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 4).setValues([[newName, brand, wa, role || "Promotor"]]); return; }',
       '    }',
       '  }',
-      '  const nextRow = lastRow + 1;',
-      '  sh.getRange(nextRow, 1, 1, 4).setNumberFormat("@").setValues([[newName, brand, String(wa || "").replace(/\D/g, ""), role || "Promotor"]]);',
+      '  sh.appendRow([newName, brand, wa, role || "Promotor"]);',
       '}',
       '',
       'function upsertKeyValueRow_(sh, keyColIdx, keyVal, rowVals) {',
@@ -3508,17 +3500,7 @@
       '  if (lastRow < 2 || lastCol < 1) return [];',
       '  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || "").trim());',
       '  return sh.getRange(2, 1, lastRow - 1, lastCol).getValues().map(r => {',
-      '    const obj = {};',
-      '    headers.forEach((h, i) => {',
-      '      if (!h) return;',
-      '      let val = r[i];',
-      '      if (h.toLowerCase() === "wa" || h.toLowerCase() === "whatsapp" || h.toLowerCase() === "phone") {',
-      '        val = val === null || val === undefined ? "" : String(val).replace(/\D/g, "");',
-      '      }',
-      '      obj[h] = val;',
-      '      obj[h.toLowerCase()] = val;',
-      '    });',
-      '    return obj;',
+      '    const obj = {}; headers.forEach((h, i) => { if (h) obj[h] = r[i]; }); return obj;',
       '  });',
       '}',
       '',
