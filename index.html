@@ -1370,7 +1370,13 @@
     };
 
     function normalizeWaNumber(raw) {
-      let digits = String(raw || "").replace(/\D/g, "");
+      if (raw === null || raw === undefined || raw === "") return "";
+      let s = typeof raw === "number" ? raw.toFixed(0) : String(raw).trim();
+      if (/e\+?/i.test(s)) {
+        const num = Number(s);
+        if (!isNaN(num)) s = num.toFixed(0);
+      }
+      let digits = s.replace(/\D/g, "");
       if (!digits) return "";
       if (digits.startsWith("0")) digits = "62" + digits.slice(1);
       if (digits.startsWith("8")) digits = "62" + digits;
@@ -1869,7 +1875,8 @@
             const localWaMap = new Map(promotorList.map(p => [p.name.trim().toLowerCase(), normalizeWaNumber(p.wa || "")]));
             promotorList = data.promotors.filter(p => p && p.name).map(p => {
               const nm = String(p.name).trim();
-              const cloudWa = normalizeWaNumber(p.wa || p.whatsapp || p.phone || "");
+              const rawCloudWa = p.wa !== undefined && p.wa !== "" ? p.wa : (p.WA !== undefined && p.WA !== "" ? p.WA : (p.whatsapp !== undefined && p.whatsapp !== "" ? p.whatsapp : (p.WhatsApp !== undefined && p.WhatsApp !== "" ? p.WhatsApp : (p.phone !== undefined && p.phone !== "" ? p.phone : (p.no_wa !== undefined && p.no_wa !== "" ? p.no_wa : "")))));
+              const cloudWa = normalizeWaNumber(rawCloudWa);
               return {
                 name: nm,
                 brand: String(p.brand || "General").trim(),
@@ -3471,10 +3478,11 @@
       '  if (lastRow >= 2) {',
       '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
       '    for (let i = 0; i < data.length; i++) {',
-      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 4).setValues([[newName, brand, wa, role || "Promotor"]]); return; }',
+      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 4).setNumberFormat("@").setValues([[newName, brand, String(wa || "").replace(/\D/g, ""), role || "Promotor"]]); return; }',
       '    }',
       '  }',
-      '  sh.appendRow([newName, brand, wa, role || "Promotor"]);',
+      '  const nextRow = lastRow + 1;',
+      '  sh.getRange(nextRow, 1, 1, 4).setNumberFormat("@").setValues([[newName, brand, String(wa || "").replace(/\D/g, ""), role || "Promotor"]]);',
       '}',
       '',
       'function upsertKeyValueRow_(sh, keyColIdx, keyVal, rowVals) {',
@@ -3500,7 +3508,17 @@
       '  if (lastRow < 2 || lastCol < 1) return [];',
       '  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || "").trim());',
       '  return sh.getRange(2, 1, lastRow - 1, lastCol).getValues().map(r => {',
-      '    const obj = {}; headers.forEach((h, i) => { if (h) obj[h] = r[i]; }); return obj;',
+      '    const obj = {};',
+      '    headers.forEach((h, i) => {',
+      '      if (!h) return;',
+      '      let val = r[i];',
+      '      if (h.toLowerCase() === "wa" || h.toLowerCase() === "whatsapp" || h.toLowerCase() === "phone") {',
+      '        val = val === null || val === undefined ? "" : String(val).replace(/\D/g, "");',
+      '      }',
+      '      obj[h] = val;',
+      '      obj[h.toLowerCase()] = val;',
+      '    });',
+      '    return obj;',
       '  });',
       '}',
       '',
