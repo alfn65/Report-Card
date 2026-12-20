@@ -475,25 +475,27 @@
               <button type="button" onclick="setTodayRange()" class="ml-1 px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 border border-gray-300 text-[11px] font-extrabold text-gray-800 transition cursor-pointer">Hari Ini</button>
               <button type="button" onclick="setMonthRange()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 border border-gray-300 text-[11px] font-extrabold text-gray-800 transition cursor-pointer">Awal Bln s/d Akhir</button>
             </div>
-            <div id="filterBrandGroup" class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5">
-              <label for="filterBrand" class="text-xs font-bold text-gray-500">Brand:</label>
-              <select id="filterBrand" class="bg-transparent text-xs font-extrabold text-gray-900 focus:outline-none cursor-pointer" onchange="onBrandFilterChange(this.value)">
-                <option value="ALL">Semua Brand</option>
-              </select>
+            <div id="filterBrandGroup" class="relative flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1">
+              <span class="text-xs font-bold text-gray-500">Brand:</span>
+              <input type="hidden" id="filterBrand" value="ALL" />
+              <button type="button" id="brandMultiBtn" onclick="toggleBrandDropdown(event)" class="bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-extrabold text-gray-900 hover:border-[#ff6900] focus:outline-none cursor-pointer flex items-center gap-1.5 min-w-[130px] max-w-[220px]">
+                <span id="brandMultiBtnText" class="truncate">Semua Brand</span>
+                <span class="text-[10px] text-gray-400 ml-auto">▼</span>
+              </button>
+              <button type="button" id="btnClearBrand" onclick="clearBrandFilter(event)" class="hidden text-[11px] font-black text-red-600 hover:text-red-800 px-1.5 py-0.5 rounded bg-red-50 cursor-pointer" title="Reset Brand">✕</button>
+              <div id="brandDropdownMenu" class="hidden absolute left-0 top-full mt-1.5 w-60 max-h-72 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl z-40 p-2 space-y-1"></div>
             </div>
-            <div class="relative flex flex-wrap items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1">
-              <label for="searchPromotorInput" id="searchStaffLabel" class="text-xs font-bold text-gray-500">Cari Promotor:</label>
-              <input type="text" id="searchPromotorInput" placeholder="Ketik nama / brand..." autocomplete="off" oninput="onSearchPromotorInput(this.value)" onfocus="openPromotorSearchDropdown()" class="bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-bold text-gray-900 w-36 sm:w-44 focus:outline-none focus:border-[#ff6900]" />
-              <select id="filterStaff" class="bg-transparent text-xs font-extrabold text-gray-900 focus:outline-none cursor-pointer max-w-[200px]" onchange="onSelectStaffDropdown(this.value)">
-                <option value="ALL">Semua Promotor</option>
-              </select>
-              <button type="button" id="btnClearPromotor" onclick="clearPromotorFilter()" class="hidden text-[11px] font-black text-red-600 hover:text-red-800 px-1.5 py-0.5 rounded bg-red-50 cursor-pointer">✕</button>
-              <div id="promotorDropdownMenu" class="hidden absolute left-0 top-full mt-1.5 w-76 max-h-60 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl z-30 p-1"></div>
+            <div id="filterStaffGroup" class="relative flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1">
+              <label for="searchPromotorInput" id="searchStaffLabel" class="text-xs font-bold text-gray-500 whitespace-nowrap">Cari Promotor:</label>
+              <input type="hidden" id="filterStaff" value="ALL" />
+              <input type="text" id="searchPromotorInput" placeholder="Ketik &amp; klik nama..." autocomplete="off" oninput="onSearchPromotorInput(this.value)" onfocus="openPromotorSearchDropdown()" class="bg-white border border-gray-300 rounded-lg px-2.5 py-1 text-xs font-bold text-gray-900 w-44 sm:w-52 focus:outline-none focus:border-[#ff6900]" />
+              <button type="button" id="btnClearPromotor" onclick="clearPromotorFilter()" class="hidden text-[11px] font-black text-red-600 hover:text-red-800 px-1.5 py-0.5 rounded bg-red-50 cursor-pointer" title="Reset Promotor">✕</button>
+              <div id="promotorDropdownMenu" class="hidden absolute left-0 top-full mt-1.5 w-72 max-h-64 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl z-40 p-1"></div>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2.5">
             <div id="runRateSummaryBadge" class="text-xs font-bold text-gray-600 bg-orange-50 border border-orange-200/80 px-3 py-1.5 rounded-xl">Periode: -</div>
-            <button type="button" id="btnCaptureFullReport" onclick="captureFullDashboardForWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer no-print">📸 Capture Laporan WA</button>
+            <button type="button" id="btnCaptureFullReport" onclick="captureFullDashboardForWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer no-print">📸 Capture</button>
           </div>
         </div>
       </div>
@@ -526,7 +528,7 @@
                 <button type="button" onclick="resetDashboardScheduleThisWeek()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 text-[11px] font-extrabold text-gray-800 border border-gray-200 cursor-pointer">Minggu Ini</button>
                 <button type="button" onclick="shiftDashboardScheduleWeek(7)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 text-xs font-extrabold text-gray-800 border border-gray-200 cursor-pointer">▶</button>
               </div>
-              <button type="button" id="btnCaptureDashSchedule" onclick="captureScheduleSectionForWhatsApp('dash')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">📸 Capture Jadwal &amp; PIC Closing WA</button>
+              <button type="button" id="btnCaptureDashSchedule" onclick="captureScheduleSectionForWhatsApp('dash')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">📸 Capture</button>
               <button type="button" onclick="openScheduleTabForWeek(dashScheduleMonday)" class="bg-[#111827] hover:bg-gray-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition cursor-pointer">Edit Jadwal</button>
             </div>
           </div>
@@ -569,14 +571,20 @@
           <table class="w-full text-left border-collapse min-w-[1040px]">
             <thead>
               <tr class="bg-[#111827] text-white text-[11px] uppercase tracking-wider">
-                <th id="wicTableStaffHeader" class="py-2.5 px-3 font-extrabold sticky left-0 bg-[#111827] z-10">Nama Promotor &amp; Brand</th>
-                <th class="py-2.5 px-3 font-extrabold text-right bg-gray-800">Total WIC</th>
-                <th class="py-2.5 px-3 font-extrabold text-right text-emerald-300">Deal</th>
-                <th class="py-2.5 px-3 font-extrabold text-right text-orange-300">Conv. Rate</th>
-                <th class="py-2.5 px-3 font-extrabold text-right">Lose Promo</th>
-                <th class="py-2.5 px-3 font-extrabold text-right">Lose Stock</th>
-                <th class="py-2.5 px-3 font-extrabold text-right">Lose Tanya-Tanya</th>
-                <th class="py-2.5 px-3 font-extrabold text-right">Reject Financing</th>
+                <th class="py-2.5 px-3 font-extrabold sticky left-0 bg-[#111827] z-10 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="wicTableStaffHeader">Nama Promotor &amp; Brand</span>
+                    <button type="button" onclick="toggleTableSort('wic','name')" id="sortBtn_wic_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Nama A-Z">Nama A-Z</button>
+                    <button type="button" onclick="toggleTableSort('wic','brand')" id="sortBtn_wic_brand" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Brand A-Z">Brand A-Z</button>
+                  </div>
+                </th>
+                <th class="py-2.5 px-3 font-extrabold text-right bg-gray-800 cursor-pointer hover:bg-gray-700 whitespace-nowrap" onclick="toggleWicColSort('wic_total')">Total WIC <button type="button" id="sortInd_wic_wic_total" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↓</button></th>
+                <th class="py-2.5 px-3 font-extrabold text-right text-emerald-300 cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="toggleWicColSort('wic_deal')">Deal <button type="button" id="sortInd_wic_wic_deal" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-2.5 px-3 font-extrabold text-right text-orange-300 cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="toggleWicColSort('wic_conv')">Conv. Rate <button type="button" id="sortInd_wic_wic_conv" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-2.5 px-3 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="toggleWicColSort('wic_lose_promo')">Lose Promo <button type="button" id="sortInd_wic_wic_lose_promo" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-2.5 px-3 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="toggleWicColSort('wic_lose_stock')">Lose Stock <button type="button" id="sortInd_wic_wic_lose_stock" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-2.5 px-3 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="toggleWicColSort('wic_lose_tanya')">Lose Tanya-Tanya <button type="button" id="sortInd_wic_wic_lose_tanya" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-2.5 px-3 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="toggleWicColSort('wic_reject_financing')">Reject Financing <button type="button" id="sortInd_wic_wic_reject_financing" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
                 <th class="py-2.5 px-3 font-extrabold text-left text-amber-300 min-w-[240px]">Dominan &amp; Catatan Alasan Lose</th>
               </tr>
             </thead>
@@ -624,22 +632,28 @@
               </select>
               <button type="button" id="btnSortDirection" onclick="toggleSortDirection()" class="px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-gray-800 text-white text-[11px] font-extrabold transition cursor-pointer">↓ Tertinggi ke Terendah</button>
             </div>
-            <button type="button" id="btnCaptureDashRekap" onclick="captureRekapMatrixForWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">📸 Capture Rekap 8 Matrix</button>
+            <button type="button" id="btnCaptureDashRekap" onclick="captureRekapMatrixForWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">📸 Capture</button>
           </div>
         </div>
         <div class="overflow-x-auto rounded-xl border border-gray-200">
           <table class="w-full text-left border-collapse min-w-[1320px]">
             <thead>
               <tr id="summaryTableHeadRow" class="bg-[#111827] text-white text-[11px] uppercase tracking-wider">
-                <th class="py-3 px-3 font-extrabold sticky left-0 bg-[#111827] z-10 cursor-pointer" onclick="sortTableByColumn('staff')"><span id="rekapTableStaffHeader">Nama Promotor &amp; Brand</span> <span id="sortInd_staff"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('device_val')">1. Device <span id="sortInd_device"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('accessories_val')">2. Accessories <span id="sortInd_accessories"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('tecprotec_val')">3. Tecprotec <span id="sortInd_tecprotec"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('indosat_val')">4. Indosat <span id="sortInd_indosat"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('xl_val')">5. XL <span id="sortInd_xl"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('telkomsel_val')">6. Telkomsel <span id="sortInd_telkomsel"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right cursor-pointer" onclick="sortTableByColumn('medpoin_val')">7. Medpoin <span id="sortInd_medpoin"></span></th>
-                <th class="py-3 px-2 font-extrabold text-right bg-orange-950/80 text-orange-200 cursor-pointer" onclick="sortTableByColumn('all_category_val')">8. All Category <span id="sortInd_all_category">↓</span></th>
+                <th class="py-3 px-3 font-extrabold sticky left-0 bg-[#111827] z-10 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="rekapTableStaffHeader">Nama Promotor &amp; Brand</span>
+                    <button type="button" onclick="toggleTableSort('rekap','name')" id="sortBtn_rekap_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Nama A-Z">Nama A-Z</button>
+                    <button type="button" onclick="toggleTableSort('rekap','brand')" id="sortBtn_rekap_brand" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Brand A-Z">Brand A-Z</button>
+                  </div>
+                </th>
+                <th class="py-3 px-2 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="sortTableByColumn('device_val')">1. Device <button type="button" id="sortInd_device" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-3 px-2 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="sortTableByColumn('accessories_val')">2. Accessories <button type="button" id="sortInd_accessories" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-3 px-2 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="sortTableByColumn('tecprotec_val')">3. Tecprotec <button type="button" id="sortInd_tecprotec" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-3 px-2 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="sortTableByColumn('indosat_val')">4. Indosat <button type="button" id="sortInd_indosat" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-3 px-2 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="sortTableByColumn('xl_val')">5. XL <button type="button" id="sortInd_xl" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-3 px-2 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="sortTableByColumn('telkomsel_val')">6. Telkomsel <button type="button" id="sortInd_telkomsel" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-3 px-2 font-extrabold text-right cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="sortTableByColumn('medpoin_val')">7. Medpoin <button type="button" id="sortInd_medpoin" class="no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white">↕</button></th>
+                <th class="py-3 px-2 font-extrabold text-right bg-orange-950/80 text-orange-200 cursor-pointer hover:bg-orange-900 whitespace-nowrap" onclick="sortTableByColumn('all_category_val')">8. All Category <button type="button" id="sortInd_all_category" class="no-print ml-1 px-1 py-0.5 rounded bg-[#ff6900] text-[10px] font-black text-white">↓</button></th>
               </tr>
             </thead>
             <tbody id="staffSummaryBody" class="divide-y divide-gray-100 text-xs"></tbody>
@@ -661,8 +675,14 @@
           <table class="w-full text-left border-collapse min-w-[920px]">
             <thead>
               <tr class="bg-[#111827] text-white text-[11px] uppercase tracking-wider">
-                <th class="py-2.5 px-3 font-extrabold sticky left-0 bg-[#111827] z-10">Nama &amp; Brand</th>
-                <th class="py-2.5 px-3 font-extrabold text-left min-w-[260px]">Matrix Yang Masih Kurang</th>
+                <th class="py-2.5 px-3 font-extrabold sticky left-0 bg-[#111827] z-10 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span>Nama &amp; Brand</span>
+                    <button type="button" onclick="toggleTableSort('wejangan','name')" id="sortBtn_wejangan_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Nama A-Z">Nama A-Z</button>
+                    <button type="button" onclick="toggleTableSort('wejangan','brand')" id="sortBtn_wejangan_brand" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Brand A-Z">Brand A-Z</button>
+                  </div>
+                </th>
+                <th class="py-2.5 px-3 font-extrabold text-left min-w-[260px] cursor-pointer hover:bg-gray-800 whitespace-nowrap" onclick="toggleWejanganGapSort()">Matrix Yang Masih Kurang <button type="button" id="sortBtn_wejangan_gap" class="no-print ml-1 px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">Gap ↕</button></th>
                 <th class="py-2.5 px-3 font-extrabold text-left text-amber-300 min-w-[300px]">Wejangan &amp; Kata Motivasi Sesuai Kekurangan</th>
               </tr>
             </thead>
@@ -683,8 +703,14 @@
           <table class="w-full text-left border-collapse min-w-[780px]">
             <thead>
               <tr class="bg-emerald-950 text-white text-[11px] uppercase tracking-wider">
-                <th class="py-2.5 px-3 font-extrabold">Tanggal</th>
-                <th class="py-2.5 px-3 font-extrabold">Nama &amp; Brand</th>
+                <th class="py-2.5 px-3 font-extrabold cursor-pointer hover:bg-emerald-900 whitespace-nowrap" onclick="toggleActivityDateSort()">Tanggal <button type="button" id="sortBtn_activity_date" class="no-print ml-1 px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">↓ Terbaru</button></th>
+                <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span>Nama &amp; Brand</span>
+                    <button type="button" onclick="toggleTableSort('activity','name')" id="sortBtn_activity_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Nama A-Z">Nama A-Z</button>
+                    <button type="button" onclick="toggleTableSort('activity','brand')" id="sortBtn_activity_brand" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Brand A-Z">Brand A-Z</button>
+                  </div>
+                </th>
                 <th class="py-2.5 px-3 font-extrabold">Activity yang Dilakukan</th>
                 <th class="py-2.5 px-3 font-extrabold text-center">Foto Evidence</th>
               </tr>
@@ -713,13 +739,20 @@
 
           <form id="salesInputForm" onsubmit="submitSalesToCloud(event)" class="space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
+              <div id="inputStaffPickerGroup" class="relative">
                 <div class="flex items-center justify-between mb-1.5">
-                  <label class="block text-xs font-extrabold text-gray-700">Cari / Pilih Team</label>
+                  <label for="inputStaffSearch" class="block text-xs font-extrabold text-gray-700">Cari / Pilih Team</label>
                   <span id="selectedPromotorBrandTag" class="text-[10px] font-black px-2 py-0.5 rounded bg-orange-100 text-[#ff6900]">BRAND: -</span>
                 </div>
-                <input type="text" id="inputStaffSearch" placeholder="Ketik nama team atau brand..." oninput="filterInputStaffOptions(this.value)" class="input-field text-xs py-1.5 px-2.5 mb-1.5" />
-                <select id="inStaff" required class="input-field font-extrabold" onchange="prefillFormFromExisting()"></select>
+                <input type="hidden" id="inStaff" value="" />
+                <div class="relative flex items-center">
+                  <input type="text" id="inputStaffSearch" placeholder="Ketik &amp; klik nama team / brand..." autocomplete="off"
+                    oninput="onInputStaffSearchType(this.value)" onfocus="openInputStaffDropdown()"
+                    class="input-field font-extrabold pr-9" />
+                  <button type="button" id="btnClearInputStaff" onclick="clearInputStaffPicker()" title="Kosongkan / Ganti Team"
+                    class="hidden absolute right-2 text-[11px] font-black text-red-600 hover:text-red-800 px-1.5 py-0.5 rounded bg-red-50 cursor-pointer">✕</button>
+                </div>
+                <div id="inputStaffDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl z-40 p-1"></div>
               </div>
               <div>
                 <label class="block text-xs font-extrabold text-gray-700 mb-1.5">Tanggal Closingan</label>
@@ -826,12 +859,12 @@
                 <input type="text" id="in_activity_other" placeholder="Ketik activity lainnya secara manual..." class="w-full rounded-lg px-3 py-2 text-xs font-semibold bg-white text-gray-900" />
               </div>
               <div class="bg-white/5 border border-white/15 rounded-xl p-3 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <label class="block text-[11px] font-extrabold text-emerald-300">📸 Upload Foto Evidence Activity (bisa pilih beberapa foto sekaligus, otomatis dikompres)</label>
-                  <button type="button" id="btnClearAllActivityPhotos" onclick="clearActivityPhoto()" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/40 text-red-200 border border-red-400/30 cursor-pointer">Hapus Semua</button>
+                <label class="block text-[11px] font-extrabold text-emerald-300">📸 Upload Foto Evidence Activity (otomatis dikompres agar ringan)</label>
+                <input type="file" id="in_activity_photo" accept="image/*" onchange="handleActivityPhotoSelect(this)" class="block w-full text-xs text-emerald-100 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-[#ff6900] file:text-white hover:file:bg-[#e05d00] cursor-pointer" />
+                <div id="in_activity_photo_preview_wrap" class="hidden relative inline-block mt-2">
+                  <img id="in_activity_photo_preview" src="" alt="Preview Evidence" class="h-28 w-auto rounded-lg border border-white/25 object-cover" />
+                  <button type="button" onclick="clearActivityPhoto()" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-black cursor-pointer">✕</button>
                 </div>
-                <input type="file" id="in_activity_photo" accept="image/*" multiple onchange="handleActivityPhotoSelect(this)" class="block w-full text-xs text-emerald-100 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-[#ff6900] file:text-white hover:file:bg-[#e05d00] cursor-pointer" />
-                <div id="in_activity_photo_preview_wrap" class="hidden flex flex-wrap gap-2.5 mt-2"></div>
               </div>
             </div>
 
@@ -867,7 +900,7 @@
               <div id="staffChecklistContainer" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
             </div>
             <div class="mt-4 pt-4 border-t border-gray-100">
-              <button type="button" id="btnCaptureCheckDate" onclick="captureCheckDateForWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition cursor-pointer">📸 Capture Rekap Tanggal Terpilih ke WA</button>
+              <button type="button" id="btnCaptureCheckDate" onclick="captureCheckDateForWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-3 px-4 rounded-xl transition cursor-pointer">📸 Capture</button>
             </div>
           </div>
         </div>
@@ -900,7 +933,7 @@
           <div class="text-xs text-gray-700">Periode Aktif: <strong id="editScheduleRangeLabel" class="text-gray-900">-</strong></div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="autoRotateClosingPics(true)" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold transition cursor-pointer">🔄 Rotasi Ulang 2 PIC Closing</button>
-            <button type="button" id="btnCaptureEditSchedule" onclick="captureScheduleSectionForWhatsApp('edit')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer">📸 Capture Jadwal WA</button>
+            <button type="button" id="btnCaptureEditSchedule" onclick="captureScheduleSectionForWhatsApp('edit')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer">📸 Capture</button>
           </div>
         </div>
         <div id="editScheduleCaptureArea" class="space-y-5">
@@ -982,13 +1015,17 @@
               <option value="12">Desember</option>
             </select>
           </div>
-          <div class="md:col-span-3">
-            <label for="targetFilterSearchInput" class="block text-xs font-extrabold text-gray-700 mb-1">Cari Nama</label>
-            <input type="text" id="targetFilterSearchInput" placeholder="Ketik nama..." oninput="onTargetSearchFilter(this.value)" class="input-field text-xs font-bold" />
-          </div>
-          <div class="md:col-span-4">
-            <label for="targetPromotorSelect" class="block text-xs font-extrabold text-gray-700 mb-1">Tim Terpilih</label>
-            <select id="targetPromotorSelect" onchange="onTargetPromotorChange(this.value)" class="input-field text-xs font-extrabold"></select>
+          <div id="targetStaffPickerGroup" class="md:col-span-7 relative">
+            <label for="targetFilterSearchInput" class="block text-xs font-extrabold text-gray-700 mb-1">Cari &amp; Pilih Nama Tim</label>
+            <input type="hidden" id="targetPromotorSelect" value="" />
+            <div class="relative flex items-center">
+              <input type="text" id="targetFilterSearchInput" placeholder="Ketik &amp; klik nama / brand..." autocomplete="off"
+                oninput="onTargetSearchType(this.value)" onfocus="openTargetStaffDropdown()"
+                class="input-field text-xs font-extrabold pr-9" />
+              <button type="button" id="btnClearTargetStaff" onclick="clearTargetStaffPicker()" title="Reset Pencarian"
+                class="hidden absolute right-2 text-[11px] font-black text-red-600 hover:text-red-800 px-1.5 py-0.5 rounded bg-red-50 cursor-pointer">✕</button>
+            </div>
+            <div id="targetStaffDropdownMenu" class="hidden absolute left-0 right-0 top-full mt-1.5 max-h-64 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-xl z-40 p-1"></div>
           </div>
         </div>
         <form id="monthlyTargetForm" onsubmit="submitTargetsToCloud(event)" class="space-y-4">
@@ -1022,7 +1059,7 @@
 
           <form id="addPromotorForm" onsubmit="handleAddPromotor(event)" class="space-y-4">
             <div>
-              <label for="newPromotorName" class="block text-xs font-extrabold text-gray-700 mb-1.5">Nama Lengkap</label>
+              <label for="newPromotorName" class="block text-xs font-extrabold text-gray-700 mb-1.5">Nama Lengkap Promotor</label>
               <input type="text" id="newPromotorName" required placeholder="Contoh: Budi Santoso" class="input-field font-bold" />
             </div>
 
@@ -1101,7 +1138,13 @@
             <table class="w-full text-left border-collapse min-w-[780px]">
               <thead>
                 <tr class="bg-[#111827] text-white text-[11px] uppercase tracking-wider">
-                  <th class="py-3 px-3 font-extrabold">Nama &amp; Brand</th>
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span>Nama &amp; Brand</span>
+                      <button type="button" onclick="toggleTableSort('manage','name')" id="sortBtn_manage_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Nama A-Z">Nama A-Z</button>
+                      <button type="button" onclick="toggleTableSort('manage','brand')" id="sortBtn_manage_brand" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer" title="Sort Brand A-Z">Brand A-Z</button>
+                    </div>
+                  </th>
                   <th class="py-3 px-3 font-extrabold">Nomor WhatsApp</th>
                   <th class="py-3 px-3 font-extrabold text-center">Lonceng Report</th>
                   <th class="py-3 px-3 font-extrabold text-center">Lonceng Jadwal</th>
@@ -1313,7 +1356,7 @@
       </div>
       <div id="postSaveReviewBody" class="text-xs sm:text-sm text-gray-700 space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
       <div class="no-print flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
-        <button type="button" onclick="capturePostSaveReviewForWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition cursor-pointer">📸 Capture WA</button>
+        <button type="button" onclick="capturePostSaveReviewForWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition cursor-pointer">📸 Capture</button>
         <button type="button" onclick="closePostSaveReviewModal()" class="px-5 py-2.5 rounded-xl bg-[#ff6900] hover:bg-[#e05d00] text-white font-black text-xs cursor-pointer">Siap Gas Besok! 🚀</button>
       </div>
     </div>
@@ -1426,7 +1469,7 @@
       return out;
     }
 
-    let apiUrl = "", isConnected = false, promotorList = [], reports = [], targetsByStaff = {}, schedulesByWeek = {}, offlineQueue = [];
+    let apiUrl = "", isConnected = false, promotorList = [], reports = [], targetsByStaff = {}, schedulesByWeek = {}, offlineQueue = [], actionQueue = [];
     const todayISO = getTodayISO();
     let startDate = getMonthStartISO(todayISO), endDate = todayISO, statusCheckDate = todayISO, teamReminderDate = todayISO;
     let statusFilterMode = "ALL", activeTargetPromotor = "", pendingDeletePromotorName = "";
@@ -1566,11 +1609,27 @@
       const target = normalizeRole(role);
       return promotorList.filter(p => normalizeRole(p.role, p.brand) === target);
     }
+    let selectedDashboardBrands = [];
+
+    function getActiveBrandFilterValue() {
+      if (activeDashboardRole === "ERO") return "ALL";
+      if (!selectedDashboardBrands || selectedDashboardBrands.length === 0) return "ALL";
+      return [...selectedDashboardBrands];
+    }
+
     function getFilteredPromotorsByBrand(brandFilter = "ALL", roleFilter = null) {
       const base = roleFilter ? getPromotorsByRole(roleFilter) : [...promotorList];
       if (!brandFilter || brandFilter === "ALL") return base;
-      const bLower = brandFilter.trim().toLowerCase();
-      return base.filter(p => String(p.brand || "").trim().toLowerCase() === bLower);
+      if (Array.isArray(brandFilter)) {
+        if (brandFilter.length === 0) return base;
+        const setLower = new Set(brandFilter.map(b => String(b || "").trim().toLowerCase()));
+        return base.filter(p => setLower.has(String(p.brand || "").trim().toLowerCase()));
+      }
+      const bStr = String(brandFilter).trim();
+      if (!bStr || bStr === "ALL") return base;
+      const parts = bStr.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const setLower = new Set(parts);
+      return base.filter(p => setLower.has(String(p.brand || "").trim().toLowerCase()));
     }
 
     function getTodayISO() {
@@ -1714,16 +1773,202 @@
       }).join("");
     }
 
+    
+    // ==================== GLOBAL A-Z / BRAND SORT PER TABEL ====================
+    const tableSortState = {
+      wic: { by: "", dir: "asc" },
+      rekap: { by: "", dir: "asc" },
+      wejangan: { by: "", dir: "asc" },
+      activity: { by: "", dir: "asc" },
+      manage: { by: "", dir: "asc" },
+      sched_dash: { by: "", dir: "asc" },
+      sched_edit: { by: "", dir: "asc" },
+      sched_ero: { by: "", dir: "asc" }
+    };
+
+    function updateTableSortButtonUI(tableKey) {
+      const st = tableSortState[tableKey] || { by: "", dir: "asc" };
+      ["name", "brand"].forEach(field => {
+        const btn = document.getElementById(`sortBtn_${tableKey}_${field}`);
+        if (!btn) return;
+        const label = field === "name" ? "Nama" : "Brand";
+        if (st.by === field) {
+          btn.textContent = st.dir === "asc" ? `${label} A-Z` : `${label} Z-A`;
+          btn.className = "no-print px-1.5 py-0.5 rounded bg-[#ff6900] text-[10px] font-black text-white cursor-pointer shadow-xs";
+        } else {
+          btn.textContent = `${label} A-Z`;
+          btn.className = "no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer";
+        }
+      });
+    }
+
+    function toggleTableSort(tableKey, field) {
+      const cur = tableSortState[tableKey] || { by: "", dir: "asc" };
+      if (cur.by === field) {
+        cur.dir = cur.dir === "asc" ? "desc" : "asc";
+      } else {
+        cur.by = field;
+        cur.dir = "asc";
+      }
+      tableSortState[tableKey] = cur;
+      if (tableKey === "rekap") {
+        sortField = field === "brand" ? "__brand__" : "__name__";
+        sortDir = cur.dir;
+      }
+      updateTableSortButtonUI(tableKey);
+      if (tableKey === "manage") renderPromotorManagementList();
+      else if (tableKey === "sched_edit" || tableKey === "sched_ero") renderEditScheduleTable();
+      else if (tableKey === "sched_dash") renderDashboardScheduleWidget();
+      else renderDashboard();
+    }
+
+    function applyNameBrandSort(arr, tableKey, nameGetter, brandGetter) {
+      const st = tableSortState[tableKey];
+      if (!st || !st.by) return arr;
+      const mult = st.dir === "asc" ? 1 : -1;
+      return [...arr].sort((a, b) => {
+        if (st.by === "brand") {
+          const bc = String(brandGetter(a) || "").localeCompare(String(brandGetter(b) || ""), "id");
+          if (bc !== 0) return bc * mult;
+        }
+        return String(nameGetter(a) || "").localeCompare(String(nameGetter(b) || ""), "id") * mult;
+      });
+    }
+
+    // ==================== SEARCHABLE DROPDOWN: INPUT REPORT ====================
+    function renderInputStaffDropdown(query = "") {
+      const menu = document.getElementById("inputStaffDropdownMenu");
+      if (!menu) return;
+      const q = String(query || "").trim().toLowerCase();
+      const filtered = q
+        ? promotorList.filter(p => p.name.toLowerCase().includes(q) || String(p.brand || "").toLowerCase().includes(q))
+        : promotorList;
+      const currentVal = document.getElementById("inStaff")?.value || "";
+      if (!filtered.length) {
+        menu.innerHTML = `<div class="px-3 py-2.5 text-xs text-gray-400 text-center">Nama / brand tidak ditemukan.</div>`;
+        return;
+      }
+      menu.innerHTML = filtered.map(p => {
+        const safeName = p.name.replace(/'/g, "\'");
+        const isSel = currentVal === p.name;
+        const badge = normalizeRole(p.role, p.brand) === "ERO"
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-indigo-100 text-indigo-800 border-indigo-200">ERO</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getBrandBadgeStyle(p.brand)}">${escapeHtmlSafe(p.brand)}</span>`;
+        return `<button type="button" onclick="selectInputStaffFromDropdown('${safeName}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-between gap-2 hover:bg-orange-50 cursor-pointer ${isSel ? "bg-orange-100 text-[#ff6900]" : "text-gray-900"}">
+          <span class="truncate">${escapeHtmlSafe(p.name)}</span>
+          ${badge}
+        </button>`;
+      }).join("");
+    }
+
+    function openInputStaffDropdown() {
+      const menu = document.getElementById("inputStaffDropdownMenu");
+      if (!menu) return;
+      renderInputStaffDropdown(document.getElementById("inputStaffSearch")?.value || "");
+      menu.classList.remove("hidden");
+    }
+
+    function onInputStaffSearchType(v) {
+      const q = String(v || "").trim();
+      document.getElementById("btnClearInputStaff")?.classList.toggle("hidden", !q);
+      renderInputStaffDropdown(q);
+      document.getElementById("inputStaffDropdownMenu")?.classList.remove("hidden");
+    }
+
+    function selectInputStaffFromDropdown(name) {
+      const hiddenEl = document.getElementById("inStaff");
+      const searchEl = document.getElementById("inputStaffSearch");
+      const clearBtn = document.getElementById("btnClearInputStaff");
+      const menu = document.getElementById("inputStaffDropdownMenu");
+      if (hiddenEl) hiddenEl.value = name;
+      if (searchEl) searchEl.value = name;
+      if (clearBtn) clearBtn.classList.toggle("hidden", !name);
+      if (menu) menu.classList.add("hidden");
+      prefillFormFromExisting();
+    }
+
+    function clearInputStaffPicker() {
+      const searchEl = document.getElementById("inputStaffSearch");
+      const clearBtn = document.getElementById("btnClearInputStaff");
+      if (searchEl) searchEl.value = "";
+      if (clearBtn) clearBtn.classList.add("hidden");
+      openInputStaffDropdown();
+      searchEl?.focus();
+    }
+
+    // ==================== SEARCHABLE DROPDOWN: SET TARGET ====================
+    function renderTargetStaffDropdown(query = "") {
+      const menu = document.getElementById("targetStaffDropdownMenu");
+      if (!menu) return;
+      const q = String(query || "").trim().toLowerCase();
+      const baseList = getPromotorsByRole(activeTargetRole);
+      const filtered = q
+        ? baseList.filter(p => p.name.toLowerCase().includes(q) || String(p.brand || "").toLowerCase().includes(q))
+        : baseList;
+      const currentVal = document.getElementById("targetPromotorSelect")?.value || activeTargetPromotor || "";
+      if (!filtered.length) {
+        menu.innerHTML = `<div class="px-3 py-2.5 text-xs text-gray-400 text-center">Nama / brand tidak ditemukan.</div>`;
+        return;
+      }
+      menu.innerHTML = filtered.map(p => {
+        const safeName = p.name.replace(/'/g, "\'");
+        const isSel = currentVal === p.name;
+        const badge = activeTargetRole === "ERO"
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-indigo-100 text-indigo-800 border-indigo-200">ERO</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getBrandBadgeStyle(p.brand)}">${escapeHtmlSafe(p.brand)}</span>`;
+        return `<button type="button" onclick="selectTargetStaffFromDropdown('${safeName}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-between gap-2 hover:bg-orange-50 cursor-pointer ${isSel ? "bg-orange-100 text-[#ff6900]" : "text-gray-900"}">
+          <span class="truncate">${escapeHtmlSafe(p.name)}</span>
+          ${badge}
+        </button>`;
+      }).join("");
+    }
+
+    function openTargetStaffDropdown() {
+      const menu = document.getElementById("targetStaffDropdownMenu");
+      if (!menu) return;
+      renderTargetStaffDropdown(document.getElementById("targetFilterSearchInput")?.value || "");
+      menu.classList.remove("hidden");
+    }
+
+    function onTargetSearchType(v) {
+      const q = String(v || "").trim();
+      document.getElementById("btnClearTargetStaff")?.classList.toggle("hidden", !q);
+      renderTargetStaffDropdown(q);
+      document.getElementById("targetStaffDropdownMenu")?.classList.remove("hidden");
+    }
+
+    function selectTargetStaffFromDropdown(name) {
+      const hiddenEl = document.getElementById("targetPromotorSelect");
+      const searchEl = document.getElementById("targetFilterSearchInput");
+      const clearBtn = document.getElementById("btnClearTargetStaff");
+      const menu = document.getElementById("targetStaffDropdownMenu");
+      if (hiddenEl) hiddenEl.value = name;
+      if (searchEl) searchEl.value = name;
+      if (clearBtn) clearBtn.classList.toggle("hidden", !name);
+      if (menu) menu.classList.add("hidden");
+      activeTargetPromotor = name;
+      populateTargetForm();
+    }
+
+    function clearTargetStaffPicker() {
+      const searchEl = document.getElementById("targetFilterSearchInput");
+      const clearBtn = document.getElementById("btnClearTargetStaff");
+      if (searchEl) searchEl.value = "";
+      if (clearBtn) clearBtn.classList.add("hidden");
+      openTargetStaffDropdown();
+      searchEl?.focus();
+    }
+
     function refreshAllPromotorDropdowns() {
       document.getElementById("headerPromotorCount").textContent = promotorList.length;
       syncLauncherMetaUI();
       const brands = getUniqueBrands();
-      const brandFilterSel = document.getElementById("filterBrand");
-      const prevBrand = brandFilterSel ? brandFilterSel.value : "ALL";
-      if (brandFilterSel) {
-        brandFilterSel.innerHTML = `<option value="ALL">Semua Brand (${brands.length})</option>` + brands.map(b => `<option value="${b}">${b}</option>`).join("");
-        brandFilterSel.value = (prevBrand === "ALL" || brands.includes(prevBrand)) ? prevBrand : "ALL";
+      selectedDashboardBrands = selectedDashboardBrands.filter(b => brands.includes(b));
+      const brandFilterInput = document.getElementById("filterBrand");
+      if (brandFilterInput) {
+        brandFilterInput.value = selectedDashboardBrands.length ? selectedDashboardBrands.join(",") : "ALL";
       }
+      renderBrandMultiDropdown(brands);
       const manageBrandSel = document.getElementById("manageFilterBrand");
       const prevMBrand = manageBrandSel ? manageBrandSel.value : "ALL";
       if (manageBrandSel) {
@@ -1732,28 +1977,44 @@
       }
       const roleBrandGrp = document.getElementById("filterBrandGroup");
       if (roleBrandGrp) roleBrandGrp.classList.toggle("hidden", activeDashboardRole === "ERO");
-      const scoped = getFilteredPromotorsByBrand(activeDashboardRole === "ERO" ? "ALL" : (brandFilterSel ? brandFilterSel.value : "ALL"), activeDashboardRole);
+      const scoped = getFilteredPromotorsByBrand(getActiveBrandFilterValue(), activeDashboardRole);
       const filterSel = document.getElementById("filterStaff");
       const prevStaff = filterSel ? filterSel.value : "ALL";
       if (filterSel) {
-        filterSel.innerHTML = `<option value="ALL">Semua ${activeDashboardRole} (${scoped.length})</option>` + scoped.map(p => `<option value="${p.name}">${p.name}${activeDashboardRole === "ERO" ? "" : ` [${p.brand}]`}</option>`).join("");
-        filterSel.value = (prevStaff === "ALL" || scoped.some(p => p.name === prevStaff)) ? prevStaff : "ALL";
+        const stillValid = prevStaff === "ALL" || scoped.some(p => p.name === prevStaff);
+        filterSel.value = stillValid ? prevStaff : "ALL";
+        if (!stillValid) {
+          const sInp = document.getElementById("searchPromotorInput");
+          if (sInp) sInp.value = "";
+          document.getElementById("btnClearPromotor")?.classList.add("hidden");
+        }
       }
       const inputSel = document.getElementById("inStaff");
+      const inputSearch = document.getElementById("inputStaffSearch");
       const prevIn = inputSel ? inputSel.value : "";
-      if (inputSel) {
-        inputSel.innerHTML = promotorList.length ? promotorList.map(p => `<option value="${p.name}">${p.name} [${p.brand}]</option>`).join("") : `<option value="">-- Belum ada team --</option>`;
-        if (promotorList.some(p => p.name === prevIn)) inputSel.value = prevIn;
+      if (inputSel && promotorList.length) {
+        const nextIn = promotorList.some(p => p.name === prevIn) ? prevIn : promotorList[0].name;
+        inputSel.value = nextIn;
+        if (inputSearch && (!inputSearch.value || prevIn !== nextIn)) inputSearch.value = nextIn;
+        document.getElementById("btnClearInputStaff")?.classList.toggle("hidden", !inputSearch?.value);
       }
       const targetSel = document.getElementById("targetPromotorSelect");
+      const targetSearch = document.getElementById("targetFilterSearchInput");
+      const roleTargets = getPromotorsByRole(activeTargetRole);
       const prevTgt = targetSel ? targetSel.value : activeTargetPromotor;
       if (targetSel) {
-        targetSel.innerHTML = promotorList.length ? promotorList.map(p => `<option value="${p.name}">${p.name} [${p.brand}]</option>`).join("") : `<option value="">-- Belum ada team --</option>`;
-        if (promotorList.length) {
-          targetSel.value = promotorList.some(p => p.name === prevTgt) ? prevTgt : promotorList[0].name;
-          activeTargetPromotor = targetSel.value;
+        if (roleTargets.length) {
+          const nextTgt = roleTargets.some(p => p.name === prevTgt) ? prevTgt : roleTargets[0].name;
+          targetSel.value = nextTgt;
+          activeTargetPromotor = nextTgt;
+          if (targetSearch && (!targetSearch.value || prevTgt !== nextTgt)) targetSearch.value = nextTgt;
+          document.getElementById("btnClearTargetStaff")?.classList.toggle("hidden", !targetSearch?.value);
+        } else {
+          targetSel.value = "";
+          activeTargetPromotor = "";
+          if (targetSearch) targetSearch.value = "";
         }
-        document.getElementById("targetFilteredCountText").textContent = `Menampilkan ${promotorList.length} dari ${promotorList.length} Team`;
+        document.getElementById("targetFilteredCountText").textContent = `Menampilkan ${roleTargets.length} dari ${promotorList.length} Team`;
       }
     }
 
@@ -1793,6 +2054,7 @@
         }
         const savedQ = localStorage.getItem(STORAGE_KEYS.QUEUE);
         if (savedQ) offlineQueue = JSON.parse(savedQ).map(normalizeReportRecord);
+        loadActionQueue();
         const lastSync = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
         if (lastSync) document.getElementById("lastSyncLabel").textContent = `Terakhir sync: ${lastSync}`;
       } catch (e) { promotorList = [...DEFAULT_PROMOTOR_LIST]; }
@@ -1823,30 +2085,61 @@
 
     function updateQueueBadge() {
       const qBadge = document.getElementById("queueBadge"), qCount = document.getElementById("queueCount");
-      if (offlineQueue.length > 0) { qBadge.classList.remove("hidden"); qCount.textContent = offlineQueue.length; }
+      const total = (offlineQueue.length || 0) + (actionQueue.length || 0);
+      if (total > 0) { qBadge.classList.remove("hidden"); qCount.textContent = total; }
       else qBadge.classList.add("hidden");
     }
 
-    // ==================== CLOUD SYNC (JADWAL LOCK + WHATSAPP + DATA) ====================
-    async function pushScheduleLockToCloud(mondayIso, locked) {
-      if (!apiUrl) return false;
-      const mon = getMondayISO(mondayIso);
+    const ACTION_QUEUE_KEY = "promotor_erafone_action_queue_v1";
+    function loadActionQueue() {
+      try {
+        const raw = localStorage.getItem(ACTION_QUEUE_KEY);
+        actionQueue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(actionQueue)) actionQueue = [];
+      } catch (_) { actionQueue = []; }
+    }
+    function persistActionQueue() {
+      try { localStorage.setItem(ACTION_QUEUE_KEY, JSON.stringify(actionQueue)); } catch (_) {}
+      updateQueueBadge();
+    }
+    function enqueueAction(payload) {
+      actionQueue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, payload, createdAt: Date.now() });
+      persistActionQueue();
+    }
+    async function postToGas(payload, { queueOnFail = false } = {}) {
+      if (!apiUrl) {
+        if (queueOnFail) enqueueAction(payload);
+        return { ok: false, queued: queueOnFail, reason: "NO_API_URL" };
+      }
       try {
         const res = await fetch(apiUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "toggleScheduleLock",
-            weekMonday: mon,
-            locked: Boolean(locked),
-            lockedWeeks: Array.from(lockedScheduleWeeks)
-          })
+          body: JSON.stringify(payload)
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        return json && json.status === "ok";
-      } catch (_) {
-        return false;
+        if (!json || json.status !== "ok") throw new Error((json && json.message) || "GAS_ERROR");
+        updateConnectionUI(true);
+        return { ok: true, data: json };
+      } catch (err) {
+        updateConnectionUI(false, "Mode Offline / Antrean");
+        if (queueOnFail) enqueueAction(payload);
+        return { ok: false, queued: queueOnFail, reason: err.message || "NETWORK_ERROR" };
       }
+    }
+
+
+    // ==================== CLOUD SYNC (JADWAL LOCK + WHATSAPP + DATA) ====================
+    async function pushScheduleLockToCloud(mondayIso, locked) {
+      const mon = getMondayISO(mondayIso);
+      const r = await postToGas({
+        action: "toggleScheduleLock",
+        weekMonday: mon,
+        locked: Boolean(locked),
+        lockedWeeks: Array.from(lockedScheduleWeeks)
+      }, { queueOnFail: true });
+      return r.ok;
     }
 
     async function syncAllWithCloud(notify = false) {
@@ -1859,7 +2152,16 @@
         if (offlineQueue.length > 0) {
           const pushRes = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "upsertSales", items: offlineQueue }) });
           const pushJson = await pushRes.json();
-          if (pushJson.status === "ok") { offlineQueue = []; persistLocalState(); }
+          if (pushJson && pushJson.status === "ok") { offlineQueue = []; persistLocalState(); }
+        }
+        if (actionQueue.length > 0) {
+          const remaining = [];
+          for (const entry of actionQueue) {
+            const rPost = await postToGas(entry.payload, { queueOnFail: false });
+            if (!rPost.ok) remaining.push(entry);
+          }
+          actionQueue = remaining;
+          persistActionQueue();
         }
         const res = await fetch(`${apiUrl}?t=${Date.now()}`);
         const data = await res.json();
@@ -1886,17 +2188,9 @@
             Object.keys(data.targetsByStaff).forEach(k => nm[k] = normalizeSingleTarget(data.targetsByStaff[k]));
             targetsByStaff = nm;
           }
-          // 4. Sync Schedules & Status Kunci Jadwal dari Cloud (normalize weekMonday key + deep merge agar tidak ketimpa)
-          if (data.schedulesByWeek && typeof data.schedulesByWeek === "object") {
-            const normalizedCloudSchedules = {};
-            Object.keys(data.schedulesByWeek).forEach(wk => {
-              const cleanWk = getMondayISO(wk);
-              const val = data.schedulesByWeek[wk];
-              if (val && typeof val === "object") {
-                normalizedCloudSchedules[cleanWk] = Object.assign({}, val, { weekMonday: cleanWk });
-              }
-            });
-            schedulesByWeek = Object.assign({}, schedulesByWeek, normalizedCloudSchedules);
+          // 4. Sync Schedules & Status Kunci Jadwal dari Cloud
+          if (data.schedulesByWeek) {
+            schedulesByWeek = Object.assign({}, schedulesByWeek, data.schedulesByWeek);
           }
           if (Array.isArray(data.lockedScheduleWeeks)) {
             lockedScheduleWeeks.clear();
@@ -2042,7 +2336,7 @@
     function refreshCurrentTabUI() {
       renderDashboard();
       if (!document.getElementById("tabInput").classList.contains("hidden")) prefillFormFromExisting();
-      if (!document.getElementById("tabSchedule").classList.contains("hidden")) loadEditScheduleWeek(editScheduleMonday);
+      if (!document.getElementById("tabSchedule").classList.contains("hidden")) renderEditScheduleTable();
       if (!document.getElementById("tabTarget").classList.contains("hidden")) populateTargetForm();
       if (!document.getElementById("tabPromotor").classList.contains("hidden")) renderPromotorManagementList();
     }
@@ -2079,18 +2373,8 @@
     }
 
     async function pushPromotorProfileToCloud(payload) {
-      if (!apiUrl) return false;
-      try {
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const json = await res.json();
-        return json && json.status === "ok";
-      } catch (_) {
-        return false;
-      }
+      const r = await postToGas(payload, { queueOnFail: true });
+      return r.ok;
     }
     async function handleAddPromotor(e) {
       e.preventDefault();
@@ -2243,9 +2527,7 @@
       refreshAllPromotorDropdowns();
       renderPromotorManagementList();
       renderDashboard();
-      if (apiUrl) {
-        try { await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "deletePromotor", name: targetName }) }); } catch (_) {}
-      }
+      await postToGas({ action: "deletePromotor", name: targetName }, { queueOnFail: true });
       showToast(`🗑️ Profil ${targetName} dihapus.`);
     }
 
@@ -2273,13 +2555,14 @@
         return matchBrand && matchText;
       });
 
+      const sortedFiltered = applyNameBrandSort(filtered, "manage", x => x.name, x => x.brand);
       const tbody = document.getElementById("promotorTableBody");
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-500 font-semibold">Belum ada profil promotor pada filter ini.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map((p, idx) => {
+      tbody.innerHTML = sortedFiltered.map((p, idx) => {
         const safeName = p.name.replace(/'/g, "\'");
         const safeWa = String(p.wa || "").replace(/'/g, "\'");
         const waDisplay = p.wa ? `+${p.wa}` : `<span class="text-gray-400 italic">Belum diisi</span>`;
@@ -2453,8 +2736,8 @@
         saveBtn.classList.toggle("cursor-not-allowed", !editable);
       }
       document.getElementById("editScheduleRangeLabel").textContent = `${weekDays[0].fullLabel} s/d ${weekDays[6].fullLabel}`;
-      document.getElementById("editScheduleThead").innerHTML = `<tr class="bg-[#111827] text-white text-[11px] uppercase"><th class="py-3 px-3 sticky left-0 bg-[#111827] z-10 min-w-[190px]">Promotor &amp; Brand</th>${weekDays.map(d => `<th class="py-2.5 px-2 text-center ${d.iso === todayISO ? 'bg-orange-900 text-orange-200' : ''}">${d.dayName}<br><span class="text-[10px] font-normal text-gray-300">${d.shortDate}</span></th>`).join("")}</tr>`;
-      const onlyPromotors = getPromotorsByRole("Promotor");
+      document.getElementById("editScheduleThead").innerHTML = `<tr class="bg-[#111827] text-white text-[11px] uppercase"><th class="py-3 px-3 sticky left-0 bg-[#111827] z-10 min-w-[210px] whitespace-nowrap"><div class="flex items-center gap-1.5 flex-wrap"><span>Promotor &amp; Brand</span><button type="button" onclick="toggleTableSort('sched_edit','name')" id="sortBtn_sched_edit_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">Nama A-Z</button><button type="button" onclick="toggleTableSort('sched_edit','brand')" id="sortBtn_sched_edit_brand" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">Brand A-Z</button></div></th>${weekDays.map(d => `<th class="py-2.5 px-2 text-center ${d.iso === todayISO ? 'bg-orange-900 text-orange-200' : ''}">${d.dayName}<br><span class="text-[10px] font-normal text-gray-300">${d.shortDate}</span></th>`).join("")}</tr>`;
+      const onlyPromotors = applyNameBrandSort(getPromotorsByRole("Promotor"), "sched_edit", x => x.name, x => x.brand);
       document.getElementById("editScheduleTbody").innerHTML = onlyPromotors.map(p => {
         const ps = editScheduleDraft.shifts[p.name] || {}, sp = p.name.replace(/'/g, "\'"), sw = String(p.wa || "").replace(/'/g, "\'");
         const missingDays = weekDays.filter(d => !String(ps[d.iso] || "").trim());
@@ -2548,8 +2831,8 @@
       if (!thead || !tbody || !cards) return;
       const weekDays = getWeekDaysMeta(editScheduleMonday);
       const editable = !isWeekLocked(editScheduleMonday);
-      const eros = getPromotorsByRole("ERO");
-      thead.innerHTML = `<tr class="bg-indigo-950 text-white text-[11px] uppercase"><th class="py-3 px-3 sticky left-0 bg-indigo-950 z-10 min-w-[190px]">Nama ERO</th>${weekDays.map(d => `<th class="py-2.5 px-2 text-center ${d.iso === todayISO ? 'bg-orange-900 text-orange-200' : ''}">${d.dayName}<br><span class="text-[10px] font-normal text-indigo-200">${d.shortDate}</span></th>`).join("")}</tr>`;
+      const eros = applyNameBrandSort(getPromotorsByRole("ERO"), "sched_ero", x => x.name, x => x.brand);
+      thead.innerHTML = `<tr class="bg-indigo-950 text-white text-[11px] uppercase"><th class="py-3 px-3 sticky left-0 bg-indigo-950 z-10 min-w-[200px] whitespace-nowrap"><div class="flex items-center gap-1.5 flex-wrap"><span>Nama ERO</span><button type="button" onclick="toggleTableSort('sched_ero','name')" id="sortBtn_sched_ero_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">Nama A-Z</button></div></th>${weekDays.map(d => `<th class="py-2.5 px-2 text-center ${d.iso === todayISO ? 'bg-orange-900 text-orange-200' : ''}">${d.dayName}<br><span class="text-[10px] font-normal text-indigo-200">${d.shortDate}</span></th>`).join("")}</tr>`;
       if (!eros.length) {
         tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-gray-500 font-semibold">Belum ada tim dengan role ERO. Tambahkan di tab Kelola Tim.</td></tr>`;
       } else {
@@ -2600,25 +2883,13 @@
         locked: isWeekLocked(editScheduleMonday)
       };
       persistLocalState(); renderEditScheduleTable(); renderDashboardScheduleWidget();
-      let syncedOk = false;
-      if (apiUrl) {
-        try {
-          const res = await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "saveSchedule",
-              weekMonday: editScheduleMonday,
-              schedule: schedulesByWeek[editScheduleMonday],
-              locked: isWeekLocked(editScheduleMonday)
-            })
-          });
-          const json = await res.json();
-          syncedOk = Boolean(json && json.status === "ok");
-        } catch (_) {
-          syncedOk = false;
-        }
-      }
+      const postRes = await postToGas({
+        action: "saveSchedule",
+        weekMonday: editScheduleMonday,
+        schedule: schedulesByWeek[editScheduleMonday],
+        locked: isWeekLocked(editScheduleMonday)
+      }, { queueOnFail: true });
+      const syncedOk = postRes.ok;
       showToast(syncedOk
         ? "✅ Jadwal mingguan tersimpan & langsung sinkron ke Google Sheets!"
         : "⚠️ Jadwal tersimpan lokal. Pastikan URL & Redeploy Apps Script terbaru!");
@@ -2638,11 +2909,12 @@
       const staffFilter = document.getElementById("filterStaff")?.value || "ALL";
       let list = getFilteredPromotorsByBrand(brandFilter, activeDashboardRole);
       if (staffFilter !== "ALL") list = list.filter(p => p.name === staffFilter);
+      list = applyNameBrandSort(list, "sched_dash", x => x.name, x => x.brand);
       if (activeDashboardRole === "ERO") {
         const todayPiket = (stored.eroPiket && stored.eroPiket[todayISO]) || {};
         document.getElementById("dashScheduleHighlightBanner").innerHTML =
           `<div class="p-3.5 rounded-2xl bg-indigo-950 text-white flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-black text-indigo-200">🧹 PIKET ERO HARI INI (${todayISO}): Gudang: ${todayPiket.gudang || "-"} · Rak Acc: ${todayPiket.rak_acc || "-"} · Furniture: ${todayPiket.furniture || "-"}</div></div>`;
-        document.getElementById("dashScheduleThead").innerHTML = `<tr class="bg-indigo-950 text-white text-[11px] uppercase"><th class="py-2.5 px-3 sticky left-0 bg-indigo-950 z-10">Nama ERO</th>${weekDays.map(d => `<th class="py-2 px-2 text-center">${d.dayName}<br><span class="text-[10px] font-normal text-indigo-200">${d.shortDate}</span></th>`).join("")}</tr>`;
+        document.getElementById("dashScheduleThead").innerHTML = `<tr class="bg-indigo-950 text-white text-[11px] uppercase"><th class="py-2.5 px-3 sticky left-0 bg-indigo-950 z-10 whitespace-nowrap"><div class="flex items-center gap-1.5 flex-wrap"><span>Nama ERO</span><button type="button" onclick="toggleTableSort('sched_dash','name')" id="sortBtn_sched_dash_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">Nama A-Z</button></div></th>${weekDays.map(d => `<th class="py-2 px-2 text-center">${d.dayName}<br><span class="text-[10px] font-normal text-indigo-200">${d.shortDate}</span></th>`).join("")}</tr>`;
         document.getElementById("dashScheduleTbody").innerHTML = list.map(p => {
           const ps = (stored.eroShifts && stored.eroShifts[p.name]) || {};
           return `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white z-10 border-r border-gray-100 whitespace-nowrap">${escapeHtmlSafe(p.name)} <span class="capture-pill ml-1 px-2 py-0.5 rounded text-[9px] font-bold border bg-indigo-100 text-indigo-800 border-indigo-200">ERO</span></td>${weekDays.map(d => {
@@ -2661,7 +2933,7 @@
       document.getElementById("dashScheduleHighlightBanner").innerHTML = todayPics.length
         ? `<div class="p-3.5 rounded-2xl bg-[#111827] text-white flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-black text-orange-300">⭐ PIC CLOSING HARI INI (${todayISO}): ${todayPics.map((n, i) => `${i+1}. ${n} [${getPromotorBrand(n)}]`).join(" · ")}</div></div>`
         : "";
-      document.getElementById("dashScheduleThead").innerHTML = `<tr class="bg-[#111827] text-white text-[11px] uppercase"><th class="py-2.5 px-3 sticky left-0 bg-[#111827] z-10">Promotor &amp; Brand</th>${weekDays.map(d => `<th class="py-2 px-2 text-center">${d.dayName}<br><span class="text-[10px] font-normal text-gray-300">${d.shortDate}</span></th>`).join("")}</tr>`;
+      document.getElementById("dashScheduleThead").innerHTML = `<tr class="bg-[#111827] text-white text-[11px] uppercase"><th class="py-2.5 px-3 sticky left-0 bg-[#111827] z-10 whitespace-nowrap"><div class="flex items-center gap-1.5 flex-wrap"><span>Promotor &amp; Brand</span><button type="button" onclick="toggleTableSort('sched_dash','name')" id="sortBtn_sched_dash_name" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">Nama A-Z</button><button type="button" onclick="toggleTableSort('sched_dash','brand')" id="sortBtn_sched_dash_brand" class="no-print px-1.5 py-0.5 rounded bg-white/15 hover:bg-[#ff6900] text-[10px] font-black text-white cursor-pointer">Brand A-Z</button></div></th>${weekDays.map(d => `<th class="py-2 px-2 text-center">${d.dayName}<br><span class="text-[10px] font-normal text-gray-300">${d.shortDate}</span></th>`).join("")}</tr>`;
       document.getElementById("dashScheduleTbody").innerHTML = list.map(p => {
         const ps = stored.shifts[p.name] || {};
         return `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white z-10 border-r border-gray-100 whitespace-nowrap">${p.name} <span class="capture-pill ml-1 px-2 py-0.5 rounded text-[9px] font-bold border ${getBrandBadgeStyle(p.brand)}">${p.brand}</span></td>${weekDays.map(d => {
@@ -2686,26 +2958,185 @@
     }
     function setTodayRange() { startDate = endDate = getTodayISO(); document.getElementById("startDate").value = startDate; document.getElementById("endDate").value = endDate; renderDashboard(); }
     function setMonthRange() { startDate = getMonthStartISO(endDate); endDate = getMonthEndISO(endDate); document.getElementById("startDate").value = startDate; document.getElementById("endDate").value = endDate; renderDashboard(); }
-    function onBrandFilterChange() { refreshAllPromotorDropdowns(); document.getElementById("filterStaff").value = "ALL"; renderDashboard(); }
-    function onSearchPromotorInput(v) {
-      const q = v.trim().toLowerCase(), scoped = getFilteredPromotorsByBrand(document.getElementById("filterBrand").value);
-      const match = scoped.find(p => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q));
-      document.getElementById("filterStaff").value = q && match ? match.name : "ALL";
-      document.getElementById("btnClearPromotor").classList.toggle("hidden", !q);
+    function renderBrandMultiDropdown(brands = null) {
+      const list = brands || getUniqueBrands();
+      const menu = document.getElementById("brandDropdownMenu");
+      const btnText = document.getElementById("brandMultiBtnText");
+      const clearBtn = document.getElementById("btnClearBrand");
+      const hiddenInput = document.getElementById("filterBrand");
+      if (hiddenInput) {
+        hiddenInput.value = selectedDashboardBrands.length ? selectedDashboardBrands.join(",") : "ALL";
+      }
+      if (btnText) {
+        if (selectedDashboardBrands.length === 0) {
+          btnText.textContent = `Semua Brand (${list.length})`;
+        } else if (selectedDashboardBrands.length === 1) {
+          btnText.textContent = selectedDashboardBrands[0];
+        } else {
+          btnText.textContent = `${selectedDashboardBrands.length} Brand dipilih`;
+        }
+      }
+      if (clearBtn) clearBtn.classList.toggle("hidden", selectedDashboardBrands.length === 0);
+      if (!menu) return;
+      const itemsHtml = list.map(b => {
+        const checked = selectedDashboardBrands.includes(b);
+        const safeB = b.replace(/'/g, "\'");
+        return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-orange-50 cursor-pointer text-xs font-bold text-gray-800 select-none">
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleBrandSelection('${safeB}', this.checked)" class="w-4 h-4 accent-[#ff6900] rounded cursor-pointer" />
+          <span class="px-1.5 py-0.5 rounded text-[10px] border ${getBrandBadgeStyle(b)}">${escapeHtmlSafe(b)}</span>
+        </label>`;
+      }).join("");
+      menu.innerHTML = `
+        <div class="flex items-center justify-between px-2 py-1 mb-1 border-b border-gray-100">
+          <span class="text-[10px] font-black text-gray-500 uppercase">Pilih 1 atau lebih</span>
+          <button type="button" onclick="clearBrandFilter(event)" class="text-[10px] font-extrabold text-[#ff6900] hover:underline cursor-pointer">Reset Semua</button>
+        </div>
+        ${list.length ? itemsHtml : '<div class="px-2 py-2 text-xs text-gray-400">Belum ada brand.</div>'}
+      `;
+    }
+
+    function toggleBrandDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById("brandDropdownMenu");
+      const pMenu = document.getElementById("promotorDropdownMenu");
+      if (pMenu) pMenu.classList.add("hidden");
+      if (!menu) return;
+      renderBrandMultiDropdown();
+      menu.classList.toggle("hidden");
+    }
+
+    function toggleBrandSelection(brandName, isChecked) {
+      if (isChecked) {
+        if (!selectedDashboardBrands.includes(brandName)) selectedDashboardBrands.push(brandName);
+      } else {
+        selectedDashboardBrands = selectedDashboardBrands.filter(b => b !== brandName);
+      }
+      renderBrandMultiDropdown();
+      const scoped = getFilteredPromotorsByBrand(getActiveBrandFilterValue(), activeDashboardRole);
+      const staffInput = document.getElementById("filterStaff");
+      if (staffInput && staffInput.value !== "ALL" && !scoped.some(p => p.name === staffInput.value)) {
+        staffInput.value = "ALL";
+        const sInp = document.getElementById("searchPromotorInput");
+        if (sInp) sInp.value = "";
+        document.getElementById("btnClearPromotor")?.classList.add("hidden");
+      }
       renderDashboard();
     }
-    function openPromotorSearchDropdown() {}
-    function onSelectStaffDropdown(v) { document.getElementById("searchPromotorInput").value = v === "ALL" ? "" : v; document.getElementById("btnClearPromotor").classList.toggle("hidden", v === "ALL"); renderDashboard(); }
-    function clearPromotorFilter() { document.getElementById("searchPromotorInput").value = ""; document.getElementById("filterStaff").value = "ALL"; document.getElementById("btnClearPromotor").classList.add("hidden"); renderDashboard(); }
+
+    function clearBrandFilter(ev) {
+      if (ev) ev.stopPropagation();
+      selectedDashboardBrands = [];
+      renderBrandMultiDropdown();
+      renderDashboard();
+    }
+
+    function onBrandFilterChange() {
+      refreshAllPromotorDropdowns();
+      document.getElementById("filterStaff").value = "ALL";
+      renderDashboard();
+    }
+
+    function renderPromotorSearchDropdown(query = "") {
+      const menu = document.getElementById("promotorDropdownMenu");
+      if (!menu) return;
+      const q = String(query || "").trim().toLowerCase();
+      const scoped = getFilteredPromotorsByBrand(getActiveBrandFilterValue(), activeDashboardRole);
+      const filtered = q
+        ? scoped.filter(p => p.name.toLowerCase().includes(q) || String(p.brand || "").toLowerCase().includes(q))
+        : scoped;
+      const currentVal = document.getElementById("filterStaff")?.value || "ALL";
+      const allRow = `<button type="button" onclick="selectPromotorFromDropdown('ALL')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-extrabold flex items-center justify-between hover:bg-orange-50 cursor-pointer ${currentVal === "ALL" ? "bg-orange-50 text-[#ff6900]" : "text-gray-800"}">
+        <span>Semua ${activeDashboardRole}</span>
+        <span class="text-[10px] font-bold text-gray-500">(${scoped.length})</span>
+      </button>`;
+      const itemsHtml = filtered.map(p => {
+        const safeName = p.name.replace(/'/g, "\'");
+        const isSel = currentVal === p.name;
+        const badge = activeDashboardRole === "ERO"
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border bg-indigo-100 text-indigo-800 border-indigo-200">ERO</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getBrandBadgeStyle(p.brand)}">${escapeHtmlSafe(p.brand)}</span>`;
+        return `<button type="button" onclick="selectPromotorFromDropdown('${safeName}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-bold flex items-center justify-between gap-2 hover:bg-orange-50 cursor-pointer ${isSel ? "bg-orange-100 text-[#ff6900]" : "text-gray-900"}">
+          <span class="truncate">${escapeHtmlSafe(p.name)}</span>
+          ${badge}
+        </button>`;
+      }).join("");
+      menu.innerHTML = allRow + (itemsHtml || `<div class="px-3 py-2.5 text-xs text-gray-400 text-center">Nama tidak ditemukan.</div>`);
+    }
+
+    function openPromotorSearchDropdown() {
+      const bMenu = document.getElementById("brandDropdownMenu");
+      if (bMenu) bMenu.classList.add("hidden");
+      const menu = document.getElementById("promotorDropdownMenu");
+      if (!menu) return;
+      const val = document.getElementById("searchPromotorInput")?.value || "";
+      renderPromotorSearchDropdown(val);
+      menu.classList.remove("hidden");
+    }
+
+    function onSearchPromotorInput(v) {
+      const q = String(v || "").trim();
+      document.getElementById("btnClearPromotor")?.classList.toggle("hidden", !q && (document.getElementById("filterStaff")?.value || "ALL") === "ALL");
+      if (!q) {
+        document.getElementById("filterStaff").value = "ALL";
+        renderDashboard();
+      }
+      renderPromotorSearchDropdown(q);
+      document.getElementById("promotorDropdownMenu")?.classList.remove("hidden");
+    }
+
+    function selectPromotorFromDropdown(val) {
+      const inputEl = document.getElementById("searchPromotorInput");
+      const hiddenEl = document.getElementById("filterStaff");
+      const clearBtn = document.getElementById("btnClearPromotor");
+      const menu = document.getElementById("promotorDropdownMenu");
+      if (val === "ALL") {
+        if (hiddenEl) hiddenEl.value = "ALL";
+        if (inputEl) inputEl.value = "";
+        if (clearBtn) clearBtn.classList.add("hidden");
+      } else {
+        if (hiddenEl) hiddenEl.value = val;
+        if (inputEl) inputEl.value = val;
+        if (clearBtn) clearBtn.classList.remove("hidden");
+      }
+      if (menu) menu.classList.add("hidden");
+      renderDashboard();
+    }
+
+    function onSelectStaffDropdown(v) { selectPromotorFromDropdown(v); }
+    function clearPromotorFilter() { selectPromotorFromDropdown("ALL"); }
+
+    document.addEventListener("click", (e) => {
+      const brandGrp = document.getElementById("filterBrandGroup");
+      const brandMenu = document.getElementById("brandDropdownMenu");
+      if (brandGrp && brandMenu && !brandGrp.contains(e.target)) {
+        brandMenu.classList.add("hidden");
+      }
+      const staffGrp = document.getElementById("filterStaffGroup");
+      const staffMenu = document.getElementById("promotorDropdownMenu");
+      if (staffGrp && staffMenu && !staffGrp.contains(e.target)) {
+        staffMenu.classList.add("hidden");
+      }
+      const inGrp = document.getElementById("inputStaffPickerGroup");
+      const inMenu = document.getElementById("inputStaffDropdownMenu");
+      if (inGrp && inMenu && !inGrp.contains(e.target)) inMenu.classList.add("hidden");
+      const tgtGrp = document.getElementById("targetStaffPickerGroup");
+      const tgtMenu = document.getElementById("targetStaffDropdownMenu");
+      if (tgtGrp && tgtMenu && !tgtGrp.contains(e.target)) tgtMenu.classList.add("hidden");
+    });
+
     function getRangeReports(s, e, staff = "ALL", brand = "ALL", roleFilter = null) {
       let list = reports.map(normalizeReportRecord).filter(r => r.date >= s && r.date <= e);
       if (roleFilter) {
         const roleNames = new Set(getPromotorsByRole(roleFilter).map(p => p.name.toLowerCase()));
         list = list.filter(r => roleNames.has(r.staff.toLowerCase()));
       }
-      if (brand !== "ALL") {
-        const names = new Set(getFilteredPromotorsByBrand(brand, roleFilter).map(p => p.name.toLowerCase()));
-        list = list.filter(r => names.has(r.staff.toLowerCase()) || r.brand.toLowerCase() === brand.toLowerCase());
+      const brandList = Array.isArray(brand)
+        ? brand.map(b => String(b || "").trim().toLowerCase()).filter(Boolean)
+        : (brand && brand !== "ALL" ? String(brand).split(",").map(b => b.trim().toLowerCase()).filter(Boolean) : []);
+      if (brandList.length > 0) {
+        const brandSet = new Set(brandList);
+        const names = new Set(getFilteredPromotorsByBrand(brandList, roleFilter).map(p => p.name.toLowerCase()));
+        list = list.filter(r => names.has(r.staff.toLowerCase()) || brandSet.has(String(r.brand || "").trim().toLowerCase()));
       }
       if (staff !== "ALL") list = list.filter(r => r.staff.toLowerCase() === staff.toLowerCase());
       return list;
@@ -2729,100 +3160,50 @@
       const spanDays = Math.max(1, Math.floor((new Date(`${e}T00:00:00`) - new Date(`${s}T00:00:00`)) / 86400000) + 1);
       return { totalDaysInMonth, spanDays, factor: totalDaysInMonth / spanDays };
     }
-    let currentActivityPhotos = [];
-
-    function parseActivityPhotosField(raw) {
-      if (!raw) return [];
-      if (Array.isArray(raw)) return raw.filter(Boolean);
-      const s = String(raw).trim();
-      if (!s) return [];
-      if (s.startsWith("[")) {
-        try {
-          const arr = JSON.parse(s);
-          if (Array.isArray(arr)) return arr.filter(Boolean);
-        } catch (_) {}
-      }
-      return [s];
-    }
-
-    function renderActivityPhotoPreviews() {
-      const wrap = document.getElementById("in_activity_photo_preview_wrap");
-      const btnClearAll = document.getElementById("btnClearAllActivityPhotos");
-      if (!wrap) return;
-      if (!currentActivityPhotos.length) {
-        wrap.innerHTML = "";
-        wrap.classList.add("hidden");
-        if (btnClearAll) btnClearAll.classList.add("hidden");
-        return;
-      }
-      wrap.classList.remove("hidden");
-      if (btnClearAll) btnClearAll.classList.remove("hidden");
-      wrap.innerHTML = currentActivityPhotos.map((src, idx) => `
-        <div class="relative inline-block">
-          <img src="${src}" alt="Evidence ${idx + 1}" class="h-24 w-24 rounded-lg border border-white/25 object-cover" />
-          <button type="button" onclick="removeActivityPhotoAt(${idx})" title="Hapus foto ini" class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[10px] font-black cursor-pointer flex items-center justify-center">✕</button>
-        </div>
-      `).join("");
-    }
-
-    function removeActivityPhotoAt(idx) {
-      currentActivityPhotos.splice(idx, 1);
-      renderActivityPhotoPreviews();
-    }
+    let currentActivityPhotoBase64 = "";
 
     function toggleOtherActivityInput() {
       const checked = document.getElementById("chk_activity_other")?.checked;
       document.getElementById("in_activity_other_wrap")?.classList.toggle("hidden", !checked);
     }
 
-    function compressImageFileToBase64(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxW = 720;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
-          };
-          img.onerror = () => resolve(null);
-          img.src = ev.target.result;
+    function handleActivityPhotoSelect(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentActivityPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("in_activity_photo_preview").src = currentActivityPhotoBase64;
+          document.getElementById("in_activity_photo_preview_wrap").classList.remove("hidden");
         };
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleActivityPhotoSelect(input) {
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
-      for (const file of files) {
-        if (!file.type.startsWith("image/")) continue;
-        const b64 = await compressImageFileToBase64(file);
-        if (b64) currentActivityPhotos.push(b64);
-      }
-      input.value = "";
-      renderActivityPhotoPreviews();
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function clearActivityPhoto() {
-      currentActivityPhotos = [];
+      currentActivityPhotoBase64 = "";
       const inp = document.getElementById("in_activity_photo");
       if (inp) inp.value = "";
-      renderActivityPhotoPreviews();
+      const prev = document.getElementById("in_activity_photo_preview");
+      if (prev) prev.src = "";
+      document.getElementById("in_activity_photo_preview_wrap")?.classList.add("hidden");
     }
 
     function getSelectedActivitiesData() {
       const list = Array.from(document.querySelectorAll('input[name="in_activity"]:checked')).map(el => el.value);
       const otherVal = (document.getElementById("in_activity_other")?.value || "").trim();
       const formatted = list.map(v => v === "Lainnya" && otherVal ? `Lainnya: ${otherVal}` : v);
-      const photoPayload = currentActivityPhotos.length === 0 ? "" : (currentActivityPhotos.length === 1 ? currentActivityPhotos[0] : JSON.stringify(currentActivityPhotos));
-      return { activities: formatted.join(", "), activity_other: otherVal, activity_photo: photoPayload };
+      return { activities: formatted.join(", "), activity_other: otherVal, activity_photo: currentActivityPhotoBase64 };
     }
 
     function getRemainingDaysInMonth(refDateIso) {
@@ -2910,7 +3291,17 @@
       if (badge) badge.textContent = `Sisa hari bulan ini: ${remDays} hari`;
       const tbody = document.getElementById("wejanganTableBody");
       if (!tbody) return;
-      tbody.innerHTML = staffStats.map(s => {
+      let sortedWej = staffStats.map(s => {
+        const w = buildIndividualWejangan(s.name, endDate);
+        const totalGap = w.gaps.reduce((acc, g) => acc + (g.gapVal || 0), 0);
+        return { ...s, _wej: w, _totalGap: totalGap };
+      });
+      if (tableSortState.wejangan.by) {
+        sortedWej = applyNameBrandSort(sortedWej, "wejangan", x => x.name, x => x.brand);
+      } else if (wejanganGapSortDir) {
+        sortedWej.sort((a, b) => wejanganGapSortDir === "asc" ? a._totalGap - b._totalGap : b._totalGap - a._totalGap);
+      }
+      tbody.innerHTML = sortedWej.map(s => {
         const { gaps } = buildIndividualWejangan(s.name, endDate);
         if (!gaps.length) {
           return `<tr><td class="py-2.5 px-3 font-extrabold sticky left-0 bg-white">${escapeHtmlSafe(s.name)}</td><td class="py-2.5 px-3 text-emerald-700 font-bold">✅ Semua target sudah aman / belum diset</td><td class="py-2.5 px-3 text-emerald-800 font-medium">Luar biasa! Pertahankan semangat, energi positif, dan konsistensi pelayanan terbaik setiap hari!</td></tr>`;
@@ -2926,7 +3317,8 @@
       if (elPeriod) elPeriod.textContent = startDate === endDate ? startDate : `${startDate} s/d ${endDate}`;
       const tbody = document.getElementById("activityTableBody");
       if (!tbody) return;
-      const rows = rangeReports.filter(r => r.activities || r.activity_photo).sort((a, b) => b.date.localeCompare(a.date));
+      const rowsBase = rangeReports.filter(r => r.activities || r.activity_photo).sort((a, b) => activityDateSortDir === "asc" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+      const rows = applyNameBrandSort(rowsBase, "activity", x => x.staff, x => x.brand);
       if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-gray-500 font-semibold">Belum ada laporan activity pada periode ini.</td></tr>`;
         return;
@@ -2935,11 +3327,7 @@
         <td class="py-2.5 px-3 font-bold whitespace-nowrap">${r.date}</td>
         <td class="py-2.5 px-3 font-extrabold whitespace-nowrap">${escapeHtmlSafe(r.staff)} <span class="px-1.5 py-0.5 rounded text-[10px] border ${getBrandBadgeStyle(r.brand)}">${escapeHtmlSafe(r.brand)}</span></td>
         <td class="py-2.5 px-3 font-semibold text-gray-800">${escapeHtmlSafe(r.activities || "-")}</td>
-        <td class="py-2.5 px-3 text-center">${(() => {
-          const photos = parseActivityPhotosField(r.activity_photo);
-          if (!photos.length) return `<span class="text-gray-400 text-[11px]">Tidak ada foto</span>`;
-          return `<div class="flex flex-wrap items-center justify-center gap-1.5">${photos.map((p, i) => `<a href="${p}" target="_blank" title="Lihat foto ${i + 1}" class="inline-block"><img src="${p}" alt="Evidence ${i + 1}" class="h-14 w-14 object-cover rounded-lg border border-gray-300" /></a>`).join("")}</div>`;
-        })()}</td>
+        <td class="py-2.5 px-3 text-center">${r.activity_photo ? `<a href="${r.activity_photo}" target="_blank" class="inline-block"><img src="${r.activity_photo}" alt="Evidence" class="h-14 w-14 object-cover rounded-lg border border-gray-300 mx-auto" /></a>` : `<span class="text-gray-400 text-[11px]">Tidak ada foto</span>`}</td>
       </tr>`).join("");
     }
 
@@ -2992,7 +3380,8 @@
       if (rekapTitle) rekapTitle.innerHTML = `Tabel Performance Sales Per ${roleLabel} (<span id="tablePeriodText">${rangeLabel}</span>)`;
       const rekapHead = document.getElementById("rekapTableStaffHeader");
       if (rekapHead) rekapHead.textContent = isEroRole ? "Nama ERO" : "Nama Promotor & Brand";
-      document.getElementById("kpiSectionTitle").textContent = `Performance Sales ${roleLabel} · ${staff !== "ALL" ? staff : brand !== "ALL" ? `Tim ${brand}` : `Semua ${roleLabel} (${scoped.length})`} (${rangeLabel})`;
+      const brandLabelText = brand !== "ALL" ? (brand.includes(",") ? `Tim ${brand.split(",").join(", ")}` : `Tim ${brand}`) : `Semua ${roleLabel} (${scoped.length})`;
+      document.getElementById("kpiSectionTitle").textContent = `Performance Sales ${roleLabel} · ${staff !== "ALL" ? staff : brandLabelText} (${rangeLabel})`;
       document.getElementById("wicPeriodText").textContent = rangeLabel;
       document.getElementById("spotlightPeriodText").textContent = rangeLabel;
       document.getElementById("tablePeriodText").textContent = rangeLabel;
@@ -3037,6 +3426,92 @@
       renderActivityEvidenceTable(allRange);
     }
 
+    let wicColSortKey = "wic_total";
+    let wicColSortDir = "desc";
+    let wejanganGapSortDir = "";
+    let activityDateSortDir = "desc";
+
+    function updateWicSortIndicators() {
+      const keys = ["wic_total", "wic_deal", "wic_conv", "wic_lose_promo", "wic_lose_stock", "wic_lose_tanya", "wic_reject_financing"];
+      keys.forEach(k => {
+        const el = document.getElementById(`sortInd_wic_${k}`);
+        if (!el) return;
+        if (!tableSortState.wic.by && k === wicColSortKey) {
+          el.textContent = wicColSortDir === "asc" ? "↑" : "↓";
+          el.className = "no-print ml-1 px-1 py-0.5 rounded bg-[#ff6900] text-[10px] font-black text-white";
+        } else {
+          el.textContent = "↕";
+          el.className = "no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white";
+        }
+      });
+    }
+
+    function toggleWicColSort(key) {
+      tableSortState.wic.by = "";
+      updateTableSortButtonUI("wic");
+      if (wicColSortKey === key) {
+        wicColSortDir = wicColSortDir === "desc" ? "asc" : "desc";
+      } else {
+        wicColSortKey = key;
+        wicColSortDir = "desc";
+      }
+      const sel = document.getElementById("wicSortSelect");
+      if (sel) sel.value = key;
+      updateWicSortIndicators();
+      renderDashboard();
+    }
+
+    function updateRekapSortIndicators() {
+      const map = {
+        device_val: "device",
+        accessories_val: "accessories",
+        tecprotec_val: "tecprotec",
+        indosat_val: "indosat",
+        xl_val: "xl",
+        telkomsel_val: "telkomsel",
+        medpoin_val: "medpoin",
+        all_category_val: "all_category",
+        all_category_qty: "all_category"
+      };
+      ["device", "accessories", "tecprotec", "indosat", "xl", "telkomsel", "medpoin", "all_category"].forEach(k => {
+        const el = document.getElementById(`sortInd_${k}`);
+        if (!el) return;
+        if (!tableSortState.rekap.by && map[sortField] === k) {
+          el.textContent = sortDir === "asc" ? "↑" : "↓";
+          el.className = "no-print ml-1 px-1 py-0.5 rounded bg-[#ff6900] text-[10px] font-black text-white";
+        } else {
+          el.textContent = "↕";
+          el.className = "no-print ml-1 px-1 py-0.5 rounded bg-white/15 text-[10px] font-black text-white";
+        }
+      });
+      const dirBtn = document.getElementById("btnSortDirection");
+      if (dirBtn) dirBtn.textContent = sortDir === "asc" ? "↑ Terendah ke Tertinggi" : "↓ Tertinggi ke Terendah";
+    }
+
+    function toggleWejanganGapSort() {
+      tableSortState.wejangan.by = "";
+      updateTableSortButtonUI("wejangan");
+      wejanganGapSortDir = wejanganGapSortDir === "desc" ? "asc" : "desc";
+      const btn = document.getElementById("sortBtn_wejangan_gap");
+      if (btn) {
+        btn.textContent = wejanganGapSortDir === "asc" ? "↑ Gap Terendah" : "↓ Gap Tertinggi";
+        btn.className = "no-print ml-1 px-1.5 py-0.5 rounded bg-[#ff6900] text-[10px] font-black text-white cursor-pointer";
+      }
+      renderDashboard();
+    }
+
+    function toggleActivityDateSort() {
+      tableSortState.activity.by = "";
+      updateTableSortButtonUI("activity");
+      activityDateSortDir = activityDateSortDir === "desc" ? "asc" : "desc";
+      const btn = document.getElementById("sortBtn_activity_date");
+      if (btn) {
+        btn.textContent = activityDateSortDir === "asc" ? "↑ Terlama" : "↓ Terbaru";
+        btn.className = "no-print ml-1 px-1.5 py-0.5 rounded bg-[#ff6900] text-[10px] font-black text-white cursor-pointer";
+      }
+      renderDashboard();
+    }
+
     function renderWicDashboard(activeSum, staffStats, teamTot) {
       const totalWic = activeSum.wic_total || 0;
       document.getElementById("wicSummaryCardsGrid").innerHTML =
@@ -3055,8 +3530,12 @@
           </div>`;
       }
 
-      const sortKey = document.getElementById("wicSortSelect")?.value || "wic_total";
-      const sorted = [...staffStats].sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
+      const sortKey = document.getElementById("wicSortSelect")?.value || wicColSortKey || "wic_total";
+      wicColSortKey = sortKey;
+      updateWicSortIndicators();
+      const sorted = tableSortState.wic.by
+        ? applyNameBrandSort(staffStats, "wic", x => x.name, x => x.brand)
+        : [...staffStats].sort((a, b) => wicColSortDir === "asc" ? (a[sortKey] || 0) - (b[sortKey] || 0) : (b[sortKey] || 0) - (a[sortKey] || 0));
       document.getElementById("wicStaffSummaryBody").innerHTML = sorted.map(s => `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white">${s.name} <span class="px-1.5 py-0.5 rounded text-[10px] border ${activeDashboardRole === "ERO" ? "bg-indigo-100 text-indigo-800 border-indigo-200" : getBrandBadgeStyle(s.brand)}">${activeDashboardRole === "ERO" ? "ERO" : s.brand}</span></td><td class="py-2 px-3 text-right font-black">${formatNumber(s.wic_total)}</td><td class="py-2 px-3 text-right font-black text-emerald-700">${formatNumber(s.wic_deal)}</td><td class="py-2 px-3 text-right font-black text-[#ff6900]">${formatPct(s.wic_conv)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_promo)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_stock)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_lose_tanya)}</td><td class="py-2 px-3 text-right">${formatNumber(s.wic_reject_financing)}</td><td class="py-2 px-3 text-xs text-gray-600">${escapeHtmlSafe(s.lose_reasons_list?.[0]?.text || "-")}</td></tr>`).join("");
       document.getElementById("wicStaffSummaryFoot").innerHTML = `<tr><td class="py-2.5 px-3 sticky left-0 bg-gray-100">TOTAL</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_total)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_deal)}</td><td class="py-2.5 px-3 text-right">${formatPct(teamTot.wic_total ? (teamTot.wic_deal / teamTot.wic_total) * 100 : 0)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_lose_promo)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_lose_stock)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_lose_tanya)}</td><td class="py-2.5 px-3 text-right">${formatNumber(teamTot.wic_reject_financing)}</td><td></td></tr>`;
       document.getElementById("promotorLoseSummaryGrid").innerHTML = sorted.map(s => `<div class="rounded-xl p-3 border border-gray-200 bg-gray-50"><div class="font-black text-xs text-gray-900">${s.name} (${activeDashboardRole === "ERO" ? "ERO" : s.brand})</div><div class="text-[11px] text-gray-600 mt-1">${s.lose_reasons_list?.length ? s.lose_reasons_list.map(r => `[${r.date.slice(5)}] ${escapeHtmlSafe(r.text)}`).join("<br>") : "Tidak ada catatan lose."}</div></div>`).join("");
@@ -3072,11 +3551,22 @@
       }).join("");
     }
 
-    function onSortControlChange() { sortField = document.getElementById("sortMatrixSelect").value; renderDashboard(); }
-    function toggleSortDirection() { sortDir = sortDir === "desc" ? "asc" : "desc"; document.getElementById("btnSortDirection").textContent = sortDir === "asc" ? "↑ Terendah ke Tertinggi" : "↓ Tertinggi ke Terendah"; renderDashboard(); }
-    function sortTableByColumn(f) { sortField = f; sortDir = sortDir === "desc" ? "asc" : "desc"; renderDashboard(); }
+    function onSortControlChange() { tableSortState.rekap.by = ""; updateTableSortButtonUI("rekap"); sortField = document.getElementById("sortMatrixSelect").value; updateRekapSortIndicators(); renderDashboard(); }
+    function toggleSortDirection() { tableSortState.rekap.by = ""; updateTableSortButtonUI("rekap"); sortDir = sortDir === "desc" ? "asc" : "desc"; updateRekapSortIndicators(); renderDashboard(); }
+    function sortTableByColumn(f) {
+      tableSortState.rekap.by = "";
+      updateTableSortButtonUI("rekap");
+      if (sortField === f) sortDir = sortDir === "desc" ? "asc" : "desc";
+      else { sortField = f; sortDir = "desc"; }
+      const sel = document.getElementById("sortMatrixSelect");
+      if (sel && Array.from(sel.options).some(o => o.value === f)) sel.value = f;
+      updateRekapSortIndicators();
+      renderDashboard();
+    }
     function renderStaffSummaryTable(staffStats, total) {
-      const sorted = [...staffStats].sort((a, b) => sortDir === "asc" ? (a[sortField] || 0) - (b[sortField] || 0) : (b[sortField] || 0) - (a[sortField] || 0));
+      const sorted = tableSortState.rekap.by
+        ? applyNameBrandSort(staffStats, "rekap", x => x.name, x => x.brand)
+        : [...staffStats].sort((a, b) => sortDir === "asc" ? (a[sortField] || 0) - (b[sortField] || 0) : (b[sortField] || 0) - (a[sortField] || 0));
       document.getElementById("staffSummaryBody").innerHTML = sorted.map(s => `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white">${s.name} <span class="px-1.5 py-0.5 rounded text-[10px] border ${activeDashboardRole === "ERO" ? "bg-indigo-100 text-indigo-800 border-indigo-200" : getBrandBadgeStyle(s.brand)}">${activeDashboardRole === "ERO" ? "ERO" : s.brand}</span></td>${MATRIX_LIST.map(mx => `<td class="py-2 px-2 text-right whitespace-nowrap"><div class="font-extrabold">Rp ${formatNumber(s[`${mx.key}_val`])}</div><div class="text-[10px] text-gray-500">Qty: ${formatNumber(s[`${mx.key}_qty`])}</div></td>`).join("")}</tr>`).join("");
       document.getElementById("staffSummaryFoot").innerHTML = `<tr><td class="py-2.5 px-3 sticky left-0 bg-gray-100">TOTAL</td>${MATRIX_LIST.map(mx => `<td class="py-2.5 px-2 text-right whitespace-nowrap">Rp ${formatNumber(total[`${mx.key}_val`])}</td>`).join("")}</tr>`;
     }
@@ -3106,7 +3596,7 @@
       if (reportEntryMode === "edit" && apiUrl) await syncAllWithCloud(false);
       prefillFormFromExisting();
     }
-    function getSelectedSaveMode() { return document.getElementById("modeAdd")?.checked ? "add" : "replace"; }
+    function getSelectedSaveMode() { const el = document.getElementById("modeAdd"); return el && el.checked ? "add" : "replace"; }
     function onSaveModeChange() { prefillFormFromExisting(); }
     function resetToFreshDraft() { reportEntryMode = "new"; syncReportEntryModeButtons(); clearSalesInputFields(); }
     function clearSalesInputFields() {
@@ -3142,8 +3632,6 @@
         WIC_STATUS_LIST.forEach(w => { document.getElementById(`in_${w.key}`).value = existing[w.key] ? existing[w.key].toLocaleString("id-ID") : ""; });
         EXTRA_QTY_LIST.forEach(q => { const el = document.getElementById(`in_${q.key}`); if (el) el.value = existing[q.key] ? existing[q.key].toLocaleString("id-ID") : ""; });
         document.getElementById("in_lose_reason").value = existing.lose_reason || "";
-        currentActivityPhotos = parseActivityPhotosField(existing.activity_photo);
-        renderActivityPhotoPreviews();
       } else {
         clearSalesInputFields();
       }
@@ -3152,7 +3640,7 @@
     }
     function quickSelectStaffForDate(name, dateIso) {
       statusCheckDate = dateIso; document.getElementById("statusCheckDate").value = dateIso; document.getElementById("inDate").value = dateIso;
-      document.getElementById("inStaff").value = name; prefillFormFromExisting();
+      selectInputStaffFromDropdown(name);
     }
     async function submitSalesToCloud(e) {
       e.preventDefault();
@@ -3177,12 +3665,20 @@
       const rec = normalizeReportRecord(payload);
       reports = deduplicateReportsList(reports).filter(r => makeReportKey(r.date, r.staff) !== makeReportKey(date, staff));
       reports.push(rec);
-      if (!apiUrl) offlineQueue.push(rec);
-      else { try { await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "upsertSales", item: rec }) }); } catch (_) { offlineQueue.push(rec); } }
+      let salesSynced = false;
+      if (!apiUrl) {
+        offlineQueue.push(rec);
+      } else {
+        const resPost = await postToGas({ action: "upsertSales", item: rec }, { queueOnFail: false });
+        if (resPost.ok) salesSynced = true;
+        else offlineQueue.push(rec);
+      }
       persistLocalState();
       renderStaffInputChecklist(date);
       renderDashboard();
-      showToast("✅ Report tersimpan ke Google Sheets! Data tetap di form.");
+      showToast(salesSynced
+        ? "✅ Report tersimpan & sinkron ke Google Sheets!"
+        : "⏳ Report tersimpan di antrean lokal (akan otomatis sync saat online).");
       showPostSaveReviewModal(staff, date);
     }
     function setStatusFilterMode(mode) {
@@ -3262,11 +3758,18 @@
     function onTargetRoleChange(val) {
       activeTargetRole = normalizeRole(val);
       const sel = document.getElementById("targetPromotorSelect");
+      const searchEl = document.getElementById("targetFilterSearchInput");
       const list = getPromotorsByRole(activeTargetRole);
-      if (sel) {
-        sel.innerHTML = list.length ? list.map(p => `<option value="${p.name}">${p.name}${activeTargetRole === "ERO" ? " [ERO]" : ` [${p.brand}]`}</option>`).join("") : `<option value="">-- Belum ada ${activeTargetRole} --</option>`;
-        activeTargetPromotor = list.length ? list[0].name : "";
+      if (list.length) {
+        activeTargetPromotor = list[0].name;
+        if (sel) sel.value = activeTargetPromotor;
+        if (searchEl) searchEl.value = activeTargetPromotor;
+      } else {
+        activeTargetPromotor = "";
+        if (sel) sel.value = "";
+        if (searchEl) searchEl.value = "";
       }
+      document.getElementById("targetFilteredCountText").textContent = `Menampilkan ${list.length} dari ${promotorList.length} Team`;
       populateTargetForm();
     }
     function onTargetMonthChange(val) {
@@ -3335,8 +3838,15 @@
       targetsByStaff[name] = normalizeSingleTarget(raw);
       isTargetEditMode = false; setTargetInputsDisabled(true);
       persistLocalState(); renderDashboard();
-      if (apiUrl) { try { await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "saveTargets", staff: name, month: activeTargetMonth, role: activeTargetRole, targets: targetsByStaff[getTargetKey(name, activeTargetMonth)] }) }); } catch (_) {} }
-      showToast(`✅ Target ${name} disimpan!`);
+      const tgtPost = await postToGas({
+        action: "saveTargets",
+        staff: name,
+        key: getTargetKey(name, activeTargetMonth),
+        month: activeTargetMonth,
+        role: activeTargetRole,
+        targets: targetsByStaff[getTargetKey(name, activeTargetMonth)]
+      }, { queueOnFail: true });
+      showToast(tgtPost.ok ? `✅ Target ${name} tersimpan & sinkron ke Sheets!` : `⏳ Target ${name} masuk antrean lokal.`);
     }
 
     function buildTeamShareUrl() {
@@ -3433,15 +3943,13 @@
       '    const lockedSet = new Set();',
       '    readRowsAsObjects_(sSh).forEach(row => {',
       '      if (!row.weekMonday) return;',
-      '      const wkKey = row.weekMonday instanceof Date ? Utilities.formatDate(row.weekMonday, Session.getScriptTimeZone() || "Asia/Jakarta", "yyyy-MM-dd") : String(row.weekMonday).trim().slice(0, 10);',
-      '      try { schedulesByWeek[wkKey] = JSON.parse(row.json || "{}"); } catch (_) {}',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wkKey);',
+      '      try { schedulesByWeek[row.weekMonday] = JSON.parse(row.json || "{}"); } catch (_) {}',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
       '    });',
       '    readRowsAsObjects_(lSh).forEach(row => {',
       '      if (!row.weekMonday) return;',
-      '      const wkKey = row.weekMonday instanceof Date ? Utilities.formatDate(row.weekMonday, Session.getScriptTimeZone() || "Asia/Jakarta", "yyyy-MM-dd") : String(row.weekMonday).trim().slice(0, 10);',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wkKey);',
-      '      else lockedSet.delete(wkKey);',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
+      '      else lockedSet.delete(String(row.weekMonday));',
       '    });',
       '    return jsonOut_({ status: "ok", promotors, reports, targetsByStaff, schedulesByWeek, lockedScheduleWeeks: Array.from(lockedSet) });',
       '  } catch (err) { return jsonOut_({ status: "error", message: err.message }); }',
@@ -3479,8 +3987,9 @@
       '    if (action === "saveTargets") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.TARGETS, ["staff", "json"]);',
       '      const staff = String(body.staff || "").trim();',
-      '      if (!staff) return jsonOut_({ status: "error", message: "Staff kosong" });',
-      '      upsertKeyValueRow_(sh, 0, staff, [staff, JSON.stringify(body.targets || {})]);',
+      '      const key = String(body.key || staff).trim();',
+      '      if (!staff || !key) return jsonOut_({ status: "error", message: "Staff kosong" });',
+      '      upsertKeyValueRow_(sh, 0, key, [key, JSON.stringify(body.targets || {})]);',
       '      return jsonOut_({ status: "ok" });',
       '    }',
       '    if (action === "saveSchedule") {',
@@ -3972,6 +4481,28 @@
     function closeInstallHelpModal() { const m = document.getElementById("installHelpModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
     function copyCurrentAppLink() { copyTextSafe(window.location.href.split("#")[0], "Link disalin!"); }
 
+
+    let _autoSyncTimer = null;
+    function startAutoCloudSync() {
+      if (_autoSyncTimer) clearInterval(_autoSyncTimer);
+      _autoSyncTimer = setInterval(() => {
+        if (!apiUrl || document.hidden) return;
+        const modalOpen = ["#setupModal", "#editPromotorModal", "#promotorPasswordModal", "#deletePromotorModal", "#capturePreviewModal", "#postSaveReviewModal"]
+          .some(sel => {
+            const el = document.querySelector(sel);
+            return el && !el.classList.contains("hidden");
+          });
+        if (modalOpen) return;
+        syncAllWithCloud(false);
+      }, 45000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && apiUrl) syncAllWithCloud(false);
+      });
+      window.addEventListener("online", () => {
+        if (apiUrl) syncAllWithCloud(false);
+      });
+    }
+
     function initApp() {
       registerAppManifestAndServiceWorker();
       buildInputForms();
@@ -3995,13 +4526,14 @@
         if (loader) loader.classList.add("hidden");
       }, 180);
 
-      // Kalau sedang di dalam menu (bukan launcher) & ada apiUrl, langsung muter tombol Sync Sekarang
+      // Kalau ada apiUrl, sync awal + auto-sync ringan agar HP lain ikut terupdate
       if (apiUrl) {
         if (navState.view === "workspace") {
           setTimeout(() => syncAllWithCloud(false), 120);
         } else {
           syncAllWithCloud(false);
         }
+        startAutoCloudSync();
       }
     }
 
