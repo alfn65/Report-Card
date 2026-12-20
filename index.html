@@ -1886,9 +1886,17 @@
             Object.keys(data.targetsByStaff).forEach(k => nm[k] = normalizeSingleTarget(data.targetsByStaff[k]));
             targetsByStaff = nm;
           }
-          // 4. Sync Schedules & Status Kunci Jadwal dari Cloud
-          if (data.schedulesByWeek) {
-            schedulesByWeek = Object.assign({}, schedulesByWeek, data.schedulesByWeek);
+          // 4. Sync Schedules & Status Kunci Jadwal dari Cloud (normalize weekMonday key + deep merge agar tidak ketimpa)
+          if (data.schedulesByWeek && typeof data.schedulesByWeek === "object") {
+            const normalizedCloudSchedules = {};
+            Object.keys(data.schedulesByWeek).forEach(wk => {
+              const cleanWk = getMondayISO(wk);
+              const val = data.schedulesByWeek[wk];
+              if (val && typeof val === "object") {
+                normalizedCloudSchedules[cleanWk] = Object.assign({}, val, { weekMonday: cleanWk });
+              }
+            });
+            schedulesByWeek = Object.assign({}, schedulesByWeek, normalizedCloudSchedules);
           }
           if (Array.isArray(data.lockedScheduleWeeks)) {
             lockedScheduleWeeks.clear();
@@ -2034,7 +2042,7 @@
     function refreshCurrentTabUI() {
       renderDashboard();
       if (!document.getElementById("tabInput").classList.contains("hidden")) prefillFormFromExisting();
-      if (!document.getElementById("tabSchedule").classList.contains("hidden")) renderEditScheduleTable();
+      if (!document.getElementById("tabSchedule").classList.contains("hidden")) loadEditScheduleWeek(editScheduleMonday);
       if (!document.getElementById("tabTarget").classList.contains("hidden")) populateTargetForm();
       if (!document.getElementById("tabPromotor").classList.contains("hidden")) renderPromotorManagementList();
     }
@@ -3369,13 +3377,15 @@
       '    const lockedSet = new Set();',
       '    readRowsAsObjects_(sSh).forEach(row => {',
       '      if (!row.weekMonday) return;',
-      '      try { schedulesByWeek[row.weekMonday] = JSON.parse(row.json || "{}"); } catch (_) {}',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
+      '      const wkKey = row.weekMonday instanceof Date ? Utilities.formatDate(row.weekMonday, Session.getScriptTimeZone() || "Asia/Jakarta", "yyyy-MM-dd") : String(row.weekMonday).trim().slice(0, 10);',
+      '      try { schedulesByWeek[wkKey] = JSON.parse(row.json || "{}"); } catch (_) {}',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wkKey);',
       '    });',
       '    readRowsAsObjects_(lSh).forEach(row => {',
       '      if (!row.weekMonday) return;',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
-      '      else lockedSet.delete(String(row.weekMonday));',
+      '      const wkKey = row.weekMonday instanceof Date ? Utilities.formatDate(row.weekMonday, Session.getScriptTimeZone() || "Asia/Jakarta", "yyyy-MM-dd") : String(row.weekMonday).trim().slice(0, 10);',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wkKey);',
+      '      else lockedSet.delete(wkKey);',
       '    });',
       '    return jsonOut_({ status: "ok", promotors, reports, targetsByStaff, schedulesByWeek, lockedScheduleWeeks: Array.from(lockedSet) });',
       '  } catch (err) { return jsonOut_({ status: "error", message: err.message }); }',
