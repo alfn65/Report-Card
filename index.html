@@ -1441,8 +1441,11 @@
       { key: "rak_acc", label: "Piket Rak Accessories" },
       { key: "furniture", label: "Piket Furniture" }
     ];
-    function normalizeRole(r) {
-      return String(r || "").trim().toUpperCase() === "ERO" ? "ERO" : "Promotor";
+    function normalizeRole(r, brand) {
+      const rUp = String(r || "").trim().toUpperCase();
+      const bUp = String(brand || "").trim().toUpperCase();
+      if (rUp === "ERO" || bUp === "ERO") return "ERO";
+      return "Promotor";
     }
     function getRoleBadgeStyle(role) {
       return normalizeRole(role) === "ERO"
@@ -1551,14 +1554,17 @@
 
     function getUniqueBrands() {
       const set = new Set();
-      promotorList.forEach(p => { if (p.brand) set.add(String(p.brand).trim()); });
+      promotorList.forEach(p => {
+        const b = String(p.brand || "").trim();
+        if (b && b.toUpperCase() !== "ERO" && normalizeRole(p.role, p.brand) !== "ERO") set.add(b);
+      });
       return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
     }
 
     function getPromotorsByRole(role = null) {
       if (!role) return [...promotorList];
       const target = normalizeRole(role);
-      return promotorList.filter(p => normalizeRole(p.role) === target);
+      return promotorList.filter(p => normalizeRole(p.role, p.brand) === target);
     }
     function getFilteredPromotorsByBrand(brandFilter = "ALL", roleFilter = null) {
       const base = roleFilter ? getPromotorsByRole(roleFilter) : [...promotorList];
@@ -1766,7 +1772,7 @@
               name: String(p.name).trim(),
               brand: String(p.brand || "General").trim(),
               wa: normalizeWaNumber(p.wa || ""),
-              role: normalizeRole(p.role)
+              role: normalizeRole(p.role, p.brand)
             }));
           }
         } else promotorList = [...DEFAULT_PROMOTOR_LIST];
@@ -1868,7 +1874,7 @@
                 name: nm,
                 brand: String(p.brand || "General").trim(),
                 wa: cloudWa || localWaMap.get(nm.toLowerCase()) || "",
-                role: normalizeRole(p.role)
+                role: normalizeRole(p.role, p.brand)
               };
             });
           }
