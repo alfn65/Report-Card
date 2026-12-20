@@ -116,12 +116,82 @@
       gap: 8px !important;
       line-height: 1.2 !important;
     }
-    body.capturing-hd .capture-pill {
-      display: inline-block !important;
+    body.capturing-hd .capture-pill,
+    body.capturing-hd .capture-badge,
+    body.capturing-hd .capture-center-box {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
       vertical-align: middle !important;
       line-height: 1.15 !important;
-      white-space: nowrap !important;
+      white-space: normal !important;
       box-sizing: border-box !important;
+      padding-top: 5px !important;
+      padding-bottom: 6px !important;
+      min-height: 26px !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
+    body.capturing-hd #kpiCardsGrid .capture-pill {
+      max-width: 118px !important;
+      padding-top: 5px !important;
+      padding-bottom: 7px !important;
+      line-height: 1.15 !important;
+    }
+    body.capturing-hd #kpiCardsGrid .capture-ar-sob {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      align-items: center !important;
+      padding-top: 6px !important;
+      padding-bottom: 8px !important;
+      line-height: 1.15 !important;
+    }
+    body.capturing-hd #kpiCardsGrid .capture-ar-sob > div {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1.15 !important;
+      transform: translateY(-1px) !important;
+    }
+    .kpi-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 8px;
+      line-height: 1.15;
+    }
+    .kpi-ar-sob-bar {
+      min-height: 28px;
+      align-items: center;
+    }
+    .kpi-ar-sob-bar > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+    body.capturing-hd #kpiCardsGrid .kpi-tag-badge {
+      display: table !important;
+      max-width: 118px !important;
+      padding: 4px 9px 7px 9px !important;
+      line-height: 1.15 !important;
+      text-align: center !important;
+    }
+    body.capturing-hd #kpiCardsGrid .kpi-ar-sob-bar {
+      display: table !important;
+      width: 100% !important;
+      table-layout: fixed !important;
+      height: 30px !important;
+      padding: 0 8px !important;
+    }
+    body.capturing-hd #kpiCardsGrid .kpi-ar-sob-bar > div {
+      display: table-cell !important;
+      vertical-align: middle !important;
+      text-align: center !important;
+      padding-bottom: 3px !important;
+      line-height: 1.15 !important;
     }
     body.capturing-hd .capture-select-badge {
       display: inline-flex !important;
@@ -136,6 +206,34 @@
       align-items: flex-start !important;
       gap: 8px !important;
     }
+
+    body.capturing-hd #postSaveReviewCaptureArea span[class*="bg-rose-600"],
+    body.capturing-hd .capture-row > div,
+    body.capturing-hd .capture-row > span {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+    }
+    body.capturing-hd #postSaveReviewCaptureArea span[class*="bg-rose-600"] {
+      display: inline-table !important;
+      min-height: 28px !important;
+      padding: 2px 12px 5px 12px !important;
+      border-radius: 6px !important;
+      vertical-align: middle !important;
+      line-height: 1.15 !important;
+      transform: translateY(-2px) !important;
+    }
+    body.capturing-hd #postSaveReviewCaptureArea span[class*="bg-rose-600"] > span,
+    body.capturing-hd #postSaveReviewCaptureArea .capture-rose-text {
+      display: table-cell !important;
+      vertical-align: middle !important;
+      transform: translateY(-1.5px) !important;
+    }
+    body.capturing-hd #postSaveReviewCaptureArea .flex.flex-wrap.items-center.justify-between {
+      align-items: center !important;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff; }
@@ -291,7 +389,7 @@
             <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl shrink-0">🎯</div>
             <div class="min-w-0">
               <div class="text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-[#ff6900] transition truncate">Set Target</div>
-              <div class="text-xs text-gray-500 mt-0.5 truncate">Atur target Qty &amp; Value 8 matrix per nama promotor</div>
+              <div class="text-xs text-gray-500 mt-0.5 truncate">Atur target Qty / AR% &amp; Value 8 matrix per nama promotor</div>
             </div>
           </div>
           <span class="text-gray-400 group-hover:text-[#ff6900] group-hover:translate-x-0.5 transition text-xl font-bold shrink-0">›</span>
@@ -549,6 +647,52 @@
           </table>
         </div>
       </div>
+
+      <!-- TABEL REVIEW & WEJANGAN TARGET DAILY -->
+      <div id="dashWejanganCaptureArea" class="card-box p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-gray-100">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">COACHING &amp; DAILY RUN RATE TARGET</span>
+            <h3 id="wejanganSectionTitle" class="text-base sm:text-lg font-black text-gray-900">💡 Review &amp; Wejangan Per Individu (Sisa Hari Bulan Ini)</h3>
+          </div>
+          <span id="wejanganRemainingDaysBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">Sisa hari: -</span>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full text-left border-collapse min-w-[920px]">
+            <thead>
+              <tr class="bg-[#111827] text-white text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3 font-extrabold sticky left-0 bg-[#111827] z-10">Nama &amp; Brand</th>
+                <th class="py-2.5 px-3 font-extrabold text-left min-w-[260px]">Matrix Yang Masih Kurang</th>
+                <th class="py-2.5 px-3 font-extrabold text-left text-amber-300 min-w-[300px]">Wejangan &amp; Kata Motivasi Sesuai Kekurangan</th>
+              </tr>
+            </thead>
+            <tbody id="wejanganTableBody" class="divide-y divide-gray-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABEL ACTIVITY & EVIDENCE -->
+      <div id="dashActivityCaptureArea" class="card-box p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-gray-100">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">DAILY ACTIVITY &amp; EVIDENCE LOG</span>
+            <h3 class="text-base sm:text-lg font-black text-gray-900">📋 Tabel Activity &amp; Foto Evidence (<span id="activityPeriodText">Periode Terpilih</span>)</h3>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-emerald-950 text-white text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3 font-extrabold">Tanggal</th>
+                <th class="py-2.5 px-3 font-extrabold">Nama &amp; Brand</th>
+                <th class="py-2.5 px-3 font-extrabold">Activity yang Dilakukan</th>
+                <th class="py-2.5 px-3 font-extrabold text-center">Foto Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="activityTableBody" class="divide-y divide-gray-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: INPUT REPORT TEAM -->
@@ -643,6 +787,50 @@
                 <div class="bg-white/5 border border-white/15 rounded-xl p-2.5">
                   <label for="in_google_review_qty" class="block text-[11px] font-extrabold text-indigo-200 mb-1">📝 Google Review (Qty)</label>
                   <input type="text" inputmode="numeric" id="in_google_review_qty" placeholder="0" oninput="formatCsiReviewQtyInput(this)" class="w-full rounded-lg px-2.5 py-1.5 text-sm font-black bg-white text-gray-900" />
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-950 text-white border border-emerald-700/70 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs sm:text-sm font-black text-white">11. Ceklis Activity Harian &amp; Foto Evidence</h3>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">ACTIVITY &amp; BUKTI</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
+                <label class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" name="in_activity" value="Live" class="w-4 h-4 accent-[#ff6900]" />
+                  <span>1. Live</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" name="in_activity" value="Broadcast" class="w-4 h-4 accent-[#ff6900]" />
+                  <span>2. Broadcast</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" name="in_activity" value="Woro-Woro" class="w-4 h-4 accent-[#ff6900]" />
+                  <span>3. Woro-Woro</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" name="in_activity" value="Flayring" class="w-4 h-4 accent-[#ff6900]" />
+                  <span>4. Flayring</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" name="in_activity" value="Blusukan" class="w-4 h-4 accent-[#ff6900]" />
+                  <span>5. Blusukan</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl px-3 py-2 cursor-pointer">
+                  <input type="checkbox" id="chk_activity_other" name="in_activity" value="Lainnya" onchange="toggleOtherActivityInput()" class="w-4 h-4 accent-[#ff6900]" />
+                  <span>6. Activity Lainnya</span>
+                </label>
+              </div>
+              <div id="in_activity_other_wrap" class="hidden">
+                <input type="text" id="in_activity_other" placeholder="Ketik activity lainnya secara manual..." class="w-full rounded-lg px-3 py-2 text-xs font-semibold bg-white text-gray-900" />
+              </div>
+              <div class="bg-white/5 border border-white/15 rounded-xl p-3 space-y-2">
+                <label class="block text-[11px] font-extrabold text-emerald-300">📸 Upload Foto Evidence Activity (otomatis dikompres agar ringan)</label>
+                <input type="file" id="in_activity_photo" accept="image/*" onchange="handleActivityPhotoSelect(this)" class="block w-full text-xs text-emerald-100 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-[#ff6900] file:text-white hover:file:bg-[#e05d00] cursor-pointer" />
+                <div id="in_activity_photo_preview_wrap" class="hidden relative inline-block mt-2">
+                  <img id="in_activity_photo_preview" src="" alt="Preview Evidence" class="h-28 w-auto rounded-lg border border-white/25 object-cover" />
+                  <button type="button" onclick="clearActivityPhoto()" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-black cursor-pointer">✕</button>
                 </div>
               </div>
             </div>
@@ -767,7 +955,7 @@
       <div class="max-w-5xl mx-auto card-box p-5 sm:p-7">
         <div class="border-b border-gray-100 pb-4 mb-5">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#ff6900]">MONTHLY TARGET PER TEAM</span>
-          <h2 class="text-lg sm:text-xl font-black text-gray-900">Set Target Bulanan Per Team (Qty &amp; Value)</h2>
+          <h2 class="text-lg sm:text-xl font-black text-gray-900">Set Target Bulanan Per Team (Qty / AR% &amp; Value)</h2>
         </div>
         <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 mb-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
           <div class="md:col-span-2">
@@ -1113,6 +1301,24 @@
     </div>
   </div>
 
+  <!-- MODAL NOTIFIKASI REVIEW / WEJANGAN SETELAH SIMPAN -->
+  <div id="postSaveReviewModal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="postSaveReviewCaptureArea" class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">✅ REPORT TERSIMPAN</span>
+          <h3 id="postSaveReviewTitle" class="text-base sm:text-lg font-black text-gray-900">Target &amp; Wejangan Besok</h3>
+        </div>
+        <button type="button" onclick="closePostSaveReviewModal()" class="no-print w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold text-gray-600 cursor-pointer">✕</button>
+      </div>
+      <div id="postSaveReviewBody" class="text-xs sm:text-sm text-gray-700 space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div class="no-print flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
+        <button type="button" onclick="capturePostSaveReviewForWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition cursor-pointer">📸 Capture WA</button>
+        <button type="button" onclick="closePostSaveReviewModal()" class="px-5 py-2.5 rounded-xl bg-[#ff6900] hover:bg-[#e05d00] text-white font-black text-xs cursor-pointer">Siap Gas Besok! 🚀</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#111827] text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none transition-all duration-200 z-50 border border-white/10">Notifikasi</div>
 
   <script>
@@ -1412,6 +1618,9 @@
       INPUT_MATRIX_LIST.forEach(mx => { out[`${mx.key}_qty`] = Number(rec[`${mx.key}_qty`]) || 0; out[`${mx.key}_val`] = Number(rec[`${mx.key}_val`]) || 0; });
       WIC_STATUS_LIST.forEach(w => { out[w.key] = Number(rec[w.key]) || 0; });
       EXTRA_QTY_LIST.forEach(q => { out[q.key] = Number(rec[q.key]) || 0; });
+      out.activities = String(rec.activities || "").trim();
+      out.activity_other = String(rec.activity_other || "").trim();
+      out.activity_photo = String(rec.activity_photo || "").trim();
       return computeAllCategoryTotals(out);
     }
     function normalizeSingleTarget(rawObj) {
@@ -1486,10 +1695,17 @@
           </div>
         </div>
       `).join("");
-      document.getElementById("targetInputRowsContainer").innerHTML = MATRIX_LIST.map(mx => mx.isTotal
-        ? `<div class="p-3.5 rounded-xl bg-orange-50/80 border-2 border-orange-300 space-y-2"><span class="text-xs font-black text-gray-900">${mx.label} · Value Only</span><input type="text" inputmode="numeric" id="tgt_${mx.key}_val" required class="input-field font-bold" oninput="formatRupiahInput(this)" /></div>`
-        : `<div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2"><span class="text-xs font-black text-gray-900">${mx.label}</span><div class="grid grid-cols-2 gap-2.5"><input type="text" inputmode="numeric" id="tgt_${mx.key}_qty" required class="input-field font-bold" oninput="formatRupiahInput(this)" /><input type="text" inputmode="numeric" id="tgt_${mx.key}_val" required class="input-field font-bold" oninput="formatRupiahInput(this)" /></div></div>`
-      ).join("");
+      document.getElementById("targetInputRowsContainer").innerHTML = MATRIX_LIST.map(mx => {
+        const tgtLabel = mx.label.replace(/Kontribusi/gi, "Target");
+        if (mx.isTotal) {
+          return `<div class="p-3.5 rounded-xl bg-orange-50/80 border-2 border-orange-300 space-y-2"><span class="text-xs font-black text-gray-900">${tgtLabel} · Value Only</span><div><label class="block text-[10px] font-bold text-gray-600 mb-1">Target Value (Rp)</label><input type="text" inputmode="numeric" id="tgt_${mx.key}_val" placeholder="Rp" required class="input-field font-bold" oninput="formatRupiahInput(this)" /></div></div>`;
+        }
+        const firstInputLabel = mx.hasArSob ? "Target AR (%)" : "Target Qty";
+        const firstPlaceholder = mx.hasArSob ? "Contoh: 25" : "Qty";
+        const firstInputMode = mx.hasArSob ? "decimal" : "numeric";
+        const firstOnInput = mx.hasArSob ? "" : `oninput="formatRupiahInput(this)"`;
+        return `<div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2"><span class="text-xs font-black text-gray-900">${tgtLabel}</span><div class="grid grid-cols-2 gap-2.5"><div><label class="block text-[10px] font-bold text-gray-600 mb-1">${firstInputLabel}</label><input type="text" inputmode="${firstInputMode}" id="tgt_${mx.key}_qty" placeholder="${firstPlaceholder}" required class="input-field font-bold" ${firstOnInput} /></div><div><label class="block text-[10px] font-bold text-gray-600 mb-1">Target Value (Rp)</label><input type="text" inputmode="numeric" id="tgt_${mx.key}_val" placeholder="Rp" required class="input-field font-bold" oninput="formatRupiahInput(this)" /></div></div></div>`;
+      }).join("");
     }
 
     function refreshAllPromotorDropdowns() {
@@ -2499,6 +2715,186 @@
       const spanDays = Math.max(1, Math.floor((new Date(`${e}T00:00:00`) - new Date(`${s}T00:00:00`)) / 86400000) + 1);
       return { totalDaysInMonth, spanDays, factor: totalDaysInMonth / spanDays };
     }
+    let currentActivityPhotoBase64 = "";
+
+    function toggleOtherActivityInput() {
+      const checked = document.getElementById("chk_activity_other")?.checked;
+      document.getElementById("in_activity_other_wrap")?.classList.toggle("hidden", !checked);
+    }
+
+    function handleActivityPhotoSelect(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentActivityPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("in_activity_photo_preview").src = currentActivityPhotoBase64;
+          document.getElementById("in_activity_photo_preview_wrap").classList.remove("hidden");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearActivityPhoto() {
+      currentActivityPhotoBase64 = "";
+      const inp = document.getElementById("in_activity_photo");
+      if (inp) inp.value = "";
+      const prev = document.getElementById("in_activity_photo_preview");
+      if (prev) prev.src = "";
+      document.getElementById("in_activity_photo_preview_wrap")?.classList.add("hidden");
+    }
+
+    function getSelectedActivitiesData() {
+      const list = Array.from(document.querySelectorAll('input[name="in_activity"]:checked')).map(el => el.value);
+      const otherVal = (document.getElementById("in_activity_other")?.value || "").trim();
+      const formatted = list.map(v => v === "Lainnya" && otherVal ? `Lainnya: ${otherVal}` : v);
+      return { activities: formatted.join(", "), activity_other: otherVal, activity_photo: currentActivityPhotoBase64 };
+    }
+
+    function getRemainingDaysInMonth(refDateIso) {
+      const d = parseLocalIsoDate(refDateIso || todayISO);
+      const totalDays = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      return Math.max(1, totalDays - d.getDate() + 1);
+    }
+
+    function getMotivationByMatrix(key, ratio) {
+      const pool = {
+        device: [
+          "Fokus gali kebutuhan customer & tawarkan opsi terbaik, jangan ragu closing unit!",
+          "Setiap walk-in adalah peluang emas—tingkatkan percaya diri saat pitching device.",
+          "Kuasai keunggulan produk & promo cicilan agar customer makin yakin bawa pulang device."
+        ],
+        accessories: [
+          "Jangan pernah lewatkan add-on accessories—bundling kecil bikin margin & AR makin tebal!",
+          "Biasakan tawarkan casing, TWS, atau charger setiap kali customer deal unit.",
+          "Cuan besar sering datang dari attach rate accessories—ayo makin aktif cross-selling!"
+        ],
+        tecprotec: [
+          "Lindungi device customer dengan Tecprotec—edukasi risiko bikin customer lebih tenang & AR naik.",
+          "Jangan lupa sebutkan manfaat proteksi layar & cairan di setiap closingan HP.",
+          "Offering Tecprotec itu soal konsistensi: makin sering ditawarkan, makin tinggi closing-nya!"
+        ],
+        indosat: [
+          "Optimalkan offering kartu & paket data Indosat di setiap transaksi device baru.",
+          "Jangan biarkan customer keluar tanpa ditawari paket aktif Indosat yang cocok.",
+          "Konsistensi nawarin operator di meja kasir/demo bisa bantu kejar gap dengan cepat."
+        ],
+        xl: [
+          "Gas terus edukasi keunggulan jaringan & promo paket XL ke setiap customer!",
+          "Coba tawarkan bundling XL langsung saat setup awal device customer.",
+          "Peluang operator XL masih lebar—ayo makin tajam saat closing add-on."
+        ],
+        telkomsel: [
+          "Manfaatkan kekuatan brand Telkomsel untuk bantu tutup kekurangan target operator.",
+          "Tawarkan paket perdana atau bundling Telkomsel dengan simpel & jelas ke customer.",
+          "Setiap transaksi device adalah momen pas buat nawarin kartu aktif Telkomsel."
+        ],
+        medpoin: [
+          "Edukasi keuntungan Medpoin secara singkat biar customer langsung tertarik ikut.",
+          "Jangan lupa follow-up & tawarkan Medpoin sebagai nilai tambah belanja di toko.",
+          "Sedikit ekstra penjelasan di akhir transaksi bisa dongkrak capaian Medpoin!"
+        ],
+        all_category: [
+          "Tetap tenang, jaga energi positif, dan maksimalkan setiap customer yang masuk hari demi hari!",
+          "Perjalanan bulan ini masih bisa dikejar—kuncinya konsisten nawarin & jangan menyerah.",
+          "Fokus ke proses yang rapi: sapa ramah, gali kebutuhan, bundling rapi, pasti closing!"
+        ]
+      };
+      const list = pool[key] || pool.all_category;
+      const idx = ratio < 0.4 ? 0 : (ratio < 0.75 ? 1 : 2);
+      return list[idx] || list[0];
+    }
+
+    function buildIndividualWejangan(staffName, refDateIso) {
+      const mStart = getMonthStartISO(refDateIso);
+      const mEnd = refDateIso;
+      const remDays = getRemainingDaysInMonth(refDateIso);
+      const summed = sumMatrix(reports.map(normalizeReportRecord).filter(r => r.date >= mStart && r.date <= mEnd && r.staff.toLowerCase() === staffName.toLowerCase()));
+      const st = getStaffTarget(staffName);
+      const gaps = [];
+      MATRIX_LIST.forEach(mx => {
+        const targetVal = Number(st[`${mx.key}_val`]) || 0;
+        const actualVal = Number(summed[`${mx.key}_val`]) || 0;
+        const targetQty = Number(st[`${mx.key}_qty`]) || 0;
+        const actualQty = Number(summed[`${mx.key}_qty`]) || 0;
+        if (targetVal > 0 && actualVal < targetVal) {
+          const gapVal = targetVal - actualVal;
+          const dailyVal = Math.ceil(gapVal / remDays);
+          const gapQty = (!mx.isTotal && !mx.hasArSob && targetQty > actualQty) ? (targetQty - actualQty) : 0;
+          const dailyQty = gapQty > 0 ? Math.ceil(gapQty / remDays) : 0;
+          const ratio = targetVal > 0 ? actualVal / targetVal : 0;
+          const motivation = getMotivationByMatrix(mx.key, ratio);
+          gaps.push({ key: mx.key, label: mx.label.replace(/Kontribusi/gi, "Target"), gapVal, dailyVal, gapQty, dailyQty, ratio, motivation });
+        }
+      });
+      return { remDays, gaps };
+    }
+
+    function renderWejanganTable(staffStats) {
+      const remDays = getRemainingDaysInMonth(endDate);
+      const badge = document.getElementById("wejanganRemainingDaysBadge");
+      if (badge) badge.textContent = `Sisa hari bulan ini: ${remDays} hari`;
+      const tbody = document.getElementById("wejanganTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = staffStats.map(s => {
+        const { gaps } = buildIndividualWejangan(s.name, endDate);
+        if (!gaps.length) {
+          return `<tr><td class="py-2.5 px-3 font-extrabold sticky left-0 bg-white">${escapeHtmlSafe(s.name)}</td><td class="py-2.5 px-3 text-emerald-700 font-bold">✅ Semua target sudah aman / belum diset</td><td class="py-2.5 px-3 text-emerald-800 font-medium">Luar biasa! Pertahankan semangat, energi positif, dan konsistensi pelayanan terbaik setiap hari!</td></tr>`;
+        }
+        const gapHtml = gaps.map(g => `<div>• <strong>${g.label}</strong>: kurang Rp ${formatNumber(g.gapVal)} <span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-black">Besok min. Rp ${formatNumber(g.dailyVal)}${g.dailyQty > 0 ? ` (${formatNumber(g.dailyQty)} unit)` : ""}</span></div>`).join("");
+        const motivationHtml = gaps.map(g => `<div>💡 ${escapeHtmlSafe(g.motivation)}</div>`).join("");
+        return `<tr class="hover:bg-rose-50/40"><td class="py-2.5 px-3 font-extrabold sticky left-0 bg-white">${escapeHtmlSafe(s.name)} <span class="px-1.5 py-0.5 rounded text-[10px] border ${activeDashboardRole === "ERO" ? "bg-indigo-100 text-indigo-800 border-indigo-200" : getBrandBadgeStyle(s.brand)}">${activeDashboardRole === "ERO" ? "ERO" : s.brand}</span></td><td class="py-2.5 px-3 space-y-1">${gapHtml}</td><td class="py-2.5 px-3 space-y-1.5 text-gray-800 font-medium">${motivationHtml}</td></tr>`;
+      }).join("");
+    }
+
+    function renderActivityEvidenceTable(rangeReports) {
+      const elPeriod = document.getElementById("activityPeriodText");
+      if (elPeriod) elPeriod.textContent = startDate === endDate ? startDate : `${startDate} s/d ${endDate}`;
+      const tbody = document.getElementById("activityTableBody");
+      if (!tbody) return;
+      const rows = rangeReports.filter(r => r.activities || r.activity_photo).sort((a, b) => b.date.localeCompare(a.date));
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-gray-500 font-semibold">Belum ada laporan activity pada periode ini.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `<tr>
+        <td class="py-2.5 px-3 font-bold whitespace-nowrap">${r.date}</td>
+        <td class="py-2.5 px-3 font-extrabold whitespace-nowrap">${escapeHtmlSafe(r.staff)} <span class="px-1.5 py-0.5 rounded text-[10px] border ${getBrandBadgeStyle(r.brand)}">${escapeHtmlSafe(r.brand)}</span></td>
+        <td class="py-2.5 px-3 font-semibold text-gray-800">${escapeHtmlSafe(r.activities || "-")}</td>
+        <td class="py-2.5 px-3 text-center">${r.activity_photo ? `<a href="${r.activity_photo}" target="_blank" class="inline-block"><img src="${r.activity_photo}" alt="Evidence" class="h-14 w-14 object-cover rounded-lg border border-gray-300 mx-auto" /></a>` : `<span class="text-gray-400 text-[11px]">Tidak ada foto</span>`}</td>
+      </tr>`).join("");
+    }
+
+    function showPostSaveReviewModal(staffName, dateIso) {
+      const { remDays, gaps } = buildIndividualWejangan(staffName, dateIso);
+      document.getElementById("postSaveReviewTitle").textContent = `Review & Target Besok untuk ${staffName}`;
+      const body = document.getElementById("postSaveReviewBody");
+      if (!gaps.length) {
+        body.innerHTML = `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">Mantap! Semua target bulanan yang sudah diset berada di jalur aman. Pertahankan semangat dan konsistensi terbaikmu!</div>`;
+      } else {
+        body.innerHTML = `<div class="flex items-center justify-between gap-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs font-extrabold text-rose-800"><span>🎯 Target Jualan Besok (agar capai target bulan ini)</span><span>Sisa ${remDays} hari</span></div>` +
+          `<p class="font-semibold text-gray-700 text-xs">Setiap kekurangan adalah ruang untuk tumbuh. Ini estimasi minimal jualan besok &amp; catatan motivasi sesuai fokus salesmu:</p>` +
+          gaps.map(g => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1"><div class="flex flex-wrap items-center justify-between gap-1 font-extrabold text-gray-900"><span>${g.label}</span><span class="capture-center-box inline-flex items-center justify-center px-2.5 py-1 rounded bg-rose-600 text-white text-[11px] font-black leading-none"><span class="capture-rose-text">Besok min. Rp ${formatNumber(g.dailyVal)}${g.dailyQty > 0 ? ` (${formatNumber(g.dailyQty)} unit)` : ""}</span></span></div><div class="text-[11px] text-rose-700 font-bold">Total kekurangan: Rp ${formatNumber(g.gapVal)}${g.gapQty > 0 ? ` (${formatNumber(g.gapQty)} unit)` : ""}</div><div class="text-xs text-gray-700 font-medium">💡 ${escapeHtmlSafe(g.motivation)}</div></div>`).join("");
+      }
+      const m = document.getElementById("postSaveReviewModal");
+      m.classList.remove("hidden"); m.classList.add("flex");
+    }
+
+    function closePostSaveReviewModal() {
+      const m = document.getElementById("postSaveReviewModal");
+      m.classList.add("hidden"); m.classList.remove("flex");
+    }
+
     function renderDashboard() {
       const brand = document.getElementById("filterBrand").value, staff = document.getElementById("filterStaff").value;
       const meta = getRangeRunRateMeta(startDate, endDate);
@@ -2540,13 +2936,13 @@
         const deficitVal = Math.max(0, tv - val);
         const deficitQty = Math.max(0, (activeTgt[`${mx.key}_qty`] || 0) - qty);
         const pct = tv > 0 ? Math.min(100, (val / tv) * 100) : 0;
-        const arSob = mx.hasArSob ? (() => { const { ar, sob } = calcArSob(activeSum, mx.key); return `<div class="grid grid-cols-2 gap-2 mt-2 bg-orange-50 rounded-lg px-2 py-1.5 text-[10px] font-black text-[#ff6900]"><div>AR: ${formatPct(ar)}</div><div>SOB: ${formatPct(sob)}</div></div>`; })() : "";
+        const arSob = mx.hasArSob ? (() => { const { ar, sob } = calcArSob(activeSum, mx.key); return `<div class="kpi-ar-sob-bar grid grid-cols-2 gap-2 mt-2.5 bg-orange-50 rounded-lg px-2.5 text-[10px] font-black text-[#ff6900]"><div>AR: ${formatPct(ar)}</div><div>SOB: ${formatPct(sob)}</div></div>`; })() : "";
         const deficitText = tv > 0
           ? (val >= tv
               ? `<span class="text-emerald-700 font-extrabold">Surplus: +Rp ${formatNumber(val - tv)}</span>`
               : `<span class="text-red-600 font-extrabold">Kurang: Rp ${formatNumber(deficitVal)}</span>`)
           : `<span class="text-gray-400 font-semibold">Kurang: -</span>`;
-        return `<div class="card-box p-4"><div class="flex justify-between text-xs font-black"><span>${mx.label}</span><span class="px-1.5 py-0.5 rounded bg-orange-100 text-[#ff6900] text-[10px]">${mx.tag}</span></div><div class="text-lg font-black mt-2">Rp ${formatNumber(val)}</div><div class="text-[11px] text-gray-500">Qty: ${formatNumber(qty)} · Target: Rp ${formatNumber(tv)}</div><div class="mt-2 pt-2 border-t border-gray-100 space-y-1 text-[11px]"><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Estimasi Sales</span><span class="font-extrabold text-sky-800">Rp ${formatNumber(estVal)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Est. Qty</span><span class="font-bold text-gray-700">${formatNumber(estQty)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Kekurangan</span>${deficitText}</div>${!mx.isTotal ? `<div class="flex items-center justify-between gap-1 text-[10px] text-gray-500"><span>Kurang Qty</span><span class="font-bold">${formatNumber(deficitQty)}</span></div>` : ""}</div>${arSob}<div class="w-full h-1.5 bg-gray-100 rounded-full mt-2.5 overflow-hidden"><div class="h-full bg-[#ff6900]" style="width:${pct}%"></div></div></div>`;
+        return `<div class="card-box p-4"><div class="flex items-start justify-between gap-2 text-xs font-black"><span class="leading-snug">${mx.label}</span><span class="kpi-tag-badge shrink-0 rounded bg-orange-100 text-[#ff6900] text-[10px] font-black">${mx.tag}</span></div><div class="text-lg font-black mt-2">Rp ${formatNumber(val)}</div><div class="text-[11px] text-gray-500">Qty: ${formatNumber(qty)} · Target: Rp ${formatNumber(tv)}</div><div class="mt-2 pt-2 border-t border-gray-100 space-y-1 text-[11px]"><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Estimasi Sales</span><span class="font-extrabold text-sky-800">Rp ${formatNumber(estVal)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Est. Qty</span><span class="font-bold text-gray-700">${formatNumber(estQty)}</span></div><div class="flex items-center justify-between gap-1"><span class="text-gray-500 font-semibold">Kekurangan</span>${deficitText}</div>${!mx.isTotal ? `<div class="flex items-center justify-between gap-1 text-[10px] text-gray-500"><span>Kurang Qty</span><span class="font-bold">${formatNumber(deficitQty)}</span></div>` : ""}</div>${arSob}<div class="w-full h-1.5 bg-gray-100 rounded-full mt-2.5 overflow-hidden"><div class="h-full bg-[#ff6900]" style="width:${pct}%"></div></div></div>`;
       }).join("");
 
       const allRange = getRangeReports(startDate, endDate, "ALL", brand, activeDashboardRole);
@@ -2566,6 +2962,8 @@
       renderWicDashboard(activeSum, staffStats, teamTot);
       renderSpotlightCards(staffStats);
       renderStaffSummaryTable(staffStats, teamTot);
+      renderWejanganTable(staffStats);
+      renderActivityEvidenceTable(allRange);
     }
 
     function renderWicDashboard(activeSum, staffStats, teamTot) {
@@ -2645,6 +3043,11 @@
       WIC_STATUS_LIST.forEach(w => { document.getElementById(`in_${w.key}`).value = ""; });
       EXTRA_QTY_LIST.forEach(q => { const el = document.getElementById(`in_${q.key}`); if (el) el.value = ""; });
       document.getElementById("in_lose_reason").value = "";
+      document.querySelectorAll('input[name="in_activity"]').forEach(c => c.checked = false);
+      const otherInp = document.getElementById("in_activity_other");
+      if (otherInp) otherInp.value = "";
+      document.getElementById("in_activity_other_wrap")?.classList.add("hidden");
+      clearActivityPhoto();
       updateInputAllCategoryPreview(); updateInputWicPreview();
     }
     function filterInputStaffOptions(q) {
@@ -2697,6 +3100,7 @@
         const qtyVal = parseNumberInput(document.getElementById(`in_${q.key}`)?.value);
         payload[q.key] = mode === "add" && existing ? (Number(existing[q.key]) || 0) + qtyVal : qtyVal;
       });
+      Object.assign(payload, getSelectedActivitiesData());
       const rec = normalizeReportRecord(payload);
       reports = deduplicateReportsList(reports).filter(r => makeReportKey(r.date, r.staff) !== makeReportKey(date, staff));
       reports.push(rec);
@@ -2706,6 +3110,7 @@
       renderStaffInputChecklist(date);
       renderDashboard();
       showToast("✅ Report tersimpan ke Google Sheets! Data tetap di form.");
+      showPostSaveReviewModal(staff, date);
     }
     function setStatusFilterMode(mode) {
       statusFilterMode = mode;
@@ -2826,7 +3231,13 @@
       setTargetInputsDisabled(true);
       MATRIX_LIST.forEach(mx => {
         const q = document.getElementById(`tgt_${mx.key}_qty`), v = document.getElementById(`tgt_${mx.key}_val`);
-        if (q) q.value = st[`${mx.key}_qty`] ? st[`${mx.key}_qty`].toLocaleString("id-ID") : "";
+        if (q) {
+          if (mx.hasArSob) {
+            q.value = st[`${mx.key}_qty`] ? String(st[`${mx.key}_qty`]) : "";
+          } else {
+            q.value = st[`${mx.key}_qty`] ? st[`${mx.key}_qty`].toLocaleString("id-ID") : "";
+          }
+        }
         if (v) v.value = st[`${mx.key}_val`] ? st[`${mx.key}_val`].toLocaleString("id-ID") : "";
       });
     }
@@ -2837,7 +3248,16 @@
     async function submitTargetsToCloud(e) {
       e.preventDefault();
       const name = document.getElementById("targetPromotorSelect").value || activeTargetPromotor;
-      const raw = {}; MATRIX_LIST.forEach(mx => { raw[`${mx.key}_qty`] = parseNumberInput(document.getElementById(`tgt_${mx.key}_qty`)?.value); raw[`${mx.key}_val`] = parseNumberInput(document.getElementById(`tgt_${mx.key}_val`)?.value); });
+      const raw = {}; MATRIX_LIST.forEach(mx => {
+        const qEl = document.getElementById(`tgt_${mx.key}_qty`);
+        const vEl = document.getElementById(`tgt_${mx.key}_val`);
+        if (mx.hasArSob) {
+          raw[`${mx.key}_qty`] = qEl ? (parseFloat(String(qEl.value).replace(",", ".")) || 0) : 0;
+        } else {
+          raw[`${mx.key}_qty`] = parseNumberInput(qEl?.value);
+        }
+        raw[`${mx.key}_val`] = parseNumberInput(vEl?.value);
+      });
       targetsByStaff[getTargetKey(name, activeTargetMonth)] = normalizeSingleTarget(raw);
       targetsByStaff[name] = normalizeSingleTarget(raw);
       isTargetEditMode = false; setTargetInputsDisabled(true);
@@ -2906,7 +3326,7 @@
       '  "all_category_qty", "all_category_val",',
       '  "wic_deal", "wic_lose_promo", "wic_lose_stock", "wic_lose_tanya", "wic_reject_financing", "wic_total",',
       '  "csi_qty", "google_review_qty",',
-      '  "lose_reason", "updated_at"',
+      '  "lose_reason", "activities", "activity_other", "activity_photo", "updated_at"',
       '];',
       '',
       'function getOrCreateSheet_(name, headers) {',
@@ -3023,7 +3443,7 @@
       '    Number(item.wic_lose_stock) || 0, Number(item.wic_lose_tanya) || 0,',
       '    Number(item.wic_reject_financing) || 0, Number(item.wic_total) || 0,',
       '    Number(item.csi_qty) || 0, Number(item.google_review_qty) || 0,',
-      '    String(item.lose_reason || ""), new Date().toISOString()',
+      '    String(item.lose_reason || ""), String(item.activities || ""), String(item.activity_other || ""), String(item.activity_photo || ""), new Date().toISOString()',
       '  ];',
       '  const lastRow = sh.getLastRow();',
       '  if (lastRow >= 2) {',
@@ -3113,11 +3533,22 @@
 
     // ==================== CAPTURE HD (ANTI TERPOTONG) ====================
     let _lastCapturedBlob = null, _lastCapturedDataUrl = "", _lastCapturedFileName = "capture.png";
+    function triggerDirectImageDownload(dataUrl, blob, fileName, title) {
+      const safeName = /\.png$/i.test(fileName) ? fileName : `${fileName}.png`;
+      const objectUrl = blob ? URL.createObjectURL(blob) : dataUrl;
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = safeName;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (blob) setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+      showToast(`📥 ${title} tersimpan sebagai ${safeName} (cek Downloads/Galeri).`);
+    }
     function openCapturePreviewModal(dataUrl, blob, fileName, title) {
       _lastCapturedDataUrl = dataUrl; _lastCapturedBlob = blob; _lastCapturedFileName = fileName;
-      document.getElementById("capturePreviewImg").src = dataUrl;
-      document.getElementById("capturePreviewTitle").textContent = title;
-      const m = document.getElementById("capturePreviewModal"); m.classList.remove("hidden"); m.classList.add("flex");
+      triggerDirectImageDownload(dataUrl, blob, fileName, title);
     }
     function closeCapturePreviewModal() { const m = document.getElementById("capturePreviewModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
     function downloadCapturedImageFromModal() { const a = document.createElement("a"); a.href = _lastCapturedDataUrl; a.download = _lastCapturedFileName; a.click(); }
@@ -3170,12 +3601,28 @@
       });
       stickyEls.forEach(s => { s.style.position = "static"; s.style.left = "auto"; });
       chips.forEach(ch => {
-        if (ch.classList.contains("capture-badge") || ch.classList.contains("capture-pill")) {
-          ch.style.display = "inline-block";
-          ch.style.lineHeight = "1.2";
-          ch.style.paddingTop = "4px";
-          ch.style.paddingBottom = "6px";
+        if (ch.classList.contains("capture-badge") || ch.classList.contains("capture-pill") || ch.classList.contains("capture-center-box")) {
+          const isKpiPill = Boolean(ch.closest("#kpiCardsGrid"));
+          ch.style.display = "inline-flex";
+          ch.style.alignItems = "center";
+          ch.style.justifyContent = "center";
+          ch.style.textAlign = "center";
+          ch.style.lineHeight = "1.15";
+          ch.style.whiteSpace = isKpiPill ? "normal" : "nowrap";
+          ch.style.paddingTop = isKpiPill ? "5px" : "0px";
+          ch.style.paddingBottom = isKpiPill ? "7px" : "0px";
+          ch.style.minHeight = "24px";
         }
+      });
+      el.querySelectorAll('span[class*="bg-rose-600"]').forEach(rb => {
+        rb.style.display = "inline-block";
+        rb.style.lineHeight = "1.15";
+        rb.style.paddingTop = "2px";
+        rb.style.paddingBottom = "5px";
+        rb.style.paddingLeft = "12px";
+        rb.style.paddingRight = "12px";
+        rb.style.minHeight = "28px";
+        rb.style.transform = "translateY(-2px)";
       });
       closingCards.forEach(card => { card.style.overflow = "visible"; card.style.paddingBottom = "14px"; });
 
@@ -3228,6 +3675,49 @@
               node.style.position = "static";
               node.style.left = "auto";
             });
+            clonedDoc.querySelectorAll('.capture-pill, .capture-badge, .capture-center-box').forEach(node => {
+              if (node.classList.contains("kpi-tag-badge")) return;
+              node.style.display = "inline-flex";
+              node.style.alignItems = "center";
+              node.style.justifyContent = "center";
+              node.style.textAlign = "center";
+              node.style.lineHeight = "1.15";
+              node.style.whiteSpace = "nowrap";
+              node.style.paddingTop = "0px";
+              node.style.paddingBottom = "0px";
+              node.style.minHeight = "26px";
+            });
+            clonedDoc.querySelectorAll('#kpiCardsGrid .kpi-tag-badge').forEach(node => {
+              node.style.display = "table";
+              node.style.maxWidth = "118px";
+              node.style.padding = "4px 9px 7px 9px";
+              node.style.lineHeight = "1.15";
+              node.style.textAlign = "center";
+            });
+            clonedDoc.querySelectorAll('#kpiCardsGrid .kpi-ar-sob-bar').forEach(node => {
+              node.style.display = "table";
+              node.style.width = "100%";
+              node.style.tableLayout = "fixed";
+              node.style.height = "30px";
+              node.style.padding = "0 8px";
+            });
+            clonedDoc.querySelectorAll('#kpiCardsGrid .kpi-ar-sob-bar > div').forEach(node => {
+              node.style.display = "table-cell";
+              node.style.verticalAlign = "middle";
+              node.style.textAlign = "center";
+              node.style.paddingBottom = "3px";
+              node.style.lineHeight = "1.15";
+            });
+            clonedDoc.querySelectorAll('#postSaveReviewCaptureArea span[class*="bg-rose-600"]').forEach(node => {
+              node.style.display = "inline-block";
+              node.style.lineHeight = "1.15";
+              node.style.paddingTop = "2px";
+              node.style.paddingBottom = "5px";
+              node.style.paddingLeft = "12px";
+              node.style.paddingRight = "12px";
+              node.style.minHeight = "28px";
+              node.style.transform = "translateY(-2px)";
+            });
           }
         });
         const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
@@ -3261,6 +3751,11 @@
     function captureScheduleSectionForWhatsApp(src) { captureElementToWhatsApp(document.getElementById(src === "edit" ? "editScheduleCaptureArea" : "dashScheduleCaptureArea"), `Jadwal_${editScheduleMonday}`, "Jadwal Mingguan"); }
     function captureCheckDateForWhatsApp() { captureElementToWhatsApp(document.getElementById("checkDateCaptureArea"), `Status_${statusCheckDate}`, "Status Input"); }
     function captureRekapMatrixForWhatsApp() { captureElementToWhatsApp(document.getElementById("dashRekapMatrixCaptureArea"), `Rekap_${startDate}`, "Rekap 8 Matrix"); }
+    function capturePostSaveReviewForWhatsApp() {
+      const area = document.getElementById("postSaveReviewCaptureArea");
+      const titleText = (document.getElementById("postSaveReviewTitle")?.textContent || "Target_Besok").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      captureElementToWhatsApp(area, `Review_${titleText}_${statusCheckDate}`, "Review & Target Besok");
+    }
 
     // ==================== PWA INSTALL (CHROME DESKTOP & ANDROID) ====================
     let deferredInstallPrompt = null;
