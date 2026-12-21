@@ -1686,6 +1686,7 @@
       out.activities = String(rec.activities || "").trim();
       out.activity_other = String(rec.activity_other || "").trim();
       out.activity_photo = String(rec.activity_photo || "").trim();
+      out.updated_at = String(rec.updated_at || new Date().toISOString());
       return computeAllCategoryTotals(out);
     }
     function normalizeSingleTarget(rawObj) {
@@ -2335,7 +2336,11 @@
 
     function refreshCurrentTabUI() {
       renderDashboard();
-      if (!document.getElementById("tabInput").classList.contains("hidden")) prefillFormFromExisting();
+      if (!document.getElementById("tabInput").classList.contains("hidden")) {
+        // Hanya update checklist status, JANGAN timpa kolom input yang sedang diisi tim!
+        const checkDate = document.getElementById("statusCheckDate")?.value || statusCheckDate;
+        renderStaffInputChecklist(checkDate);
+      }
       if (!document.getElementById("tabSchedule").classList.contains("hidden")) renderEditScheduleTable();
       if (!document.getElementById("tabTarget").classList.contains("hidden")) populateTargetForm();
       if (!document.getElementById("tabPromotor").classList.contains("hidden")) renderPromotorManagementList();
@@ -3572,7 +3577,23 @@
     }
 
     function makeReportKey(d, s) { return `${normalizeClientDate(d)}__${String(s || "").trim().toLowerCase()}`; }
-    function deduplicateReportsList(list) { const m = new Map(); (list || []).forEach(r => { const n = normalizeReportRecord(r); if (n.date && n.staff) m.set(makeReportKey(n.date, n.staff), n); }); return Array.from(m.values()); }
+    function deduplicateReportsList(list) {
+      const m = new Map();
+      (list || []).forEach(r => {
+        const n = normalizeReportRecord(r);
+        if (!n.date || !n.staff) return;
+        const k = makeReportKey(n.date, n.staff);
+        const prev = m.get(k);
+        if (!prev) {
+          m.set(k, n);
+        } else {
+          const prevTime = prev.updated_at ? new Date(prev.updated_at).getTime() : 0;
+          const currTime = n.updated_at ? new Date(n.updated_at).getTime() : 0;
+          if (isNaN(prevTime) || currTime >= prevTime) m.set(k, n);
+        }
+      });
+      return Array.from(m.values());
+    }
     function getExistingReportRecord(staff, date) { return deduplicateReportsList(reports).find(r => makeReportKey(r.date, r.staff) === makeReportKey(date, staff)) || null; }
     function onInputDateChange(v) { if (!v) return; statusCheckDate = v; document.getElementById("inDate").value = v; document.getElementById("statusCheckDate").value = v; prefillFormFromExisting(); }
     function onStatusCheckDateChange(v) { if (!v) return; statusCheckDate = v; document.getElementById("inDate").value = v; document.getElementById("statusCheckDate").value = v; prefillFormFromExisting(); }
@@ -3662,6 +3683,7 @@
         payload[q.key] = mode === "add" && existing ? (Number(existing[q.key]) || 0) + qtyVal : qtyVal;
       });
       Object.assign(payload, getSelectedActivitiesData());
+      payload.updated_at = new Date().toISOString();
       const rec = normalizeReportRecord(payload);
       reports = deduplicateReportsList(reports).filter(r => makeReportKey(r.date, r.staff) !== makeReportKey(date, staff));
       reports.push(rec);
@@ -4492,7 +4514,9 @@
             const el = document.querySelector(sel);
             return el && !el.classList.contains("hidden");
           });
-        if (modalOpen) return;
+        const inputTabOpen = !document.getElementById("tabInput")?.classList.contains("hidden");
+        const activeTag = document.activeElement?.tagName;
+        if (modalOpen || (inputTabOpen && (activeTag === "INPUT" || activeTag === "TEXTAREA"))) return;
         syncAllWithCloud(false);
       }, 45000);
       document.addEventListener("visibilitychange", () => {
