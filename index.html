@@ -1665,11 +1665,19 @@
       });
     }
     function normalizeClientDate(val, fallbackId) {
-      if (!val && fallbackId) {
-        const mId = String(fallbackId).match(/^(\d{4}-\d{2}-\d{2})_/);
+      // Prioritaskan tanggal dari ID (YYYY-MM-DD_Nama) agar kebal dari pergeseran timezone UTC Google Sheets
+      if (fallbackId) {
+        const mId = String(fallbackId).trim().match(/^(\d{4}-\d{2}-\d{2})_/);
         if (mId) return mId[1];
       }
       const s = String(val || "").trim();
+      if (!s) return "";
+      // Jika mengandung 'T' dan 'Z' (ISO UTC dari Google Sheets, misal 2026-12-20T17:00:00.000Z),
+      // konversi ke tanggal lokal WIB (bukan dipotong mentah .slice(0,10))!
+      if (/T.*Z$/i.test(s)) {
+        const dUtc = new Date(s);
+        if (!isNaN(dUtc.getTime())) return formatDateToIso(dUtc);
+      }
       const mIso = s.match(/^(\d{4}-\d{2}-\d{2})/);
       if (mIso) return mIso[1];
       const d = new Date(s);
@@ -4061,6 +4069,8 @@
       '    }',
       '  }',
       '  sh.appendRow(rowVals);',
+      '  const newRowIdx = sh.getLastRow();',
+      '  sh.getRange(newRowIdx, 2).setNumberFormat("@").setValue(dateStr);',
       '}',
       '',
       'function upsertPromotorRow_(sh, matchName, newName, brand, wa, role) {',
