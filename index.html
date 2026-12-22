@@ -1031,7 +1031,6 @@
         <form id="monthlyTargetForm" onsubmit="submitTargetsToCloud(event)" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-orange-50/70 border border-orange-200/80 rounded-xl px-4 py-2.5">
             <div class="text-xs font-extrabold text-gray-900">Target untuk: <span id="activeTargetPromotorLabel" class="text-[#ff6900] font-black">-</span></div>
-            <button type="button" onclick="autoSumAllCategoryTarget()" class="text-xs font-extrabold bg-white hover:bg-orange-100 border border-orange-300 text-gray-900 px-3 py-1.5 rounded-lg cursor-pointer">🧮 Hitung Otomatis All Category</button>
           </div>
           <div id="targetInputRowsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
           <div class="pt-3 flex flex-wrap items-center justify-between gap-3">
@@ -1705,15 +1704,23 @@
       });
       return computeAllCategoryTotals(base);
     }
-    function getStaffTarget(staffName) {
-      const k = Object.keys(targetsByStaff).find(x => x.trim().toLowerCase() === String(staffName || "").trim().toLowerCase());
-      return normalizeSingleTarget(k ? targetsByStaff[k] : {});
+    function getStaffTarget(staffName, refDateIso = null) {
+      const cleanName = String(staffName || "").trim().toLowerCase();
+      if (!cleanName) return normalizeSingleTarget({});
+      const dateStr = normalizeClientDate(refDateIso || endDate || getTodayISO());
+      const mm = dateStr && dateStr.length >= 7 ? dateStr.slice(5, 7) : activeTargetMonth;
+      const monthKeyLower = `${cleanName}__${mm}`;
+      const kMonth = Object.keys(targetsByStaff).find(x => x.trim().toLowerCase() === monthKeyLower);
+      if (kMonth && targetsByStaff[kMonth]) return normalizeSingleTarget(targetsByStaff[kMonth]);
+      const kPlain = Object.keys(targetsByStaff).find(x => x.trim().toLowerCase() === cleanName);
+      return normalizeSingleTarget(kPlain ? targetsByStaff[kPlain] : {});
     }
-    function getAggregatedTargets(staffFilter = "ALL", brandFilter = "ALL", roleFilter = null) {
-      if (staffFilter && staffFilter !== "ALL") return getStaffTarget(staffFilter);
+    function getAggregatedTargets(staffFilter = "ALL", brandFilter = "ALL", roleFilter = null, refDateIso = null) {
+      const refDate = refDateIso || endDate || getTodayISO();
+      if (staffFilter && staffFilter !== "ALL") return getStaffTarget(staffFilter, refDate);
       const sum = buildEmptyMatrixTotals();
       getFilteredPromotorsByBrand(brandFilter, roleFilter).forEach(p => {
-        const st = getStaffTarget(p.name);
+        const st = getStaffTarget(p.name, refDate);
         MATRIX_LIST.forEach(mx => { sum[`${mx.key}_qty`] += Number(st[`${mx.key}_qty`]) || 0; sum[`${mx.key}_val`] += Number(st[`${mx.key}_val`]) || 0; });
       });
       return sum;
@@ -1772,7 +1779,7 @@
       document.getElementById("targetInputRowsContainer").innerHTML = MATRIX_LIST.map(mx => {
         const tgtLabel = mx.label.replace(/Kontribusi/gi, "Target");
         if (mx.isTotal) {
-          return `<div class="p-3.5 rounded-xl bg-orange-50/80 border-2 border-orange-300 space-y-2"><span class="text-xs font-black text-gray-900">${tgtLabel} · Value Only</span><div><label class="block text-[10px] font-bold text-gray-600 mb-1">Target Value (Rp)</label><input type="text" inputmode="numeric" id="tgt_${mx.key}_val" placeholder="Rp" required class="input-field font-bold" oninput="formatRupiahInput(this)" /></div></div>`;
+          return `<div class="p-3.5 rounded-xl bg-orange-50/80 border-2 border-orange-300 space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-black text-gray-900">${tgtLabel} · Value Only</span><button type="button" onclick="autoSumAllCategoryTarget()" class="text-[11px] font-extrabold bg-white hover:bg-orange-100 border border-orange-300 text-gray-900 px-2.5 py-1 rounded-lg cursor-pointer">🧮 Hitung Otomatis All Category</button></div><div><label class="block text-[10px] font-bold text-gray-600 mb-1">Target Value (Rp)</label><input type="text" inputmode="numeric" id="tgt_${mx.key}_val" placeholder="Rp" required class="input-field font-bold" oninput="formatRupiahInput(this)" /></div></div>`;
         }
         const firstInputLabel = mx.hasArSob ? "Target AR (%)" : "Target Qty";
         const firstPlaceholder = mx.hasArSob ? "Contoh: 25" : "Qty";
@@ -3287,7 +3294,7 @@
       const mEnd = refDateIso;
       const remDays = getRemainingDaysInMonth(refDateIso);
       const summed = sumMatrix(reports.map(normalizeReportRecord).filter(r => r.date >= mStart && r.date <= mEnd && r.staff.toLowerCase() === staffName.toLowerCase()));
-      const st = getStaffTarget(staffName);
+      const st = getStaffTarget(staffName, refDateIso);
       const gaps = [];
       MATRIX_LIST.forEach(mx => {
         const targetVal = Number(st[`${mx.key}_val`]) || 0;
@@ -3377,7 +3384,7 @@
       const brand = document.getElementById("filterBrand").value, staff = document.getElementById("filterStaff").value;
       const meta = getRangeRunRateMeta(startDate, endDate);
       const activeSum = sumMatrix(getRangeReports(startDate, endDate, staff, brand, activeDashboardRole));
-      const activeTgt = getAggregatedTargets(staff, brand, activeDashboardRole);
+      const activeTgt = getAggregatedTargets(staff, brand, activeDashboardRole, endDate);
       const scoped = getFilteredPromotorsByBrand(brand, activeDashboardRole);
       const rangeLabel = startDate === endDate ? startDate : `${startDate} s/d ${endDate}`;
       document.getElementById("runRateSummaryBadge").textContent = `Periode: ${rangeLabel} (${meta.spanDays} hr) · Est: ${meta.factor.toFixed(2)}x`;
@@ -3431,7 +3438,7 @@
         : scoped;
       const staffStats = filteredScoped.map(p => {
         const summed = sumMatrix(allRange.filter(r => r.staff.toLowerCase() === p.name.toLowerCase()));
-        const st = getStaffTarget(p.name);
+        const st = getStaffTarget(p.name, endDate);
         const pctByMatrix = {};
         MATRIX_LIST.forEach(mx => {
           if (mx.hasArSob) { const { ar, sob } = calcArSob(summed, mx.key); pctByMatrix[mx.key] = (ar + sob) / 2; }
@@ -3873,10 +3880,12 @@
         }
         raw[`${mx.key}_val`] = parseNumberInput(vEl?.value);
       });
-      targetsByStaff[getTargetKey(name, activeTargetMonth)] = normalizeSingleTarget(raw);
-      targetsByStaff[name] = normalizeSingleTarget(raw);
+      const normalizedTgt = normalizeSingleTarget(raw);
+      targetsByStaff[getTargetKey(name, activeTargetMonth)] = normalizedTgt;
+      targetsByStaff[name] = normalizedTgt;
       isTargetEditMode = false; setTargetInputsDisabled(true);
-      persistLocalState(); renderDashboard();
+      persistLocalState();
+      renderDashboard();
       const tgtPost = await postToGas({
         action: "saveTargets",
         staff: name,
@@ -4558,6 +4567,10 @@
       document.getElementById("inDate").value = statusCheckDate;
       document.getElementById("statusCheckDate").value = statusCheckDate;
       document.getElementById("teamReminderDate").value = teamReminderDate;
+      const curMonthMM = (new Date().getMonth() + 1).toString().padStart(2, "0");
+      activeTargetMonth = curMonthMM;
+      const tgtMonthEl = document.getElementById("targetMonthSelect");
+      if (tgtMonthEl) tgtMonthEl.value = curMonthMM;
       loadEditScheduleWeek(editScheduleMonday);
       populateTargetForm();
       renderPromotorManagementList();
