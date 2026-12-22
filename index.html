@@ -2350,7 +2350,7 @@
         renderStaffInputChecklist(checkDate);
       }
       if (!document.getElementById("tabSchedule").classList.contains("hidden")) renderEditScheduleTable();
-      if (!document.getElementById("tabTarget").classList.contains("hidden")) populateTargetForm();
+      if (!document.getElementById("tabTarget").classList.contains("hidden") && !isTargetEditMode) populateTargetForm();
       if (!document.getElementById("tabPromotor").classList.contains("hidden")) renderPromotorManagementList();
     }
 
@@ -2650,15 +2650,24 @@
             if (picked.length < maxPic && siang.includes(prev) && !picked.includes(prev)) { picked.push(prev); cnt[prev] = (cnt[prev] || 0) + 1; }
           });
         }
+        // Acak urutan kandidat shift Siang per hari menggunakan Fisher-Yates shuffle
+        const shuffledSiang = [...siang];
+        for (let i = shuffledSiang.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledSiang[i], shuffledSiang[j]] = [shuffledSiang[j], shuffledSiang[i]];
+        }
+        // Penyeimbang jumlah tugas antar-promotor (prioritaskan yang jumlah tugasnya paling sedikit dari urutan acak)
         while (picked.length < maxPic) {
-          let best = null, minC = Infinity;
-          for (let off = 0; off < siang.length; off++) {
-            const c = siang[(idx + off) % siang.length];
-            if (picked.includes(c)) continue;
-            if ((cnt[c] || 0) < minC) { minC = cnt[c] || 0; best = c; }
-          }
-          if (!best) break;
-          picked.push(best); cnt[best] = (cnt[best] || 0) + 1;
+          const remaining = shuffledSiang.filter(c => !picked.includes(c));
+          if (!remaining.length) break;
+          let minC = Infinity;
+          remaining.forEach(c => {
+            if ((cnt[c] || 0) < minC) minC = cnt[c] || 0;
+          });
+          const bestPool = remaining.filter(c => (cnt[c] || 0) === minC);
+          const chosen = bestPool[Math.floor(Math.random() * bestPool.length)];
+          picked.push(chosen);
+          cnt[chosen] = (cnt[chosen] || 0) + 1;
         }
         res[day.iso] = picked;
       });
@@ -4525,8 +4534,10 @@
             return el && !el.classList.contains("hidden");
           });
         const inputTabOpen = !document.getElementById("tabInput")?.classList.contains("hidden");
+        const targetTabOpen = !document.getElementById("tabTarget")?.classList.contains("hidden");
         const activeTag = document.activeElement?.tagName;
-        if (modalOpen || (inputTabOpen && (activeTag === "INPUT" || activeTag === "TEXTAREA"))) return;
+        const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
+        if (modalOpen || targetTabOpen || isTyping || (inputTabOpen && isTyping)) return;
         syncAllWithCloud(false);
       }, 45000);
       document.addEventListener("visibilitychange", () => {
