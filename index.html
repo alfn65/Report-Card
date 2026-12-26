@@ -2035,10 +2035,11 @@
     }
 
     function loadLocalState() {
+      const DEFAULT_GAS_URL = ""; // Opsional: isi URL Web App Apps Script kamu di sini agar otomatis terhubung tanpa ?api=
       const params = new URLSearchParams(window.location.search);
       const pApi = params.get("api");
       if (pApi && pApi.startsWith("https://script.google.com/")) { apiUrl = pApi.trim(); localStorage.setItem(STORAGE_KEYS.API_URL, apiUrl); }
-      else apiUrl = localStorage.getItem(STORAGE_KEYS.API_URL) || "";
+      else apiUrl = localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_GAS_URL;
 
       try {
         const savedP = localStorage.getItem(STORAGE_KEYS.PROMOTORS);
@@ -2205,8 +2206,8 @@
             targetsByStaff = nm;
           }
           // 4. Sync Schedules & Status Kunci Jadwal dari Cloud
-          if (data.schedulesByWeek) {
-            schedulesByWeek = Object.assign({}, schedulesByWeek, data.schedulesByWeek);
+          if (data.schedulesByWeek && typeof data.schedulesByWeek === "object") {
+            schedulesByWeek = data.schedulesByWeek;
           }
           if (Array.isArray(data.lockedScheduleWeeks)) {
             lockedScheduleWeeks.clear();
@@ -2702,6 +2703,11 @@
       }
       openPasswordModal({ mode: "schedule", weekMonday: mon, afterSuccess: () => renderEditScheduleTable() });
     }
+    function countPromotorSiangInWeek(name, shiftsObj, weekDays) {
+      const ps = (shiftsObj && shiftsObj[name]) || {};
+      return weekDays.reduce((acc, d) => acc + (String(ps[d.iso] || "") === "Siang" ? 1 : 0), 0);
+    }
+
     function onPromotorShiftChange(name, dateIso, shiftVal) {
       if (!canEditScheduleWeek(editScheduleMonday)) {
         openPasswordModal({ mode: "schedule", weekMonday: editScheduleMonday, afterSuccess: () => renderEditScheduleTable() });
@@ -2709,8 +2715,18 @@
         return;
       }
       if (!editScheduleDraft.shifts[name]) editScheduleDraft.shifts[name] = {};
+      const prevVal = String(editScheduleDraft.shifts[name][dateIso] || "");
+      const weekDays = getWeekDaysMeta(editScheduleMonday);
+      if (shiftVal === "Siang" && prevVal !== "Siang") {
+        const siangCount = countPromotorSiangInWeek(name, editScheduleDraft.shifts, weekDays);
+        if (siangCount >= 4) {
+          showToast(`⚠️ ${name} sudah mencapai batas maksimal 4x shift Siang dalam seminggu!`);
+          renderEditScheduleTable();
+          return;
+        }
+      }
       editScheduleDraft.shifts[name][dateIso] = shiftVal;
-      editScheduleDraft.closingPics = computeRotatedClosingPics(getWeekDaysMeta(editScheduleMonday), editScheduleDraft.shifts, editScheduleDraft.closingPics, false);
+      editScheduleDraft.closingPics = computeRotatedClosingPics(weekDays, editScheduleDraft.shifts, editScheduleDraft.closingPics, false);
       renderEditScheduleTable();
     }
     function onManualClosingPicSlotChange(dateIso, slotIdx, name) {
@@ -2769,13 +2785,16 @@
       const onlyPromotors = applyNameBrandSort(getPromotorsByRole("Promotor"), "sched_edit", x => x.name, x => x.brand);
       document.getElementById("editScheduleTbody").innerHTML = onlyPromotors.map(p => {
         const ps = editScheduleDraft.shifts[p.name] || {}, sp = p.name.replace(/'/g, "\'"), sw = String(p.wa || "").replace(/'/g, "\'");
+        const siangCount = countPromotorSiangInWeek(p.name, editScheduleDraft.shifts, weekDays);
+        const siangBadge = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-black border ${siangCount >= 4 ? 'bg-red-100 text-red-700 border-red-200' : 'bg-orange-50 text-orange-700 border-orange-200'}" title="Total shift Siang minggu ini (Maks 4x)">Siang ${siangCount}/4</span>`;
         const missingDays = weekDays.filter(d => !String(ps[d.iso] || "").trim());
         const schedBell = missingDays.length
           ? `<button type="button" onclick="openWhatsAppReminder('${sp}','${sw}','Belum isi jadwal ya ? Isi sekarang!')" title="Belum isi jadwal (${missingDays.map(x => x.dayName).join(', ')})" class="no-print ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black cursor-pointer">🔔</button>`
           : "";
-        return `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white z-10 border-r border-gray-100 whitespace-nowrap">${p.name} <span class="capture-pill ml-1 px-2 py-0.5 rounded text-[9px] font-bold border ${getBrandBadgeStyle(p.brand)}">${p.brand}</span>${schedBell}</td>${weekDays.map(d => {
+        return `<tr><td class="py-2 px-3 font-extrabold sticky left-0 bg-white z-10 border-r border-gray-100 whitespace-nowrap">${p.name} <span class="capture-pill ml-1 px-2 py-0.5 rounded text-[9px] font-bold border ${getBrandBadgeStyle(p.brand)}">${p.brand}</span>${siangBadge}${schedBell}</td>${weekDays.map(d => {
           const cur = ps[d.iso] || "", isC = cur === "Siang" && getClosingPicsForDay(editScheduleDraft.closingPics, d.iso).includes(p.name);
-          return `<td class="py-2 px-1.5 text-center"><select ${editable ? "" : "disabled"} onchange="onPromotorShiftChange('${sp}','${d.iso}',this.value)" class="w-full rounded-lg border px-2 py-1.5 text-xs ${editable ? "cursor-pointer" : "opacity-80 cursor-not-allowed"} ${getShiftSelectStyle(cur, isC)}"><option value="" ${cur===""?"selected":""}>- Pilih -</option><option value="Pagi" ${cur==="Pagi"?"selected":""}>☀️ Pagi</option><option value="Siang" ${cur==="Siang"?"selected":""}>🌙 Siang${isC?" ⭐":""}</option><option value="Off" ${cur==="Off"?"selected":""}>🏠 Off</option></select></td>`;
+          const disableSiang = siangCount >= 4 && cur !== "Siang";
+          return `<td class="py-2 px-1.5 text-center"><select ${editable ? "" : "disabled"} onchange="onPromotorShiftChange('${sp}','${d.iso}',this.value)" class="w-full rounded-lg border px-2 py-1.5 text-xs ${editable ? "cursor-pointer" : "opacity-80 cursor-not-allowed"} ${getShiftSelectStyle(cur, isC)}"><option value="" ${cur===""?"selected":""}>- Pilih -</option><option value="Pagi" ${cur==="Pagi"?"selected":""}>☀️ Pagi</option><option value="Siang" ${cur==="Siang"?"selected":""} ${disableSiang ? "disabled" : ""}>🌙 Siang${isC?" ⭐":""}${disableSiang?" (Maks 4x)":""}</option><option value="Off" ${cur==="Off"?"selected":""}>🏠 Off</option></select></td>`;
         }).join("")}</tr>`;
       }).join("");
       document.getElementById("editScheduleTfoot").innerHTML = `<tr><td class="py-2.5 px-3 font-black sticky left-0 bg-orange-100 z-10">⭐ 2 PIC Bantu Closing</td>${weekDays.map(d => {
@@ -3742,7 +3761,10 @@
     function isPromotorOffOnDate(promotorName, dateIso) {
       const weekMon = getMondayISO(dateIso);
       const weekSched = getNormalizedWeekSchedule(weekMon);
-      const shiftVal = String((weekSched.shifts && weekSched.shifts[promotorName] && weekSched.shifts[promotorName][dateIso]) || "").trim().toLowerCase();
+      const pObj = getPromotorObj(promotorName);
+      const isEro = pObj && normalizeRole(pObj.role, pObj.brand) === "ERO";
+      const shiftSource = isEro ? weekSched.eroShifts : weekSched.shifts;
+      const shiftVal = String((shiftSource && shiftSource[promotorName] && shiftSource[promotorName][dateIso]) || "").trim().toLowerCase();
       return shiftVal === "off" || shiftVal === "libur";
     }
 
@@ -3960,6 +3982,20 @@
       '  "lose_reason", "activities", "activity_other", "activity_photo", "updated_at"',
       '];',
       '',
+      'function normalizeDateStr_(val) {',
+      '  if (!val) return "";',
+      '  if (val instanceof Date && !isNaN(val.getTime())) {',
+      '    return Utilities.formatDate(val, "Asia/Jakarta", "yyyy-MM-dd");',
+      '  }',
+      '  const s = String(val).trim();',
+      '  if (/T.*Z$/i.test(s)) {',
+      '    const d = new Date(s);',
+      '    if (!isNaN(d.getTime())) return Utilities.formatDate(d, "Asia/Jakarta", "yyyy-MM-dd");',
+      '  }',
+      '  const m = s.match(/^(\\d{4}-\\d{2}-\\d{2})/);',
+      '  return m ? m[1] : s.slice(0, 10);',
+      '}',
+      '',
       'function getOrCreateSheet_(name, headers) {',
       '  const ss = SpreadsheetApp.getActiveSpreadsheet();',
       '  let sh = ss.getSheetByName(name);',
@@ -3969,7 +4005,10 @@
       '    const existing = sh.getLastRow() > 0 ? sh.getRange(1, 1, 1, lastCol).getValues()[0] : [];',
       '    let needsHeader = sh.getLastRow() === 0;',
       '    headers.forEach((h, i) => {',
-      '      if (existing[i] !== h) { sh.getRange(1, i + 1).setValue(h); needsHeader = true; }',
+      '      if (existing[i] !== h) {',
+      '        sh.getRange(1, i + 1).setValue(h);',
+      '        needsHeader = true;',
+      '      }',
       '    });',
       '    if (needsHeader) sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");',
       '  }',
@@ -3983,24 +4022,52 @@
       '    const tSh = getOrCreateSheet_(SHEET_NAMES.TARGETS, ["staff", "json"]);',
       '    const sSh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
       '    const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
+      '',
       '    const promotors = readRowsAsObjects_(pSh);',
-      '    const reports = readRowsAsObjects_(rSh);',
+      '    const reports = readRowsAsObjects_(rSh).map(r => {',
+      '      r.date = normalizeDateStr_(r.date);',
+      '      return r;',
+      '    });',
+      '',
       '    const targetsByStaff = {};',
-      '    readRowsAsObjects_(tSh).forEach(row => { if (row.staff) { try { targetsByStaff[row.staff] = JSON.parse(row.json || "{}"); } catch (_) {} } });',
+      '    readRowsAsObjects_(tSh).forEach(row => {',
+      '      if (row.staff) {',
+      '        try { targetsByStaff[row.staff] = JSON.parse(row.json || "{}"); } catch (_) {}',
+      '      }',
+      '    });',
+      '',
       '    const schedulesByWeek = {};',
       '    const lockedSet = new Set();',
+      '',
       '    readRowsAsObjects_(sSh).forEach(row => {',
-      '      if (!row.weekMonday) return;',
-      '      try { schedulesByWeek[row.weekMonday] = JSON.parse(row.json || "{}"); } catch (_) {}',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
+      '      const wk = normalizeDateStr_(row.weekMonday);',
+      '      if (!wk) return;',
+      '      try {',
+      '        const parsed = JSON.parse(row.json || "{}");',
+      '        parsed.weekMonday = wk;',
+      '        schedulesByWeek[wk] = parsed;',
+      '      } catch (_) {}',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wk);',
       '    });',
+      '',
       '    readRowsAsObjects_(lSh).forEach(row => {',
-      '      if (!row.weekMonday) return;',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(String(row.weekMonday));',
-      '      else lockedSet.delete(String(row.weekMonday));',
+      '      const wk = normalizeDateStr_(row.weekMonday);',
+      '      if (!wk) return;',
+      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wk);',
+      '      else lockedSet.delete(wk);',
       '    });',
-      '    return jsonOut_({ status: "ok", promotors, reports, targetsByStaff, schedulesByWeek, lockedScheduleWeeks: Array.from(lockedSet) });',
-      '  } catch (err) { return jsonOut_({ status: "error", message: err.message }); }',
+      '',
+      '    return jsonOut_({',
+      '      status: "ok",',
+      '      promotors,',
+      '      reports,',
+      '      targetsByStaff,',
+      '      schedulesByWeek,',
+      '      lockedScheduleWeeks: Array.from(lockedSet)',
+      '    });',
+      '  } catch (err) {',
+      '    return jsonOut_({ status: "error", message: err.message });',
+      '  }',
       '}',
       '',
       'function doPost(e) {',
@@ -4009,12 +4076,14 @@
       '  try {',
       '    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
       '    const action = body.action || "";',
+      '',
       '    if (action === "upsertSales") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.REPORTS, REPORT_HEADERS);',
       '      const items = Array.isArray(body.items) ? body.items : (body.item ? [body.item] : []);',
       '      items.forEach(item => upsertReportRow_(sh, item));',
       '      return jsonOut_({ status: "ok", count: items.length });',
       '    }',
+      '',
       '    if (action === "addPromotor") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
       '      const name = String(body.name || "").trim();',
@@ -4026,39 +4095,64 @@
       '      upsertPromotorRow_(sh, oldName || name, name, brand, wa, role);',
       '      return jsonOut_({ status: "ok" });',
       '    }',
+      '',
       '    if (action === "deletePromotor") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
       '      const target = String(body.name || "").trim().toLowerCase();',
       '      deleteRowsByMatch_(sh, r => String(r[0] || "").trim().toLowerCase() === target);',
       '      return jsonOut_({ status: "ok" });',
       '    }',
+      '',
       '    if (action === "saveTargets") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.TARGETS, ["staff", "json"]);',
       '      const staff = String(body.staff || "").trim();',
       '      const key = String(body.key || staff).trim();',
       '      if (!staff || !key) return jsonOut_({ status: "error", message: "Staff kosong" });',
-      '      upsertKeyValueRow_(sh, 0, key, [key, JSON.stringify(body.targets || {})]);',
+      '      upsertKeyValueRow_(sh, 0, key, [key, JSON.stringify(body.targets || {})], true);',
       '      return jsonOut_({ status: "ok" });',
       '    }',
+      '',
       '    if (action === "saveSchedule") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
-      '      const wk = String(body.weekMonday || "").trim();',
-      '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(body.schedule || {}), Boolean(body.locked)]);',
-      '      return jsonOut_({ status: "ok" });',
+      '      const wk = normalizeDateStr_(body.weekMonday);',
+      '      if (!wk) return jsonOut_({ status: "error", message: "weekMonday kosong" });',
+      '      const schedObj = body.schedule || {};',
+      '      schedObj.weekMonday = wk;',
+      '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(schedObj), Boolean(body.locked)], true);',
+      '      return jsonOut_({ status: "ok", weekMonday: wk });',
       '    }',
+      '',
       '    if (action === "toggleScheduleLock") {',
       '      const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
-      '      const wk = String(body.weekMonday || "").trim();',
-      '      if (wk) upsertKeyValueRow_(lSh, 0, wk, [wk, Boolean(body.locked)]);',
-      '      return jsonOut_({ status: "ok" });',
+      '      const sSh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
+      '      const wk = normalizeDateStr_(body.weekMonday);',
+      '      const isLocked = Boolean(body.locked);',
+      '      if (wk) {',
+      '        upsertKeyValueRow_(lSh, 0, wk, [wk, isLocked], true);',
+      '        const lastRow = sSh.getLastRow();',
+      '        if (lastRow >= 2) {',
+      '          const data = sSh.getRange(2, 1, lastRow - 1, 1).getValues();',
+      '          for (let i = 0; i < data.length; i++) {',
+      '            if (normalizeDateStr_(data[i][0]) === wk) {',
+      '              sSh.getRange(i + 2, 3).setValue(isLocked);',
+      '              break;',
+      '            }',
+      '          }',
+      '        }',
+      '      }',
+      '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked });',
       '    }',
+      '',
       '    return jsonOut_({ status: "error", message: "Unknown action: " + action });',
-      '  } catch (err) { return jsonOut_({ status: "error", message: err.message }); }',
-      '  finally { lock.releaseLock(); }',
+      '  } catch (err) {',
+      '    return jsonOut_({ status: "error", message: err.message });',
+      '  } finally {',
+      '    lock.releaseLock();',
+      '  }',
       '}',
       '',
       'function upsertReportRow_(sh, item) {',
-      '  const dateStr = String(item.date || "").slice(0, 10);',
+      '  const dateStr = normalizeDateStr_(item.date);',
       '  const staffStr = String(item.staff || "").trim();',
       '  const idStr = String(item.id || (dateStr + "_" + staffStr));',
       '  const rowVals = [',
@@ -4075,15 +4169,21 @@
       '    Number(item.wic_lose_stock) || 0, Number(item.wic_lose_tanya) || 0,',
       '    Number(item.wic_reject_financing) || 0, Number(item.wic_total) || 0,',
       '    Number(item.csi_qty) || 0, Number(item.google_review_qty) || 0,',
-      '    String(item.lose_reason || ""), String(item.activities || ""), String(item.activity_other || ""), String(item.activity_photo || ""), new Date().toISOString()',
+      '    String(item.lose_reason || ""), String(item.activities || ""),',
+      '    String(item.activity_other || ""), String(item.activity_photo || ""),',
+      '    new Date().toISOString()',
       '  ];',
       '  const lastRow = sh.getLastRow();',
       '  if (lastRow >= 2) {',
       '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
       '    for (let i = 0; i < data.length; i++) {',
       '      const sameId = String(data[i][0] || "") === idStr;',
-      '      const sameDateStaff = String(data[i][1] || "").slice(0, 10) === dateStr && String(data[i][2] || "").trim().toLowerCase() === staffStr.toLowerCase();',
-      '      if (sameId || sameDateStaff) { sh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]); return; }',
+      '      const sameDateStaff = normalizeDateStr_(data[i][1]) === dateStr && String(data[i][2] || "").trim().toLowerCase() === staffStr.toLowerCase();',
+      '      if (sameId || sameDateStaff) {',
+      '        sh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]);',
+      '        sh.getRange(i + 2, 2).setNumberFormat("@").setValue(dateStr);',
+      '        return;',
+      '      }',
       '    }',
       '  }',
       '  sh.appendRow(rowVals);',
@@ -4096,28 +4196,40 @@
       '  if (lastRow >= 2) {',
       '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
       '    for (let i = 0; i < data.length; i++) {',
-      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) { sh.getRange(i + 2, 1, 1, 4).setValues([[newName, brand, wa, role || "Promotor"]]); return; }',
+      '      if (String(data[i][0] || "").trim().toLowerCase() === matchName.toLowerCase()) {',
+      '        sh.getRange(i + 2, 1, 1, 4).setValues([[newName, brand, wa, role || "Promotor"]]);',
+      '        return;',
+      '      }',
       '    }',
       '  }',
       '  sh.appendRow([newName, brand, wa, role || "Promotor"]);',
       '}',
       '',
-      'function upsertKeyValueRow_(sh, keyColIdx, keyVal, rowVals) {',
+      'function upsertKeyValueRow_(sh, keyColIdx, keyVal, rowVals, forceTextKey) {',
       '  const lastRow = sh.getLastRow();',
+      '  const targetKey = normalizeDateStr_(keyVal) || String(keyVal).trim();',
       '  if (lastRow >= 2) {',
       '    const data = sh.getRange(2, keyColIdx + 1, lastRow - 1, 1).getValues();',
       '    for (let i = 0; i < data.length; i++) {',
-      '      if (String(data[i][0] || "").trim() === String(keyVal).trim()) { sh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]); return; }',
+      '      const cellKey = forceTextKey ? (normalizeDateStr_(data[i][0]) || String(data[i][0] || "").trim()) : String(data[i][0] || "").trim();',
+      '      if (cellKey === targetKey) {',
+      '        sh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]);',
+      '        if (forceTextKey) sh.getRange(i + 2, keyColIdx + 1).setNumberFormat("@").setValue(targetKey);',
+      '        return;',
+      '      }',
       '    }',
       '  }',
       '  sh.appendRow(rowVals);',
+      '  if (forceTextKey) sh.getRange(sh.getLastRow(), keyColIdx + 1).setNumberFormat("@").setValue(targetKey);',
       '}',
       '',
       'function deleteRowsByMatch_(sh, predicate) {',
       '  const lastRow = sh.getLastRow();',
       '  if (lastRow < 2) return;',
       '  const data = sh.getRange(2, 1, lastRow - 1, sh.getLastColumn()).getValues();',
-      '  for (let i = data.length - 1; i >= 0; i--) { if (predicate(data[i])) sh.deleteRow(i + 2); }',
+      '  for (let i = data.length - 1; i >= 0; i--) {',
+      '    if (predicate(data[i])) sh.deleteRow(i + 2);',
+      '  }',
       '}',
       '',
       'function readRowsAsObjects_(sh) {',
@@ -4125,11 +4237,15 @@
       '  if (lastRow < 2 || lastCol < 1) return [];',
       '  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || "").trim());',
       '  return sh.getRange(2, 1, lastRow - 1, lastCol).getValues().map(r => {',
-      '    const obj = {}; headers.forEach((h, i) => { if (h) obj[h] = r[i]; }); return obj;',
+      '    const obj = {};',
+      '    headers.forEach((h, i) => { if (h) obj[h] = r[i]; });',
+      '    return obj;',
       '  });',
       '}',
       '',
-      'function jsonOut_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }'
+      'function jsonOut_(obj) {',
+      '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+      '}'
     ].join("\n");
 
     function copyGasScriptCode() {
