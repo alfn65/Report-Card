@@ -2156,6 +2156,14 @@
         locked: Boolean(locked),
         lockedWeeks: Array.from(lockedScheduleWeeks)
       }, { queueOnFail: true });
+      if (r.ok && r.data && Array.isArray(r.data.lockedScheduleWeeks)) {
+        lockedScheduleWeeks.clear();
+        r.data.lockedScheduleWeeks.forEach(w => {
+          if (w) lockedScheduleWeeks.add(getMondayISO(w));
+        });
+        persistLocalState();
+        renderEditScheduleTable();
+      }
       return r.ok;
     }
 
@@ -2288,6 +2296,7 @@
           const mon = getMondayISO(passwordAuthContext.weekMonday);
           lockedScheduleWeeks.delete(mon);
           persistLocalState();
+          renderEditScheduleTable();
           await pushScheduleLockToCloud(mon, false);
         } else {
           isPromotorTabUnlocked = true;
@@ -4015,6 +4024,12 @@
       '  return sh;',
       '}',
       '',
+      'function isTruthy_(val) {',
+      '  if (val === true) return true;',
+      '  const s = String(val || "").trim().toLowerCase();',
+      '  return s === "true" || s === "1" || s === "yes" || s === "locked";',
+      '}',
+      '',
       'function doGet(e) {',
       '  try {',
       '    const pSh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
@@ -4037,7 +4052,7 @@
       '    });',
       '',
       '    const schedulesByWeek = {};',
-      '    const lockedSet = new Set();',
+      '    const lockedMap = {};',
       '',
       '    readRowsAsObjects_(sSh).forEach(row => {',
       '      const wk = normalizeDateStr_(row.weekMonday);',
@@ -4047,15 +4062,16 @@
       '        parsed.weekMonday = wk;',
       '        schedulesByWeek[wk] = parsed;',
       '      } catch (_) {}',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wk);',
+      '      lockedMap[wk] = isTruthy_(row.locked);',
       '    });',
       '',
       '    readRowsAsObjects_(lSh).forEach(row => {',
       '      const wk = normalizeDateStr_(row.weekMonday);',
       '      if (!wk) return;',
-      '      if (String(row.locked).toLowerCase() === "true") lockedSet.add(wk);',
-      '      else lockedSet.delete(wk);',
+      '      lockedMap[wk] = isTruthy_(row.locked);',
       '    });',
+      '',
+      '    const lockedScheduleWeeks = Object.keys(lockedMap).filter(wk => lockedMap[wk] === true);',
       '',
       '    return jsonOut_({',
       '      status: "ok",',
@@ -4063,7 +4079,7 @@
       '      reports,',
       '      targetsByStaff,',
       '      schedulesByWeek,',
-      '      lockedScheduleWeeks: Array.from(lockedSet)',
+      '      lockedScheduleWeeks',
       '    });',
       '  } catch (err) {',
       '    return jsonOut_({ status: "error", message: err.message });',
@@ -4114,19 +4130,22 @@
       '',
       '    if (action === "saveSchedule") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
+      '      const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
       '      const wk = normalizeDateStr_(body.weekMonday);',
       '      if (!wk) return jsonOut_({ status: "error", message: "weekMonday kosong" });',
       '      const schedObj = body.schedule || {};',
       '      schedObj.weekMonday = wk;',
-      '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(schedObj), Boolean(body.locked)], true);',
-      '      return jsonOut_({ status: "ok", weekMonday: wk });',
+      '      const isLocked = isTruthy_(body.locked);',
+      '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(schedObj), isLocked], true);',
+      '      upsertKeyValueRow_(lSh, 0, wk, [wk, isLocked], true);',
+      '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked });',
       '    }',
       '',
       '    if (action === "toggleScheduleLock") {',
       '      const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
       '      const sSh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
       '      const wk = normalizeDateStr_(body.weekMonday);',
-      '      const isLocked = Boolean(body.locked);',
+      '      const isLocked = isTruthy_(body.locked);',
       '      if (wk) {',
       '        upsertKeyValueRow_(lSh, 0, wk, [wk, isLocked], true);',
       '        const lastRow = sSh.getLastRow();',
@@ -4140,7 +4159,13 @@
       '          }',
       '        }',
       '      }',
-      '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked });',
+      '      const lockRows = readRowsAsObjects_(lSh);',
+      '      const lockedScheduleWeeks = [];',
+      '      lockRows.forEach(r => {',
+      '        const w = normalizeDateStr_(r.weekMonday);',
+      '        if (w && isTruthy_(r.locked)) lockedScheduleWeeks.push(w);',
+      '      });',
+      '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked, lockedScheduleWeeks });',
       '    }',
       '',
       '    return jsonOut_({ status: "error", message: "Unknown action: " + action });',
