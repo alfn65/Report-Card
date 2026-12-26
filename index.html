@@ -2064,7 +2064,14 @@
           Object.keys(pm).forEach(k => targetsByStaff[k] = normalizeSingleTarget(pm[k]));
         }
         const savedS = localStorage.getItem(STORAGE_KEYS.SCHEDULES);
-        if (savedS) schedulesByWeek = JSON.parse(savedS);
+        if (savedS) {
+          const rawS = JSON.parse(savedS) || {};
+          schedulesByWeek = {};
+          Object.keys(rawS).forEach(k => {
+            const mon = getMondayISO(normalizeClientDate(k));
+            if (mon) schedulesByWeek[mon] = rawS[k];
+          });
+        }
         const savedLocks = localStorage.getItem(STORAGE_KEYS.LOCKED_SCHEDULES);
         if (savedLocks) {
           const lockArr = JSON.parse(savedLocks);
@@ -2214,23 +2221,31 @@
             Object.keys(data.targetsByStaff).forEach(k => nm[k] = normalizeSingleTarget(data.targetsByStaff[k]));
             targetsByStaff = nm;
           }
-          // 4. Sync Schedules & Status Kunci Jadwal dari Cloud
+          // 4. Sync Schedules & Status Kunci Jadwal dari Cloud (Normalisasi key + aman agar tidak hilang)
           if (data.schedulesByWeek && typeof data.schedulesByWeek === "object") {
-            schedulesByWeek = data.schedulesByWeek;
+            const normalizedCloudSchedules = {};
+            Object.keys(data.schedulesByWeek).forEach(rawWk => {
+              const mon = getMondayISO(normalizeClientDate(rawWk));
+              const obj = data.schedulesByWeek[rawWk];
+              if (mon && obj && typeof obj === "object") {
+                normalizedCloudSchedules[mon] = Object.assign({}, obj, { weekMonday: mon });
+              }
+            });
+            // Merge dengan lokal agar minggu yang baru diedit offline tidak hilang
+            schedulesByWeek = Object.assign({}, schedulesByWeek, normalizedCloudSchedules);
           }
           if (Array.isArray(data.lockedScheduleWeeks)) {
+            // Hanya tandai terkunci jika benar-benar ada di daftar lockedScheduleWeeks cloud (bukan kosong/false)
             lockedScheduleWeeks.clear();
             data.lockedScheduleWeeks.forEach(w => {
-              if (w) lockedScheduleWeeks.add(getMondayISO(w));
+              const normW = normalizeClientDate(w);
+              if (normW) lockedScheduleWeeks.add(getMondayISO(normW));
             });
           } else if (data.schedulesByWeek) {
-            // Fallback jika backend menyimpan flag `locked: true` di masing-masing minggu jadwal
             Object.keys(data.schedulesByWeek).forEach(wk => {
               const obj = data.schedulesByWeek[wk];
-              if (obj && typeof obj.locked === "boolean") {
-                const mon = getMondayISO(wk);
-                if (obj.locked) lockedScheduleWeeks.add(mon);
-                else lockedScheduleWeeks.delete(mon);
+              if (obj && obj.locked === true) {
+                lockedScheduleWeeks.add(getMondayISO(normalizeClientDate(wk)));
               }
             });
           }
@@ -2370,7 +2385,14 @@
         const checkDate = document.getElementById("statusCheckDate")?.value || statusCheckDate;
         renderStaffInputChecklist(checkDate);
       }
-      if (!document.getElementById("tabSchedule").classList.contains("hidden")) renderEditScheduleTable();
+      if (!document.getElementById("tabSchedule").classList.contains("hidden")) {
+        // Reload draft dari schedulesByWeek hanya jika draft kosong atau minggu ini sudah terkunci
+        if (!editScheduleDraft || !editScheduleDraft.shifts || Object.keys(editScheduleDraft.shifts).length === 0 || isWeekLocked(editScheduleMonday)) {
+          loadEditScheduleWeek(editScheduleMonday);
+        } else {
+          renderEditScheduleTable();
+        }
+      }
       if (!document.getElementById("tabTarget").classList.contains("hidden") && !isTargetEditMode) populateTargetForm();
       if (!document.getElementById("tabPromotor").classList.contains("hidden")) renderPromotorManagementList();
     }
@@ -2799,7 +2821,7 @@
       document.getElementById("editScheduleTbody").innerHTML = onlyPromotors.map(p => {
         const ps = editScheduleDraft.shifts[p.name] || {}, sp = p.name.replace(/'/g, "\'"), sw = String(p.wa || "").replace(/'/g, "\'");
         const siangCount = countPromotorSiangInWeek(p.name, editScheduleDraft.shifts, weekDays);
-        const siangBadge = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-black border ${siangCount >= 4 ? 'bg-red-100 text-red-700 border-red-200' : 'bg-orange-50 text-orange-700 border-orange-200'}" title="Total shift Siang minggu ini (Maks 4x)">Siang ${siangCount}/4</span>`;
+        const siangBadge = "";
         const missingDays = weekDays.filter(d => !String(ps[d.iso] || "").trim());
         const schedBell = missingDays.length
           ? `<button type="button" onclick="openWhatsAppReminder('${sp}','${sw}','Belum isi jadwal ya ? Isi sekarang!')" title="Belum isi jadwal (${missingDays.map(x => x.dayName).join(', ')})" class="no-print ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black cursor-pointer">🔔</button>`
