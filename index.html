@@ -263,10 +263,10 @@
 </head>
 <body class="antialiased launcher-mode pb-16">
 
-  <!-- LOADING SPINNER SAAT REFRESH DI HALAMAN KEDUA -->
-  <div id="pageRefreshLoader" class="hidden fixed inset-0 z-[100] flex-col items-center justify-center bg-[#f3f4f6] gap-3">
+  <!-- LOADING SPINNER SAAT REFRESH / SYNC SEKARANG -->
+  <div id="pageRefreshLoader" class="hidden fixed inset-0 z-[100] flex-col items-center justify-center bg-[#f3f4f6]/95 backdrop-blur-xs gap-3">
     <div class="w-12 h-12 rounded-full border-4 border-orange-200 border-t-[#ff6900] animate-spin"></div>
-    <p class="text-xs sm:text-sm font-extrabold text-gray-700 tracking-wide">Memuat halaman...</p>
+    <p id="pageRefreshLoaderText" class="text-xs sm:text-sm font-extrabold text-gray-800 tracking-wide">Memuat halaman...</p>
   </div>
 
   <!-- ==================== HALAMAN MENU UTAMA (LAUNCHER) ==================== -->
@@ -279,7 +279,7 @@
         <span class="font-semibold"><span id="launcherPromotorCount">0</span> Team</span>
       </div>
       <div class="flex items-center gap-2">
-        <button type="button" onclick="syncAllWithCloud(true)" class="bg-black/20 hover:bg-black/35 border border-white/15 text-white font-bold px-3 py-1.5 rounded-full transition cursor-pointer flex items-center gap-1.5">
+        <button type="button" onclick="handleSyncNowClick()" class="bg-black/20 hover:bg-black/35 border border-white/15 text-white font-bold px-3 py-1.5 rounded-full transition cursor-pointer flex items-center gap-1.5">
           <svg id="launcherSyncIcon" class="w-3.5 h-3.5 text-orange-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -443,7 +443,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <button id="btnSyncNow" onclick="syncAllWithCloud(true)" class="bg-white/10 hover:bg-white/20 active:scale-[0.98] border border-white/15 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer">
+          <button id="btnSyncNow" onclick="handleSyncNowClick()" class="bg-white/10 hover:bg-white/20 active:scale-[0.98] border border-white/15 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 cursor-pointer">
             <svg id="syncIcon" class="w-4 h-4 text-[#ff6900]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -2174,6 +2174,40 @@
       return r.ok;
     }
 
+    function showGlobalLoadingOverlay(text = "Memuat & menarik data terbaru...") {
+      const loader = document.getElementById("pageRefreshLoader");
+      const txt = document.getElementById("pageRefreshLoaderText");
+      if (txt) txt.textContent = text;
+      if (loader) {
+        loader.classList.remove("hidden");
+        loader.classList.add("flex");
+      }
+    }
+
+    function hideGlobalLoadingOverlay() {
+      const loader = document.getElementById("pageRefreshLoader");
+      if (loader) {
+        loader.classList.add("hidden");
+        loader.classList.remove("flex");
+      }
+    }
+
+    async function handleSyncNowClick() {
+      if (!apiUrl) {
+        showToast("URL Google Apps Script belum dipasang.");
+        return;
+      }
+      showGlobalLoadingOverlay("Menarik data terbaru dari Google Sheets...");
+      const ok = await syncAllWithCloud(true);
+      if (ok) {
+        showGlobalLoadingOverlay("Memuat ulang halaman...");
+        // Refresh browser agar state UI benar-benar fresh seperti F5
+        setTimeout(() => { window.location.reload(); }, 180);
+      } else {
+        hideGlobalLoadingOverlay();
+      }
+    }
+
     async function syncAllWithCloud(notify = false) {
       if (!apiUrl) { if (notify) showToast("URL Google Apps Script belum dipasang."); return false; }
       document.getElementById("syncIcon")?.classList.add("animate-spin-fast");
@@ -2181,21 +2215,32 @@
       const btnSync = document.getElementById("btnSyncNow");
       if (btnSync) btnSync.disabled = true;
       try {
+        // Kirim antrean offline secara paralel agar lebih cepat
+        const flushTasks = [];
         if (offlineQueue.length > 0) {
-          const pushRes = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "upsertSales", items: offlineQueue }) });
-          const pushJson = await pushRes.json();
-          if (pushJson && pushJson.status === "ok") { offlineQueue = []; persistLocalState(); }
+          flushTasks.push(
+            fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "upsertSales", items: offlineQueue }) })
+              .then(r => r.json())
+              .then(pushJson => { if (pushJson && pushJson.status === "ok") { offlineQueue = []; persistLocalState(); } })
+              .catch(() => {})
+          );
         }
         if (actionQueue.length > 0) {
-          const remaining = [];
-          for (const entry of actionQueue) {
-            const rPost = await postToGas(entry.payload, { queueOnFail: false });
-            if (!rPost.ok) remaining.push(entry);
-          }
-          actionQueue = remaining;
-          persistActionQueue();
+          const snapshotQueue = [...actionQueue];
+          flushTasks.push(
+            Promise.all(snapshotQueue.map(async entry => {
+              const rPost = await postToGas(entry.payload, { queueOnFail: false });
+              return rPost.ok ? null : entry;
+            })).then(results => {
+              actionQueue = results.filter(Boolean);
+              persistActionQueue();
+            })
+          );
         }
-        const res = await fetch(`${apiUrl}?t=${Date.now()}`);
+        if (flushTasks.length > 0) await Promise.all(flushTasks);
+
+        // Fetch langsung tanpa cache browser agar selalu paling baru & cepat
+        const res = await fetch(`${apiUrl}?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         if (data.status === "ok") {
           // 1. Sync Promotors (termasuk nomor WA dari Google Sheets!)
