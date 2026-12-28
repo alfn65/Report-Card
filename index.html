@@ -2230,8 +2230,28 @@
                 normalizedCloudSchedules[mon] = Object.assign({}, obj, { weekMonday: mon });
               }
             });
-            // Merge dengan lokal agar minggu yang baru diedit offline tidak hilang
-            schedulesByWeek = Object.assign({}, schedulesByWeek, normalizedCloudSchedules);
+            // Smart-merge jadwal cloud & lokal agar isian HP lain tidak saling timpa
+            Object.keys(normalizedCloudSchedules).forEach(wk => {
+              const cloud = normalizedCloudSchedules[wk];
+              const local = schedulesByWeek[wk] || {};
+              const mergedShifts = Object.assign({}, local.shifts || {});
+              Object.keys(cloud.shifts || {}).forEach(nm => {
+                mergedShifts[nm] = Object.assign({}, mergedShifts[nm] || {}, cloud.shifts[nm] || {});
+              });
+              const mergedEroShifts = Object.assign({}, local.eroShifts || {});
+              Object.keys(cloud.eroShifts || {}).forEach(nm => {
+                mergedEroShifts[nm] = Object.assign({}, mergedEroShifts[nm] || {}, cloud.eroShifts[nm] || {});
+              });
+              const mergedClosingPics = Object.assign({}, local.closingPics || {}, cloud.closingPics || {});
+              const mergedEroPiket = Object.assign({}, local.eroPiket || {}, cloud.eroPiket || {});
+              schedulesByWeek[wk] = Object.assign({}, local, cloud, {
+                weekMonday: wk,
+                shifts: mergedShifts,
+                eroShifts: mergedEroShifts,
+                closingPics: mergedClosingPics,
+                eroPiket: mergedEroPiket
+              });
+            });
           }
           if (Array.isArray(data.lockedScheduleWeeks)) {
             // Hanya tandai terkunci jika benar-benar ada di daftar lockedScheduleWeeks cloud (bukan kosong/false)
@@ -2385,8 +2405,10 @@
         renderStaffInputChecklist(checkDate);
       }
       if (!document.getElementById("tabSchedule").classList.contains("hidden")) {
-        // Reload draft dari schedulesByWeek hanya jika draft kosong atau minggu ini sudah terkunci
-        if (!editScheduleDraft || !editScheduleDraft.shifts || Object.keys(editScheduleDraft.shifts).length === 0 || isWeekLocked(editScheduleMonday)) {
+        // Selalu sinkronkan cell jadwal dari cloud kecuali user sedang fokus di dropdown jadwal
+        const activeTag = document.activeElement?.tagName;
+        const isPickingShift = activeTag === "SELECT" && document.getElementById("tabSchedule").contains(document.activeElement);
+        if (!isPickingShift) {
           loadEditScheduleWeek(editScheduleMonday);
         } else {
           renderEditScheduleTable();
@@ -2965,16 +2987,28 @@
         locked: isWeekLocked(editScheduleMonday)
       };
       persistLocalState(); renderEditScheduleTable(); renderDashboardScheduleWidget();
-      const postRes = await postToGas({
-        action: "saveSchedule",
-        weekMonday: editScheduleMonday,
-        schedule: schedulesByWeek[editScheduleMonday],
-        locked: isWeekLocked(editScheduleMonday)
-      }, { queueOnFail: true });
-      const syncedOk = postRes.ok;
-      showToast(syncedOk
-        ? "✅ Jadwal mingguan tersimpan & langsung sinkron ke Google Sheets!"
-        : "⚠️ Jadwal tersimpan lokal. Pastikan URL & Redeploy Apps Script terbaru!");
+      const saveBtn = document.getElementById("btnSaveSchedule");
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "⏳ Menyimpan & Sinkron ke Sheet..."; }
+      try {
+        const postRes = await postToGas({
+          action: "saveSchedule",
+          weekMonday: editScheduleMonday,
+          schedule: schedulesByWeek[editScheduleMonday],
+          locked: isWeekLocked(editScheduleMonday)
+        }, { queueOnFail: true });
+        const syncedOk = postRes.ok;
+        if (syncedOk && postRes.data && postRes.data.schedule) {
+          schedulesByWeek[editScheduleMonday] = Object.assign({}, postRes.data.schedule, { weekMonday: editScheduleMonday });
+          persistLocalState();
+          loadEditScheduleWeek(editScheduleMonday);
+          renderDashboardScheduleWidget();
+        }
+        showToast(syncedOk
+          ? "✅ Jadwal mingguan tersimpan & langsung sinkron ke Google Sheets!"
+          : "⚠️ Jadwal tersimpan lokal. Pastikan URL & Redeploy Apps Script terbaru!");
+      } finally {
+        if (saveBtn) { saveBtn.disabled = isWeekLocked(editScheduleMonday); saveBtn.textContent = "☁️ Simpan Jadwal Mingguan & Sync ke Google Sheets"; }
+      }
     }
 
     function shiftDashboardScheduleWeek(delta) { dashScheduleMonday = getMondayISO(addDaysToIso(dashScheduleMonday, delta)); renderDashboardScheduleWidget(); }
@@ -4169,12 +4203,46 @@
       '      if (isServerLocked && !isTruthy_(body.leaderOverride)) {',
       '        return jsonOut_({ status: "error", code: "SCHEDULE_LOCKED", message: "Jadwal minggu ini sudah dikunci oleh Leader." });',
       '      }',
-      '      const schedObj = body.schedule || {};',
-      '      schedObj.weekMonday = wk;',
+      '      const incoming = body.schedule || {};',
+      '      let existingObj = {};',
+      '      const sRows = readRowsAsObjects_(sh);',
+      '      const found = sRows.find(r => normalizeDateStr_(r.weekMonday) === wk);',
+      '      if (found && found.json) { try { existingObj = JSON.parse(found.json) || {}; } catch (_) {} }',
+      '      const mergedShifts = Object.assign({}, existingObj.shifts || {});',
+      '      Object.keys(incoming.shifts || {}).forEach(nm => {',
+      '        const curMap = Object.assign({}, mergedShifts[nm] || {});',
+      '        const incMap = incoming.shifts[nm] || {};',
+      '        Object.keys(incMap).forEach(dt => {',
+      '          const v = String(incMap[dt] || "").trim();',
+      '          if (v !== "") curMap[dt] = v;',
+      '        });',
+      '        mergedShifts[nm] = curMap;',
+      '      });',
+      '      const mergedEroShifts = Object.assign({}, existingObj.eroShifts || {});',
+      '      Object.keys(incoming.eroShifts || {}).forEach(nm => {',
+      '        const curMap = Object.assign({}, mergedEroShifts[nm] || {});',
+      '        const incMap = incoming.eroShifts[nm] || {};',
+      '        Object.keys(incMap).forEach(dt => {',
+      '          const v = String(incMap[dt] || "").trim();',
+      '          if (v !== "") curMap[dt] = v;',
+      '        });',
+      '        mergedEroShifts[nm] = curMap;',
+      '      });',
+      '      const mergedClosingPics = Object.assign({}, existingObj.closingPics || {}, incoming.closingPics || {});',
+      '      const mergedEroPiket = Object.assign({}, existingObj.eroPiket || {}, incoming.eroPiket || {});',
+      '      const schedObj = {',
+      '        weekMonday: wk,',
+      '        shifts: mergedShifts,',
+      '        eroShifts: mergedEroShifts,',
+      '        closingPics: mergedClosingPics,',
+      '        eroPiket: mergedEroPiket,',
+      '        locked: isServerLocked,',
+      '        updated_at: new Date().toISOString()',
+      '      };',
       '      const isLocked = isServerLocked;',
       '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(schedObj), isLocked], true);',
       '      if (!isServerLocked) upsertKeyValueRow_(lSh, 0, wk, [wk, false], true);',
-      '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked });',
+      '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked, schedule: schedObj });',
       '    }',
       '',
       '    if (action === "toggleScheduleLock") {',
