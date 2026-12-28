@@ -2230,28 +2230,9 @@
                 normalizedCloudSchedules[mon] = Object.assign({}, obj, { weekMonday: mon });
               }
             });
-            // Smart-merge jadwal cloud & lokal agar isian HP lain tidak saling timpa
-            Object.keys(normalizedCloudSchedules).forEach(wk => {
-              const cloud = normalizedCloudSchedules[wk];
-              const local = schedulesByWeek[wk] || {};
-              const mergedShifts = Object.assign({}, local.shifts || {});
-              Object.keys(cloud.shifts || {}).forEach(nm => {
-                mergedShifts[nm] = Object.assign({}, mergedShifts[nm] || {}, cloud.shifts[nm] || {});
-              });
-              const mergedEroShifts = Object.assign({}, local.eroShifts || {});
-              Object.keys(cloud.eroShifts || {}).forEach(nm => {
-                mergedEroShifts[nm] = Object.assign({}, mergedEroShifts[nm] || {}, cloud.eroShifts[nm] || {});
-              });
-              const mergedClosingPics = Object.assign({}, local.closingPics || {}, cloud.closingPics || {});
-              const mergedEroPiket = Object.assign({}, local.eroPiket || {}, cloud.eroPiket || {});
-              schedulesByWeek[wk] = Object.assign({}, local, cloud, {
-                weekMonday: wk,
-                shifts: mergedShifts,
-                eroShifts: mergedEroShifts,
-                closingPics: mergedClosingPics,
-                eroPiket: mergedEroPiket
-              });
-            });
+            // Cloud (Google Sheets) adalah sumber kebenaran tunggal (Single Source of Truth)
+            // agar jadwal yang dihapus di Sheet ikut terhapus di semua HP dan selalu sinkron.
+            schedulesByWeek = normalizedCloudSchedules;
           }
           if (Array.isArray(data.lockedScheduleWeeks)) {
             // Hanya tandai terkunci jika benar-benar ada di daftar lockedScheduleWeeks cloud (bukan kosong/false)
