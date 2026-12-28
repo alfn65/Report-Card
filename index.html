@@ -933,7 +933,6 @@
           <div class="text-xs text-gray-700">Periode Aktif: <strong id="editScheduleRangeLabel" class="text-gray-900">-</strong></div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="autoRotateClosingPics(true)" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-extrabold transition cursor-pointer">🔄 Rotasi Ulang 2 PIC Closing</button>
-            <button type="button" onclick="copyScheduleWeekLink()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition cursor-pointer">🔗 Copy Link Minggu</button>
             <button type="button" id="btnCaptureEditSchedule" onclick="captureScheduleSectionForWhatsApp('edit')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer">📸 Capture</button>
           </div>
         </div>
@@ -2321,7 +2320,7 @@
         closePromotorPasswordModal();
         if (typeof cb === "function") cb();
         else renderEditScheduleTable();
-        showToast("🔓 Akses leader terverifikasi & disinkronkan.");
+        showToast("🔓 Jadwal dibuka & otomatis disinkronkan ke semua HP.");
       } else document.getElementById("promotorPasswordError").classList.remove("hidden");
     }
 
@@ -4165,11 +4164,16 @@
       '      const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
       '      const wk = normalizeDateStr_(body.weekMonday);',
       '      if (!wk) return jsonOut_({ status: "error", message: "weekMonday kosong" });',
+      '      const lockRows = readRowsAsObjects_(lSh);',
+      '      const isServerLocked = lockRows.some(r => normalizeDateStr_(r.weekMonday) === wk && isTruthy_(r.locked));',
+      '      if (isServerLocked && !isTruthy_(body.leaderOverride)) {',
+      '        return jsonOut_({ status: "error", code: "SCHEDULE_LOCKED", message: "Jadwal minggu ini sudah dikunci oleh Leader." });',
+      '      }',
       '      const schedObj = body.schedule || {};',
       '      schedObj.weekMonday = wk;',
-      '      const isLocked = isTruthy_(body.locked);',
+      '      const isLocked = isServerLocked;',
       '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(schedObj), isLocked], true);',
-      '      upsertKeyValueRow_(lSh, 0, wk, [wk, isLocked], true);',
+      '      if (!isServerLocked) upsertKeyValueRow_(lSh, 0, wk, [wk, false], true);',
       '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked });',
       '    }',
       '',
@@ -4740,7 +4744,7 @@
         if (modalOpen || targetTabOpen || isTyping || (inputTabOpen && isTyping)) return;
         _lastTabSyncAt = Date.now();
         syncAllWithCloud(false);
-      }, 20000);
+      }, 10000);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && apiUrl) syncAllWithCloud(false);
       });
