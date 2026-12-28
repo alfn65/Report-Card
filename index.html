@@ -2363,12 +2363,12 @@
           btn.className = `${extra}px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#111827]/85 text-gray-200 border border-gray-700 hover:bg-[#111827] transition flex items-center justify-center gap-2 cursor-pointer`;
         }
       });
-      if (tabName === "dashboard") { activeDashboardRole = "Promotor"; refreshAllPromotorDropdowns(); renderDashboard(); triggerLightCloudSyncOnTabOpen(); }
-      if (tabName === "dashboard_ero") { activeDashboardRole = "ERO"; refreshAllPromotorDropdowns(); renderDashboard(); triggerLightCloudSyncOnTabOpen(); }
+      if (tabName === "dashboard") { activeDashboardRole = "Promotor"; refreshAllPromotorDropdowns(); renderDashboard(); }
+      if (tabName === "dashboard_ero") { activeDashboardRole = "ERO"; refreshAllPromotorDropdowns(); renderDashboard(); }
       if (tabName === "input") { document.getElementById("inDate").value = statusCheckDate; document.getElementById("statusCheckDate").value = statusCheckDate; prefillFormFromExisting(); }
       if (tabName === "schedule") {
         loadEditScheduleWeek(editScheduleMonday);
-        triggerLightCloudSyncOnTabOpen();
+       
       }
       if (tabName === "target") populateTargetForm();
       if (tabName === "promotor") {
@@ -2381,22 +2381,14 @@
     function refreshCurrentTabUI() {
       renderDashboard();
       if (!document.getElementById("tabInput").classList.contains("hidden")) {
-        // Hanya update checklist status, JANGAN timpa kolom input yang sedang diisi tim!
         const checkDate = document.getElementById("statusCheckDate")?.value || statusCheckDate;
         renderStaffInputChecklist(checkDate);
       }
-      if (!document.getElementById("tabSchedule").classList.contains("hidden")) {
-        // Selalu sinkronkan cell jadwal dari cloud kecuali user sedang fokus di dropdown jadwal
-        const activeTag = document.activeElement?.tagName;
-        const isPickingShift = activeTag === "SELECT" && document.getElementById("tabSchedule").contains(document.activeElement);
-        if (!isPickingShift) {
-          loadEditScheduleWeek(editScheduleMonday);
-        } else {
-          renderEditScheduleTable();
-        }
+      // Jangan panggil loadEditScheduleWeek() di tab Schedule agar draft jadwal tidak kereset otomatis
+      // Jangan panggil populateTargetForm() di tab Target agar input target tidak kereset otomatis
+      if (!document.getElementById("tabPromotor").classList.contains("hidden")) {
+        renderPromotorManagementList();
       }
-      if (!document.getElementById("tabTarget").classList.contains("hidden") && !isTargetEditMode) populateTargetForm();
-      if (!document.getElementById("tabPromotor").classList.contains("hidden")) renderPromotorManagementList();
     }
 
     // ==================== KELOLA TIM ====================
@@ -4771,35 +4763,16 @@
     let _autoSyncTimer = null;
     let _lastTabSyncAt = 0;
     function triggerLightCloudSyncOnTabOpen() {
-      if (!apiUrl) return;
-      const now = Date.now();
-      if (now - _lastTabSyncAt < 8000) return;
-      _lastTabSyncAt = now;
-      syncAllWithCloud(false);
+      // Dinonaktifkan agar tidak mereset otomatis saat mengisi jadwal / form lain
+      return;
     }
     function startAutoCloudSync() {
-      if (_autoSyncTimer) clearInterval(_autoSyncTimer);
-      _autoSyncTimer = setInterval(() => {
-        if (!apiUrl || document.hidden) return;
-        const modalOpen = ["#setupModal", "#editPromotorModal", "#promotorPasswordModal", "#deletePromotorModal", "#capturePreviewModal", "#postSaveReviewModal"]
-          .some(sel => {
-            const el = document.querySelector(sel);
-            return el && !el.classList.contains("hidden");
-          });
-        const inputTabOpen = !document.getElementById("tabInput")?.classList.contains("hidden");
-        const targetTabOpen = !document.getElementById("tabTarget")?.classList.contains("hidden");
-        const activeTag = document.activeElement?.tagName;
-        const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
-        if (modalOpen || targetTabOpen || isTyping || (inputTabOpen && isTyping)) return;
-        _lastTabSyncAt = Date.now();
-        syncAllWithCloud(false);
-      }, 10000);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && apiUrl) syncAllWithCloud(false);
-      });
-      window.addEventListener("online", () => {
-        if (apiUrl) syncAllWithCloud(false);
-      });
+      if (_autoSyncTimer) {
+        clearInterval(_autoSyncTimer);
+        _autoSyncTimer = null;
+      }
+      // Auto-sync periodik & background dimatikan agar tidak menimpa/mereset inputan user.
+      // Sync hanya dilakukan saat buka aplikasi pertama kali atau klik tombol "Sync".
     }
 
     function initApp() {
