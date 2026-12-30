@@ -1232,7 +1232,7 @@
         </div>
       </div>
       <form onsubmit="submitPromotorPassword(event)" class="space-y-3">
-        <input type="password" id="promotorPasswordInput" inputmode="numeric" placeholder="Masukkan password..." required class="input-field font-black text-center tracking-widest text-base" />
+        <input type="password" id="promotorPasswordInput" autocomplete="current-password" placeholder="Masukkan password..." required class="input-field font-black text-center tracking-widest text-base" />
         <p id="promotorPasswordError" class="hidden text-xs font-bold text-red-600 text-center">❌ Password salah! Silakan coba lagi.</p>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
           <button type="button" onclick="closePromotorPasswordModal()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs cursor-pointer">Batal</button>
@@ -1296,7 +1296,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-xs font-black text-orange-300 uppercase tracking-wide">2. Script Google Apps Script (Include CSI &amp; Google Review)</div>
-              <div class="text-[11px] text-slate-300">Salin ke Extensions &rarr; Apps Script di Google Sheets, lalu Deploy &rarr; New deployment &rarr; Web app.</div>
+              <div class="text-[11px] text-slate-300">Salin ke Extensions &rarr; Apps Script di Google Sheets, lalu Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version (URL tetap sama).</div>
             </div>
             <button type="button" onclick="copyGasScriptCode()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl cursor-pointer">📋 Copy Script GAS</button>
           </div>
@@ -1482,7 +1482,9 @@
     let sortField = "all_category_val", sortDir = "desc";
     let isPromotorTabUnlocked = false;
     let activeDashboardRole = "Promotor";
-    const PROMOTOR_TAB_PASSWORD = "1222";
+    let leaderPassword = ""; // hanya di memori, dicek oleh Apps Script
+    const emptyDirty = (week) => ({ week, shifts: {}, eroShifts: {}, eroPiket: {}, closing: {} });
+    let schedDirty = emptyDirty("");
     const ERO_PIKET_AREAS = [
       { key: "gudang", label: "Piket Gudang" },
       { key: "rak_acc", label: "Piket Rak Accessories" },
@@ -2040,7 +2042,7 @@
     }
 
     function loadLocalState() {
-      const DEFAULT_GAS_URL = ""; // Opsional: isi URL Web App Apps Script kamu di sini agar otomatis terhubung tanpa ?api=
+      const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycby-UoP9lIES6Cm9xGob-yaXI7pDZndzG0Z40otno31Fov5CWQsRMs0gh6Kcm5jEwbV7/exec"; // Opsional: isi URL Web App Apps Script kamu di sini agar otomatis terhubung tanpa ?api=
       const params = new URLSearchParams(window.location.search);
       const pApi = params.get("api");
       if (pApi && pApi.startsWith("https://script.google.com/")) { apiUrl = pApi.trim(); localStorage.setItem(STORAGE_KEYS.API_URL, apiUrl); }
@@ -2125,6 +2127,7 @@
         const raw = localStorage.getItem(ACTION_QUEUE_KEY);
         actionQueue = raw ? JSON.parse(raw) : [];
         if (!Array.isArray(actionQueue)) actionQueue = [];
+        actionQueue = actionQueue.filter(x => x && x.payload && (x.payload.action === "saveTargets" || (x.payload.action === "saveSchedule" && x.payload.v === 2)));
       } catch (_) { actionQueue = []; }
     }
     function persistActionQueue() {
@@ -2136,47 +2139,45 @@
       persistActionQueue();
     }
     async function postToGas(payload, { queueOnFail = false } = {}) {
-      if (!apiUrl) {
+      const fail = (reason) => {
         if (queueOnFail) enqueueAction(payload);
-        return { ok: false, queued: queueOnFail, reason: "NO_API_URL" };
-      }
+        return { ok: false, queued: queueOnFail, reason };
+      };
+      if (!apiUrl) return fail("NO_API_URL");
       try {
-        const res = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        const res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        if (!json || json.status !== "ok") throw new Error((json && json.message) || "GAS_ERROR");
-        updateConnectionUI(true);
-        return { ok: true, data: json };
+        if (json && json.status === "ok") { updateConnectionUI(true); return { ok: true, data: json }; }
+        // Ditolak server (bukan masalah jaringan): jangan diantrekan
+        if (json && json.code) return { ok: false, rejected: true, code: json.code, reason: json.message };
+        const msg = (json && json.message) || "GAS_ERROR";
+        if (/^Unknown action/.test(msg)) return { ok: false, rejected: true, code: "OLD_SCRIPT", reason: "Apps Script belum di-deploy ulang." };
+        throw new Error(msg);
       } catch (err) {
         updateConnectionUI(false, "Mode Offline / Antrean");
-        if (queueOnFail) enqueueAction(payload);
-        return { ok: false, queued: queueOnFail, reason: err.message || "NETWORK_ERROR" };
+        return fail(err.message || "NETWORK_ERROR");
       }
     }
 
-
-    // ==================== CLOUD SYNC (JADWAL LOCK + WHATSAPP + DATA) ====================
-    async function pushScheduleLockToCloud(mondayIso, locked) {
-      const mon = getMondayISO(mondayIso);
-      const r = await postToGas({
-        action: "toggleScheduleLock",
-        weekMonday: mon,
-        locked: Boolean(locked),
-        lockedWeeks: Array.from(lockedScheduleWeeks)
-      }, { queueOnFail: true });
-      if (r.ok && r.data && Array.isArray(r.data.lockedScheduleWeeks)) {
-        lockedScheduleWeeks.clear();
-        r.data.lockedScheduleWeeks.forEach(w => {
-          if (w) lockedScheduleWeeks.add(getMondayISO(w));
-        });
-        persistLocalState();
-        renderEditScheduleTable();
-      }
-      return r.ok;
+    function applyCloudLocks(list) {
+      if (!Array.isArray(list)) return;
+      const next = new Set(list.map(w => normalizeClientDate(w)).filter(Boolean).map(w => getMondayISO(w)));
+      const changed = next.size !== lockedScheduleWeeks.size || [...next].some(w => !lockedScheduleWeeks.has(w));
+      if (!changed) return;
+      lockedScheduleWeeks.clear();
+      next.forEach(w => lockedScheduleWeeks.add(w));
+      persistLocalState();
+      renderEditScheduleTable();
+      renderDashboardScheduleWidget();
+    }
+    async function refreshLocks() {
+      if (!apiUrl || document.hidden) return;
+      try {
+        const res = await fetch(`${apiUrl}?type=locks&t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data.status === "ok") applyCloudLocks(data.lockedScheduleWeeks);
+      } catch (_) {}
     }
 
     function showGlobalLoadingOverlay(text = "Memuat & menarik data terbaru...") {
@@ -2220,29 +2221,24 @@
       const btnSync = document.getElementById("btnSyncNow");
       if (btnSync) btnSync.disabled = true;
       try {
-        // Kirim antrean offline secara paralel agar lebih cepat
-        const flushTasks = [];
+        // Kirim antrean offline
         if (offlineQueue.length > 0) {
-          flushTasks.push(
-            fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "upsertSales", items: offlineQueue }) })
-              .then(r => r.json())
-              .then(pushJson => { if (pushJson && pushJson.status === "ok") { offlineQueue = []; persistLocalState(); } })
-              .catch(() => {})
-          );
+          const sent = [...offlineQueue];
+          const r = await postToGas({ action: "upsertSales", items: sent });
+          if (r.ok) {
+            const failed = new Set(r.data.failedIds || []);
+            offlineQueue = offlineQueue.filter(x => !sent.includes(x) || failed.has(x.id));
+            persistLocalState();
+          }
         }
-        if (actionQueue.length > 0) {
-          const snapshotQueue = [...actionQueue];
-          flushTasks.push(
-            Promise.all(snapshotQueue.map(async entry => {
-              const rPost = await postToGas(entry.payload, { queueOnFail: false });
-              return rPost.ok ? null : entry;
-            })).then(results => {
-              actionQueue = results.filter(Boolean);
-              persistActionQueue();
-            })
-          );
+        // Berurutan, supaya perubahan lama tidak menimpa yang baru
+        for (const entry of [...actionQueue]) {
+          const r = await postToGas(entry.payload);
+          if (!r.ok && !r.rejected) break;
+          if (r.rejected) showToast(`⚠️ Perubahan tertunda dibatalkan: ${r.reason}`);
+          actionQueue = actionQueue.filter(x => x !== entry);
+          persistActionQueue();
         }
-        if (flushTasks.length > 0) await Promise.all(flushTasks);
 
         // Fetch langsung tanpa cache browser agar selalu paling baru & cepat
         const res = await fetch(`${apiUrl}?t=${Date.now()}`, { cache: "no-store" });
@@ -2327,7 +2323,9 @@
     function openPasswordModal(ctx = { mode: "promotor", weekMonday: "", afterSuccess: null }) {
       passwordAuthContext = ctx;
       const desc = document.getElementById("passwordModalDesc");
-      if (ctx.mode === "schedule") {
+      if (ctx.mode === "lock") {
+        desc.innerHTML = `Masukkan password leader untuk <strong>mengunci</strong> jadwal minggu <strong>${escapeHtmlSafe(ctx.weekMonday)}</strong>.`;
+      } else if (ctx.mode === "schedule") {
         desc.innerHTML = `Jadwal minggu <strong>${escapeHtmlSafe(ctx.weekMonday || editScheduleMonday)}</strong> sedang dikunci. Masukkan password leader untuk membuka kunci jadwal.`;
       } else if (ctx.mode === "sheets") {
         desc.innerHTML = `Masukkan password leader untuk membuka <strong>Pengaturan Sheets</strong>.`;
@@ -2357,22 +2355,34 @@
     }
     async function submitPromotorPassword(e) {
       e.preventDefault();
-      if (document.getElementById("promotorPasswordInput").value.trim() === PROMOTOR_TAB_PASSWORD) {
-        if (passwordAuthContext.mode === "schedule" && passwordAuthContext.weekMonday) {
-          const mon = getMondayISO(passwordAuthContext.weekMonday);
-          lockedScheduleWeeks.delete(mon);
-          persistLocalState();
-          renderEditScheduleTable();
-          await pushScheduleLockToCloud(mon, false);
-        } else {
-          isPromotorTabUnlocked = true;
-        }
-        const cb = passwordAuthContext.afterSuccess;
-        closePromotorPasswordModal();
-        if (typeof cb === "function") cb();
-        else renderEditScheduleTable();
-        showToast("🔓 Jadwal dibuka & otomatis disinkronkan ke semua HP.");
-      } else document.getElementById("promotorPasswordError").classList.remove("hidden");
+      const pw = document.getElementById("promotorPasswordInput").value.trim();
+      const err = document.getElementById("promotorPasswordError");
+      const btn = e.target.querySelector('button[type="submit"]');
+      const ctx = passwordAuthContext;
+      const isSchedule = ctx.mode === "lock" || ctx.mode === "schedule";
+      const mon = isSchedule ? getMondayISO(ctx.weekMonday) : "";
+      const payload = isSchedule
+        ? { action: "toggleScheduleLock", weekMonday: mon, locked: ctx.mode === "lock", password: pw }
+        : { action: "verifyLeader", password: pw };
+      err.classList.add("hidden");
+      if (btn) btn.disabled = true;
+      const r = await postToGas(payload);
+      if (btn) btn.disabled = false;
+      if (!r.ok) {
+        err.textContent = r.code === "BAD_PASSWORD" ? "❌ Password salah."
+          : r.rejected ? `❌ ${r.reason}` : "❌ Tidak tersambung. Cek internet lalu coba lagi.";
+        err.classList.remove("hidden");
+        return;
+      }
+      leaderPassword = pw;
+      closePromotorPasswordModal();
+      if (isSchedule) {
+        applyCloudLocks(r.data.lockedScheduleWeeks);
+        showToast(ctx.mode === "lock" ? "🔒 Jadwal dikunci." : "🔓 Kunci jadwal dibuka.");
+      } else if (ctx.mode === "promotor") {
+        isPromotorTabUnlocked = true;
+      }
+      if (typeof ctx.afterSuccess === "function") ctx.afterSuccess();
     }
 
     function switchTab(tabName, updateHash = true) {
@@ -2473,7 +2483,7 @@
     }
 
     async function pushPromotorProfileToCloud(payload) {
-      const r = await postToGas(payload, { queueOnFail: true });
+      const r = await postToGas(Object.assign({}, payload, { password: leaderPassword }));
       return r.ok;
     }
     async function handleAddPromotor(e) {
@@ -2516,7 +2526,7 @@
       });
       showToast(synced
         ? `✅ Profil ${rawName} (${rawBrand}) + WA tersimpan ke Google Sheets!`
-        : `✅ Profil ${rawName} (${rawBrand}) + WA tersimpan lokal (cek koneksi Sheets).`);
+        : `✅ Profil ${rawName} (${rawBrand}) + WA BELUM tersimpan ke Sheets, cek koneksi lalu ulangi.`);
     }
 
     function openEditPromotorModal(name) {
@@ -2601,7 +2611,7 @@
       });
       showToast(synced
         ? `✅ Profil ${newName} (${newBrand}) + WA diperbarui ke Google Sheets!`
-        : `✅ Profil ${newName} (${newBrand}) + WA diperbarui lokal (cek koneksi Sheets).`);
+        : `✅ Profil ${newName} (${newBrand}) + WA BELUM tersimpan ke Sheets, cek koneksi lalu ulangi.`);
     }
 
     function openDeletePromotorModal(name) {
@@ -2627,8 +2637,8 @@
       refreshAllPromotorDropdowns();
       renderPromotorManagementList();
       renderDashboard();
-      await postToGas({ action: "deletePromotor", name: targetName }, { queueOnFail: true });
-      showToast(`🗑️ Profil ${targetName} dihapus.`);
+      const r = await postToGas({ action: "deletePromotor", name: targetName, password: leaderPassword });
+      showToast(r.ok ? `🗑️ Profil ${targetName} dihapus.` : `⚠️ ${targetName} BELUM terhapus di Sheets, cek koneksi lalu ulangi.`);
     }
 
     function hasFilledScheduleOnDate(promotorName, dateIso) {
@@ -2765,6 +2775,12 @@
       document.getElementById("scheduleMondayPicker").value = editScheduleMonday;
       const stored = getNormalizedWeekSchedule(editScheduleMonday);
       editScheduleDraft = { weekMonday: editScheduleMonday, shifts: stored.shifts, closingPics: computeRotatedClosingPics(getWeekDaysMeta(editScheduleMonday), stored.shifts, stored.closingPics, false), eroShifts: stored.eroShifts || {}, eroPiket: stored.eroPiket || {} };
+      if (schedDirty.week !== editScheduleMonday) schedDirty = emptyDirty(editScheduleMonday);
+      // Pertahankan isian yang belum disimpan saat data di-refresh
+      ["shifts", "eroShifts", "eroPiket"].forEach(k => Object.keys(schedDirty[k]).forEach(a => {
+        editScheduleDraft[k][a] = Object.assign({}, editScheduleDraft[k][a], schedDirty[k][a]);
+      }));
+      Object.keys(schedDirty.closing).forEach(d => { editScheduleDraft.closingPics[d] = schedDirty.closing[d].pics; });
       renderEditScheduleTable();
     }
     function onScheduleMondayPicked(val) { if (val) loadEditScheduleWeek(getMondayISO(val)); }
@@ -2772,15 +2788,7 @@
     function setEditScheduleThisWeek() { loadEditScheduleWeek(getMondayISO(getTodayISO())); }
     async function handleScheduleLockAction() {
       const mon = getMondayISO(editScheduleMonday);
-      if (!isWeekLocked(mon)) {
-        lockedScheduleWeeks.add(mon);
-        persistLocalState();
-        renderEditScheduleTable();
-        const synced = await pushScheduleLockToCloud(mon, true);
-        showToast(synced ? "🔒 Jadwal dikunci & disinkronkan ke semua HP!" : "🔒 Jadwal dikunci (lokal, pastikan Apps Script sudah update).");
-        return;
-      }
-      openPasswordModal({ mode: "schedule", weekMonday: mon, afterSuccess: () => renderEditScheduleTable() });
+      openPasswordModal({ mode: isWeekLocked(mon) ? "schedule" : "lock", weekMonday: mon, afterSuccess: () => renderEditScheduleTable() });
     }
     function countPromotorSiangInWeek(name, shiftsObj, weekDays) {
       const ps = (shiftsObj && shiftsObj[name]) || {};
@@ -2806,6 +2814,8 @@
       }
       editScheduleDraft.shifts[name][dateIso] = shiftVal;
       editScheduleDraft.closingPics = computeRotatedClosingPics(weekDays, editScheduleDraft.shifts, editScheduleDraft.closingPics, false);
+      (schedDirty.shifts[name] ||= {})[dateIso] = shiftVal;
+      markClosing(dateIso, Boolean(schedDirty.closing[dateIso]?.manual));
       renderEditScheduleTable();
     }
     function onManualClosingPicSlotChange(dateIso, slotIdx, name) {
@@ -2819,6 +2829,7 @@
       if (!name) list.splice(slotIdx, 1);
       else { list = list.filter(n => n !== name); list[slotIdx] = name; list = list.filter(Boolean).slice(0, Math.min(2, siang.length)); }
       editScheduleDraft.closingPics[dateIso] = list;
+      markClosing(dateIso, true);
       renderEditScheduleTable();
     }
     function autoRotateClosingPics(notify = false) {
@@ -2827,6 +2838,7 @@
         return;
       }
       editScheduleDraft.closingPics = computeRotatedClosingPics(getWeekDaysMeta(editScheduleMonday), editScheduleDraft.shifts, {}, true);
+      getWeekDaysMeta(editScheduleMonday).forEach(d => markClosing(d.iso, true));
       renderEditScheduleTable();
       if (notify) showToast("🔄 2 PIC Closing dirotasi ulang!");
     }
@@ -2898,6 +2910,7 @@
       if (!editScheduleDraft.eroShifts) editScheduleDraft.eroShifts = {};
       if (!editScheduleDraft.eroShifts[name]) editScheduleDraft.eroShifts[name] = {};
       editScheduleDraft.eroShifts[name][dateIso] = shiftVal;
+      (schedDirty.eroShifts[name] ||= {})[dateIso] = shiftVal;
       renderEditEroScheduleTable();
     }
     function onEroPiketManualChange(dateIso, areaKey, staffName) {
@@ -2908,6 +2921,7 @@
       if (!editScheduleDraft.eroPiket) editScheduleDraft.eroPiket = {};
       if (!editScheduleDraft.eroPiket[dateIso]) editScheduleDraft.eroPiket[dateIso] = {};
       editScheduleDraft.eroPiket[dateIso][areaKey] = staffName;
+      (schedDirty.eroPiket[dateIso] ||= {})[areaKey] = staffName;
       renderEditEroScheduleTable();
     }
     function getEroWorkingOnDay(dateIso) {
@@ -2940,6 +2954,7 @@
           ERO_PIKET_AREAS.forEach(area => { dayObj[area.key] = ""; });
         }
         editScheduleDraft.eroPiket[d.iso] = dayObj;
+        schedDirty.eroPiket[d.iso] = Object.assign({}, dayObj);
       });
       renderEditEroScheduleTable();
       if (notify) showToast("🎲 Jadwal piket ERO berhasil diacak otomatis!");
@@ -2996,39 +3011,40 @@
       }).join("");
     }
 
+    function markClosing(dateIso, manual) {
+      schedDirty.closing[dateIso] = { pics: getClosingPicsForDay(editScheduleDraft.closingPics, dateIso), manual };
+    }
     async function submitScheduleToCloud() {
-      if (!canEditScheduleWeek(editScheduleMonday)) {
-        openPasswordModal({ mode: "schedule", weekMonday: editScheduleMonday, afterSuccess: () => submitScheduleToCloud() });
+      const week = editScheduleMonday;
+      if (!canEditScheduleWeek(week)) {
+        openPasswordModal({ mode: "schedule", weekMonday: week, afterSuccess: () => submitScheduleToCloud() });
         return;
       }
-      schedulesByWeek[editScheduleMonday] = {
-        weekMonday: editScheduleMonday,
-        shifts: editScheduleDraft.shifts,
-        closingPics: editScheduleDraft.closingPics,
-        eroShifts: editScheduleDraft.eroShifts || {},
-        eroPiket: editScheduleDraft.eroPiket || {},
-        locked: isWeekLocked(editScheduleMonday)
-      };
-      persistLocalState(); renderEditScheduleTable(); renderDashboardScheduleWidget();
+      const d = schedDirty;
+      if (![d.shifts, d.eroShifts, d.eroPiket, d.closing].some(o => Object.keys(o).length)) {
+        showToast("Belum ada perubahan untuk disimpan.");
+        return;
+      }
+      const closingPics = {}, closingManual = {};
+      Object.keys(d.closing).forEach(day => { closingPics[day] = d.closing[day].pics; closingManual[day] = d.closing[day].manual; });
+      const changes = { shifts: d.shifts, eroShifts: d.eroShifts, eroPiket: d.eroPiket, closingPics, closingManual };
       const saveBtn = document.getElementById("btnSaveSchedule");
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "⏳ Menyimpan & Sinkron ke Sheet..."; }
       try {
-        const postRes = await postToGas({
-          action: "saveSchedule",
-          weekMonday: editScheduleMonday,
-          schedule: schedulesByWeek[editScheduleMonday],
-          locked: isWeekLocked(editScheduleMonday)
-        }, { queueOnFail: true });
-        const syncedOk = postRes.ok;
-        if (syncedOk && postRes.data && postRes.data.schedule) {
-          schedulesByWeek[editScheduleMonday] = Object.assign({}, postRes.data.schedule, { weekMonday: editScheduleMonday });
-          persistLocalState();
-          loadEditScheduleWeek(editScheduleMonday);
-          renderDashboardScheduleWidget();
+        const res = await postToGas({ action: "saveSchedule", v: 2, weekMonday: week, schedule: changes }, { queueOnFail: true });
+        if (res.rejected) {
+          if (res.code === "SCHEDULE_LOCKED") { schedDirty = emptyDirty(week); await refreshLocks(); loadEditScheduleWeek(week); }
+          showToast(`⛔ Tidak tersimpan: ${res.reason}`);
+          return;
         }
-        showToast(syncedOk
-          ? "✅ Jadwal mingguan tersimpan & langsung sinkron ke Google Sheets!"
-          : "⚠️ Jadwal tersimpan lokal. Pastikan URL & Redeploy Apps Script terbaru!");
+        schedulesByWeek[week] = res.ok
+          ? Object.assign({}, res.data.schedule, { weekMonday: week })
+          : { weekMonday: week, shifts: editScheduleDraft.shifts, closingPics: editScheduleDraft.closingPics, eroShifts: editScheduleDraft.eroShifts, eroPiket: editScheduleDraft.eroPiket };
+        schedDirty = emptyDirty(week);
+        persistLocalState();
+        loadEditScheduleWeek(week);
+        renderDashboardScheduleWidget();
+        showToast(res.ok ? "✅ Jadwal tersimpan ke Google Sheets." : "⏳ Belum tersambung. Jadwal masuk antrean, tekan Sync saat online.");
       } finally {
         if (saveBtn) { saveBtn.disabled = isWeekLocked(editScheduleMonday); saveBtn.textContent = "☁️ Simpan Jadwal Mingguan & Sync ke Google Sheets"; }
       }
@@ -4048,6 +4064,7 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
     function handleLockedSetupClick() {
+      if (!apiUrl) { openSetupModal(); return; }
       openPasswordModal({
         mode: "sheets",
         afterSuccess: () => {
@@ -4120,6 +4137,9 @@
       '',
       'function doGet(e) {',
       '  try {',
+      '    if (e && e.parameter && e.parameter.type === "locks") {',
+      '      return jsonOut_({ status: "ok", lockedScheduleWeeks: lockedWeeks_() });',
+      '    }',
       '    const pSh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
       '    const rSh = getOrCreateSheet_(SHEET_NAMES.REPORTS, REPORT_HEADERS);',
       '    const tSh = getOrCreateSheet_(SHEET_NAMES.TARGETS, ["staff", "json"]);',
@@ -4181,13 +4201,22 @@
       '    const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");',
       '    const action = body.action || "";',
       '',
+      '    if (["verifyLeader", "toggleScheduleLock", "addPromotor", "deletePromotor"].indexOf(action) >= 0) {',
+      '      const denied = checkLeader_(body.password);',
+      '      if (denied) return jsonOut_(denied);',
+      '      if (action === "verifyLeader") return jsonOut_({ status: "ok" });',
+      '    }',
+      '',
       '    if (action === "upsertSales") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.REPORTS, REPORT_HEADERS);',
       '      const items = Array.isArray(body.items) ? body.items : (body.item ? [body.item] : []);',
-      '      items.forEach(item => upsertReportRow_(sh, item));',
-      '      return jsonOut_({ status: "ok", count: items.length });',
+      '      const failedIds = [];',
+      '      items.forEach(item => {',
+      '        try { upsertReportRow_(sh, item); } catch (err) { failedIds.push(item.id); }',
+      '      });',
+      '      if (body.item && failedIds.length) return jsonOut_({ status: "error", message: "Report gagal disimpan" });',
+      '      return jsonOut_({ status: "ok", count: items.length - failedIds.length, failedIds });',
       '    }',
-      '',
       '    if (action === "addPromotor") {',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.PROMOTORS, ["name", "brand", "wa", "role"]);',
       '      const name = String(body.name || "").trim();',
@@ -4217,13 +4246,12 @@
       '    }',
       '',
       '    if (action === "saveSchedule") {',
+      '      if (body.v !== 2) return jsonOut_({ status: "error", code: "UPDATE_APP", message: "Dashboard versi lama, refresh halaman dulu." });',
       '      const sh = getOrCreateSheet_(SHEET_NAMES.SCHEDULES, ["weekMonday", "json", "locked"]);',
-      '      const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
       '      const wk = normalizeDateStr_(body.weekMonday);',
       '      if (!wk) return jsonOut_({ status: "error", message: "weekMonday kosong" });',
-      '      const lockRows = readRowsAsObjects_(lSh);',
-      '      const isServerLocked = lockRows.some(r => normalizeDateStr_(r.weekMonday) === wk && isTruthy_(r.locked));',
-      '      if (isServerLocked && !isTruthy_(body.leaderOverride)) {',
+      '      const isServerLocked = lockedWeeks_().indexOf(wk) >= 0;',
+      '      if (isServerLocked) {',
       '        return jsonOut_({ status: "error", code: "SCHEDULE_LOCKED", message: "Jadwal minggu ini sudah dikunci oleh Leader." });',
       '      }',
       '      const incoming = body.schedule || {};',
@@ -4249,8 +4277,17 @@
       '        });',
       '        mergedEroShifts[nm] = curMap;',
       '      });',
-      '      const mergedClosingPics = Object.assign({}, existingObj.closingPics || {}, incoming.closingPics || {});',
-      '      const mergedEroPiket = Object.assign({}, existingObj.eroPiket || {}, incoming.eroPiket || {});',
+      '      const mergedEroPiket = Object.assign({}, existingObj.eroPiket || {});',
+      '      Object.keys(incoming.eroPiket || {}).forEach(dt => {',
+      '        mergedEroPiket[dt] = Object.assign({}, mergedEroPiket[dt] || {}, incoming.eroPiket[dt]);',
+      '      });',
+      '      const mergedClosingPics = Object.assign({}, existingObj.closingPics || {});',
+      '      Object.keys(incoming.closingPics || {}).forEach(dt => {',
+      '        const manual = (incoming.closingManual || {})[dt];',
+      '        const list = [].concat(incoming.closingPics[dt] || []);',
+      '        const all = manual ? list : [].concat(mergedClosingPics[dt] || [], list);',
+      '        mergedClosingPics[dt] = all.filter((n, i) => n && all.indexOf(n) === i && mergedShifts[n] && mergedShifts[n][dt] === "Siang").slice(0, 2);',
+      '      });',
       '      const schedObj = {',
       '        weekMonday: wk,',
       '        shifts: mergedShifts,',
@@ -4262,7 +4299,6 @@
       '      };',
       '      const isLocked = isServerLocked;',
       '      upsertKeyValueRow_(sh, 0, wk, [wk, JSON.stringify(schedObj), isLocked], true);',
-      '      if (!isServerLocked) upsertKeyValueRow_(lSh, 0, wk, [wk, false], true);',
       '      return jsonOut_({ status: "ok", weekMonday: wk, locked: isLocked, schedule: schedObj });',
       '    }',
       '',
@@ -4301,6 +4337,48 @@
       '  }',
       '}',
       '',
+      '// Jalankan sekali dari editor untuk memberi izin Google Drive',
+      'function izinkanDrive() {',
+      '  photoFolder_();',
+      '}',
+      '',
+      'function photoFolder_() {',
+      '  const name = "Foto Evidence Dashboard";',
+      '  const it = DriveApp.getFoldersByName(name);',
+      '  return it.hasNext() ? it.next() : DriveApp.createFolder(name);',
+      '}',
+      '',
+      'function savePhoto_(data, fileName) {',
+      '  const m = String(data || "").match(/^data:(image\\/\\w+);base64,(.+)$/);',
+      '  if (!m) return String(data || "").slice(0, 2000);',
+      '  try {',
+      '    const file = photoFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], fileName + ".jpg"));',
+      '    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);',
+      '    return "https://drive.google.com/thumbnail?id=" + file.getId() + "&sz=w1000";',
+      '  } catch (err) {',
+      '    console.error(err);',
+      '    return "";',
+      '  }',
+      '}',
+      '',
+      'function lockedWeeks_() {',
+      '  const lSh = getOrCreateSheet_(SHEET_NAMES.LOCKS, ["weekMonday", "locked"]);',
+      '  return readRowsAsObjects_(lSh).filter(r => isTruthy_(r.locked)).map(r => normalizeDateStr_(r.weekMonday)).filter(String);',
+      '}',
+      '',
+      '// Password disimpan di Project Settings > Script Properties: LEADER_PASSWORD',
+      'function checkLeader_(password) {',
+      '  const real = PropertiesService.getScriptProperties().getProperty("LEADER_PASSWORD");',
+      '  if (!real) return { status: "error", code: "NO_PASSWORD", message: "LEADER_PASSWORD belum diisi di Apps Script." };',
+      '  const cache = CacheService.getScriptCache();',
+      '  const fails = Number(cache.get("fails")) || 0;',
+      '  if (fails >= 10) return { status: "error", code: "TOO_MANY", message: "Terlalu banyak salah password. Coba lagi 10 menit." };',
+      '  if (String(password || "") !== real) {',
+      '    cache.put("fails", String(fails + 1), 600);',
+      '    return { status: "error", code: "BAD_PASSWORD", message: "Password salah." };',
+      '  }',
+      '  return null;',
+      '}',
       'function upsertReportRow_(sh, item) {',
       '  const dateStr = normalizeDateStr_(item.date);',
       '  const staffStr = String(item.staff || "").trim();',
@@ -4320,9 +4398,12 @@
       '    Number(item.wic_reject_financing) || 0, Number(item.wic_total) || 0,',
       '    Number(item.csi_qty) || 0, Number(item.google_review_qty) || 0,',
       '    String(item.lose_reason || ""), String(item.activities || ""),',
-      '    String(item.activity_other || ""), String(item.activity_photo || ""),',
+      '    String(item.activity_other || ""), "",',
       '    new Date().toISOString()',
       '  ];',
+      '  const photoCol = REPORT_HEADERS.indexOf("activity_photo");',
+      '  const newPhoto = item.activity_photo ? savePhoto_(item.activity_photo, idStr) : "";',
+      '  rowVals[photoCol] = newPhoto;',
       '  const lastRow = sh.getLastRow();',
       '  if (lastRow >= 2) {',
       '    const data = sh.getRange(2, 1, lastRow - 1, 3).getValues();',
@@ -4330,6 +4411,7 @@
       '      const sameId = String(data[i][0] || "") === idStr;',
       '      const sameDateStaff = normalizeDateStr_(data[i][1]) === dateStr && String(data[i][2] || "").trim().toLowerCase() === staffStr.toLowerCase();',
       '      if (sameId || sameDateStaff) {',
+      '        if (!newPhoto) rowVals[photoCol] = sh.getRange(i + 2, photoCol + 1).getValue();',
       '        sh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]);',
       '        sh.getRange(i + 2, 2).setNumberFormat("@").setValue(dateStr);',
       '        return;',
@@ -4820,6 +4902,9 @@
       }
       // Auto-sync periodik & background dimatikan agar tidak menimpa/mereset inputan user.
       // Sync hanya dilakukan saat buka aplikasi pertama kali atau klik tombol "Sync".
+      // Khusus status kunci jadwal dicek berkala (tidak menyentuh isian).
+      _autoSyncTimer = setInterval(refreshLocks, 30000);
+      document.addEventListener("visibilitychange", refreshLocks);
     }
 
     function initApp() {
