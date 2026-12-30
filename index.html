@@ -2047,7 +2047,7 @@
       const params = new URLSearchParams(window.location.search);
       const pApi = params.get("api");
       if (pApi && pApi.startsWith("https://script.google.com/")) { apiUrl = pApi.trim(); localStorage.setItem(STORAGE_KEYS.API_URL, apiUrl); }
-      else apiUrl = localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_GAS_URL;
+      else apiUrl = DEFAULT_GAS_URL || localStorage.getItem(STORAGE_KEYS.API_URL);
 
       try {
         const savedP = localStorage.getItem(STORAGE_KEYS.PROMOTORS);
