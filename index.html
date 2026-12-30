@@ -1482,7 +1482,8 @@
     let sortField = "all_category_val", sortDir = "desc";
     let isPromotorTabUnlocked = false;
     let activeDashboardRole = "Promotor";
-    let leaderPassword = ""; // hanya di memori, dicek oleh Apps Script
+    const LEADER_PASSWORD = "hihu"; // ganti password di sini
+    let leaderPassword = "";
     const emptyDirty = (week) => ({ week, shifts: {}, eroShifts: {}, eroPiket: {}, closing: {} });
     let schedDirty = emptyDirty("");
     const ERO_PIKET_AREAS = [
@@ -2366,7 +2367,8 @@
         : { action: "verifyLeader", password: pw };
       err.classList.add("hidden");
       if (btn) btn.disabled = true;
-      const r = await postToGas(payload);
+      const r = pw !== LEADER_PASSWORD ? { ok: false, code: "BAD_PASSWORD" }
+        : isSchedule ? await postToGas(payload) : { ok: true };
       if (btn) btn.disabled = false;
       if (!r.ok) {
         err.textContent = r.code === "BAD_PASSWORD" ? "❌ Password salah."
@@ -4366,10 +4368,10 @@
       '  return readRowsAsObjects_(lSh).filter(r => isTruthy_(r.locked)).map(r => normalizeDateStr_(r.weekMonday)).filter(String);',
       '}',
       '',
-      '// Password disimpan di Project Settings > Script Properties: LEADER_PASSWORD',
+      '// Opsional: kalau Script Property LEADER_PASSWORD diisi, server ikut mengecek',
       'function checkLeader_(password) {',
       '  const real = PropertiesService.getScriptProperties().getProperty("LEADER_PASSWORD");',
-      '  if (!real) return { status: "error", code: "NO_PASSWORD", message: "LEADER_PASSWORD belum diisi di Apps Script." };',
+      '  if (!real) return null; // password dicek di index.html',
       '  const cache = CacheService.getScriptCache();',
       '  const fails = Number(cache.get("fails")) || 0;',
       '  if (fails >= 10) return { status: "error", code: "TOO_MANY", message: "Terlalu banyak salah password. Coba lagi 10 menit." };',
